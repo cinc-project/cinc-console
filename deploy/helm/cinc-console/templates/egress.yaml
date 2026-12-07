@@ -13,6 +13,16 @@ spec:
     - port: 3000
       protocol: TCP
   egress:
+  # DNS. Once a policy selects these pods for Egress, everything it doesn't
+  # list is denied, name lookups included: without this the console can't
+  # resolve the Cinc server (or LDAP directory) unless the cluster has a
+  # separate policy that allows DNS. No "to" selector, so it also covers
+  # NodeLocal DNSCache and DNS servers outside the cluster.
+  - ports:
+    - port: 53
+      protocol: UDP
+    - port: 53
+      protocol: TCP
   - ports:
     - port: 443
       protocol: TCP
@@ -20,14 +30,25 @@ spec:
       protocol: TCP
     - port: 3000
       protocol: TCP
+    {{- /* A Cinc server on a port other than the above, e.g. https://cinc.example.com:8443. */}}
+    {{- $cincPort := include "cinc-console.urlPort" .Values.cincServerUrl }}
+    {{- if and $cincPort (not (has $cincPort (list "443" "80" "3000"))) }}
+    - port: {{ $cincPort }}
+      protocol: TCP
+    {{- end }}
     {{- if eq .Values.authMode "ldap" }}
     # LDAP bind auth (lib/ldap/client.ts) needs egress to the directory.
-    # Covers both plaintext (389) and LDAPS (636); if your directory listens
-    # on a non-standard port, add it via values.ldap.extraNetworkPolicyPorts.
+    # Covers plaintext (389), LDAPS (636) and any port written in ldap.url.
+    # Add others (e.g. a failover directory's) via ldap.extraNetworkPolicyPorts.
     - port: 389
       protocol: TCP
     - port: 636
       protocol: TCP
+    {{- $ldapPort := include "cinc-console.urlPort" .Values.ldap.url }}
+    {{- if and $ldapPort (not (has $ldapPort (list "389" "636"))) }}
+    - port: {{ $ldapPort }}
+      protocol: TCP
+    {{- end }}
     {{- range .Values.ldap.extraNetworkPolicyPorts }}
     - port: {{ . }}
       protocol: TCP
