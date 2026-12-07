@@ -50,12 +50,15 @@ ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     PORT=3000 \
     HOSTNAME=0.0.0.0
-RUN addgroup -S app && adduser -S app -G app
 # Next.js standalone output: a self-contained server plus static assets.
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
-USER app
+# The base image's "node" user, by number: the chart's runAsUser and Compose's
+# user: "1000:1000" use the same IDs, and a numeric USER lets Kubernetes verify
+# runAsNonRoot from the image itself. The app files above stay root-owned, so
+# the server can't modify its own code.
+USER 1000:1000
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \
   CMD wget -qO- http://127.0.0.1:3000/api/healthz || exit 1
