@@ -7,6 +7,7 @@ on:
 
 jobs:
   test:
+    name: Unit tests, build and lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -21,6 +22,7 @@ jobs:
       - run: pnpm lint
 
   e2e:
+    name: Browser tests (Playwright) against cinc-server-ng
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -48,6 +50,7 @@ jobs:
           retention-days: 7
 
   helm:
+    name: Helm chart lint and render
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -56,6 +59,7 @@ jobs:
       - run: helm template c deploy/helm/cinc-console --set cincServerUrl=https://chef.example.com --set webuiKey=DUMMY > /dev/null
 
   container:
+    name: Container image starts and passes its health check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

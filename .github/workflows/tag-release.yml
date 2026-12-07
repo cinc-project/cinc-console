@@ -18,6 +18,7 @@ permissions:
 
 jobs:
   tag:
+    name: Tag the release and publish the GitHub Release
     # Only merged release branches from this repo. The head.repo check matters:
     # a fork PR can name its branch release/9.9.9, and while its token would be
     # read-only, refusing outright is clearer than failing halfway through.
@@ -87,6 +88,7 @@ jobs:
             $prerelease
 
   image:
+    name: Release container image
     needs: tag
     uses: ./.github/workflows/release.yml
     with:
