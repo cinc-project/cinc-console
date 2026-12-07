@@ -4,7 +4,8 @@
 # 
 # To use a different registry, copy this file to .npmrc and uncomment ONE of the examples below.
 # The .npmrc file is in .gitignore to prevent accidental credential commits.
-# It is only used during Docker build and is not included in the final image.
+# Pass it to the build as a secret: docker build --secret id=npmrc,src=.npmrc .
+# It is never written to an image layer.
 
 # ============================================================================
 # DEFAULT: Public NPM Registry (no configuration needed)

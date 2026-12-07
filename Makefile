@@ -39,9 +39,11 @@ build: ## Production build
 .PHONY: check
 check: test lint build ## Run tests, lint, and build (CI parity)
 
+COMMA := ,
+
 .PHONY: docker-build
-docker-build: ## Build the container image ($(IMAGE):$(TAG))
-	docker build -t $(IMAGE):$(TAG) .
+docker-build: ## Build the container image ($(IMAGE):$(TAG)); passes .npmrc as a build secret if present
+	docker build $(if $(wildcard .npmrc),--secret id=npmrc$(COMMA)src=.npmrc) -t $(IMAGE):$(TAG) .
 
 .PHONY: smoke
 smoke: ## Build the image and verify /api/healthz
