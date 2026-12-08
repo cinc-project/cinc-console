@@ -24,6 +24,7 @@ permissions:
 
 jobs:
   image:
+    name: Build and publish the container image to GHCR
     runs-on: ubuntu-latest
     steps:
       # Both triggers converge on one bare-semver version: workflow_call passes it
