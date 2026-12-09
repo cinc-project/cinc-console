@@ -15,7 +15,7 @@ export default async function GroupDetail({
   const { org, name: raw } = await params;
   const name = decodeURIComponent(raw);
   const user = await currentUser();
-  const base = `/orgs/${org}/members`;
+  const base = `/orgs/${encodeURIComponent(org)}/members`;
   const [res, denied] = await Promise.all([
     safeGet(() => members.getGroup(user, org, name)),
     permissionsDenied(user, org, { kind: "groups", name }),

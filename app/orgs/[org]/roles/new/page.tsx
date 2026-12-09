@@ -7,7 +7,7 @@ export default async function NewRole({
   params: Promise<{ org: string }>;
 }) {
   const { org } = await params;
-  const base = `/orgs/${org}/roles`;
+  const base = `/orgs/${encodeURIComponent(org)}/roles`;
   return (
     <CreateObjectForm
       kind="role"

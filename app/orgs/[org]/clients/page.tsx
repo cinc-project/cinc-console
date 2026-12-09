@@ -18,7 +18,7 @@ export default async function ClientsPage({
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
   }
-  const base = `/orgs/${org}/clients`;
+  const base = `/orgs/${encodeURIComponent(org)}/clients`;
   const names = Object.keys(res.data);
   // Every org is created with a validator client; on its own it still means
   // "no clients of your own yet".

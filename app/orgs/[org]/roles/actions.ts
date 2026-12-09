@@ -15,7 +15,7 @@ export async function saveRole(
   const parsed = parseJsonObject(json);
   if (!parsed.ok) return { error: "invalid JSON" };
   return runAction(() => roles.update(user, org, name, parsed.value), {
-    revalidate: `/orgs/${org}/roles`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/roles`,
   });
 }
 
@@ -28,7 +28,7 @@ export async function createRole(
   const parsed = parseJsonObject(json);
   if (!parsed.ok) return { error: "invalid JSON" };
   return runAction(() => roles.create(user, org, { ...parsed.value, name }), {
-    revalidate: `/orgs/${org}/roles`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/roles`,
   });
 }
 
@@ -38,6 +38,6 @@ export async function deleteRole(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => roles.remove(user, org, name), {
-    revalidate: `/orgs/${org}/roles`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/roles`,
   });
 }

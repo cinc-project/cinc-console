@@ -8,7 +8,7 @@ import { savePermission } from "./actions";
 
 /** Where a target's own page is in the console, for the back link. */
 function objectHref(org: string, target: AclTarget): string {
-  const base = `/orgs/${org}`;
+  const base = `/orgs/${encodeURIComponent(org)}`;
   if (target.kind === "organization") return `${base}/permissions`;
   const n = encodeURIComponent(target.name);
   const pages: Partial<Record<AclKind, string>> = {

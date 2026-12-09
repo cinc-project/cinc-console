@@ -197,7 +197,7 @@ export function BootstrapFlow(props: BootstrapFlowProps) {
       return (
         <>
           A node named{" "}
-          <Link href={`/orgs/${org}/nodes/${encodeURIComponent(trimmed)}`} className="underline">
+          <Link href={`/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(trimmed)}`} className="underline">
             {trimmed}
           </Link>{" "}
           already exists.
@@ -208,7 +208,7 @@ export function BootstrapFlow(props: BootstrapFlowProps) {
       return (
         <>
           A client named{" "}
-          <Link href={`/orgs/${org}/clients/${encodeURIComponent(trimmed)}`} className="underline">
+          <Link href={`/orgs/${encodeURIComponent(org)}/clients/${encodeURIComponent(trimmed)}`} className="underline">
             {trimmed}
           </Link>{" "}
           already exists.

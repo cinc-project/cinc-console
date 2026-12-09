@@ -15,6 +15,6 @@ export default async function CookbooksPage({
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
   }
   return (
-    <CookbooksTable basePath={`/orgs/${org}/cookbooks`} cookbooks={res.data} />
+    <CookbooksTable basePath={`/orgs/${encodeURIComponent(org)}/cookbooks`} cookbooks={res.data} />
   );
 }

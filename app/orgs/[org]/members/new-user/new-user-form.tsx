@@ -94,7 +94,7 @@ export function NewUserForm({
   onCreate: (input: NewUserInput) => Promise<CreateUserResult>;
 }) {
   const id = useId();
-  const base = `/orgs/${org}/members`;
+  const base = `/orgs/${encodeURIComponent(org)}/members`;
   const [f, setF] = useState({
     username: "",
     display_name: "",

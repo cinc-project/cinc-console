@@ -41,7 +41,7 @@ export default async function BootstrapNodePage({
   return (
     <div className="max-w-5xl space-y-6">
       <div className="space-y-2">
-        <Link href={`/orgs/${org}/nodes`} className="text-sm text-muted hover:text-text">
+        <Link href={`/orgs/${encodeURIComponent(org)}/nodes`} className="text-sm text-muted hover:text-text">
           ← Nodes
         </Link>
         <PageHeader

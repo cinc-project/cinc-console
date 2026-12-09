@@ -21,7 +21,7 @@ export default async function EnvironmentDetail({
   const { org, name: raw } = await params;
   const name = decodeURIComponent(raw);
   const user = await currentUser();
-  const base = `/orgs/${org}/environments`;
+  const base = `/orgs/${encodeURIComponent(org)}/environments`;
   const [res, denied] = await Promise.all([
     safeGet(() => environments.get(user, org, name)),
     permissionsDenied(user, org, { kind: "environments", name }),

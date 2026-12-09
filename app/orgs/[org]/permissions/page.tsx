@@ -32,7 +32,11 @@ export default async function PermissionsPage({ params }: { params: Promise<{ or
           Organization
         </h2>
         <div className="overflow-hidden rounded-lg border border-border">
-          <Link href={permissionsHref(org, { kind: "organization" })} className={`${link} font-mono text-text`}>
+          {/* permissionsHref encodes every segment; the rule can't see into it. */}
+          <Link // nosemgrep: js-open-redirect
+            href={permissionsHref(org, { kind: "organization" })}
+            className={`${link} font-mono text-text`}
+          >
             {org}
           </Link>
         </div>
@@ -52,7 +56,10 @@ export default async function PermissionsPage({ params }: { params: Promise<{ or
           <ul className="overflow-hidden rounded-lg border border-border">
             {res.data.map((c) => (
               <li key={c} className="border-b border-border last:border-0">
-                <Link href={permissionsHref(org, { kind: "containers", name: c })} className={`${link} font-mono text-text`}>
+                <Link // nosemgrep: js-open-redirect
+                  href={permissionsHref(org, { kind: "containers", name: c })}
+                  className={`${link} font-mono text-text`}
+                >
                   {c}
                 </Link>
               </li>

@@ -21,7 +21,7 @@ export async function createClientAction(
   const user = await requireUser();
   try {
     const { privateKey } = await createClient(user, org, name);
-    revalidatePath(`/orgs/${org}/clients`, "layout");
+    revalidatePath(`/orgs/${encodeURIComponent(org)}/clients`, "layout");
     return { ok: true, privateKey };
   } catch (e) {
     if (isCincError(e)) {
@@ -39,6 +39,6 @@ export async function deleteClientAction(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => deleteClient(user, org, name), {
-    revalidate: `/orgs/${org}/clients`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/clients`,
   });
 }

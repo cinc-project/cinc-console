@@ -7,7 +7,7 @@ export default async function NewEnvironment({
   params: Promise<{ org: string }>;
 }) {
   const { org } = await params;
-  const base = `/orgs/${org}/environments`;
+  const base = `/orgs/${encodeURIComponent(org)}/environments`;
   return (
     <CreateObjectForm
       kind="environment"

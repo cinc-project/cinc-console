@@ -54,7 +54,7 @@ function mapError(e: unknown): { error: string } {
 async function attempt(org: string, fn: () => Promise<unknown>): Promise<ActionResult> {
   try {
     await fn();
-    revalidatePath(`/orgs/${org}/members`, "layout");
+    revalidatePath(`/orgs/${encodeURIComponent(org)}/members`, "layout");
     return { ok: true };
   } catch (e) {
     return mapError(e);
@@ -106,7 +106,7 @@ export async function createUser(org: string, input: NewUserInput): Promise<Crea
       }
     }
   }
-  revalidatePath(`/orgs/${org}/members`, "layout");
+  revalidatePath(`/orgs/${encodeURIComponent(org)}/members`, "layout");
   return privateKey ? { ok: true, privateKey, membership } : { ok: true, membership };
 }
 

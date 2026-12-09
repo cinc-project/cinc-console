@@ -24,7 +24,7 @@ export default async function OrgsPage() {
   // With a single org and nothing to answer, there's nothing to pick — go
   // straight in.
   if ("data" in res && res.data.length === 1 && invites.length === 0) {
-    redirect(`/orgs/${res.data[0].name}`);
+    redirect(`/orgs/${encodeURIComponent(res.data[0].name)}`);
   }
 
   return (
@@ -74,7 +74,7 @@ export default async function OrgsPage() {
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {res.data.map((o) => (
-              <Link key={o.name} href={`/orgs/${o.name}`}>
+              <Link key={o.name} href={`/orgs/${encodeURIComponent(o.name)}`}>
                 <Card className="transition-colors hover:border-primary">
                   <div className="font-medium">{o.full_name ?? o.name}</div>
                   <div className="text-sm text-muted">{o.name}</div>

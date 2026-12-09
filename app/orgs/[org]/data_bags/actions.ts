@@ -10,7 +10,7 @@ export async function createBag(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => dataBags.createBag(user, org, name), {
-    revalidate: `/orgs/${org}/data_bags`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/data_bags`,
   });
 }
 
@@ -20,7 +20,7 @@ export async function deleteBag(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => dataBags.removeBag(user, org, bag), {
-    revalidate: `/orgs/${org}/data_bags`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/data_bags`,
   });
 }
 
@@ -34,7 +34,7 @@ export async function saveItem(
   const parsed = parseJsonObject(json);
   if (!parsed.ok) return { error: "invalid JSON" };
   return runAction(() => dataBags.putItem(user, org, bag, id, parsed.value), {
-    revalidate: `/orgs/${org}/data_bags/${bag}`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/data_bags/${encodeURIComponent(bag)}`,
   });
 }
 
@@ -49,7 +49,7 @@ export async function createItem(
   if (!parsed.ok) return { error: "invalid JSON" };
   return runAction(
     () => dataBags.createItem(user, org, bag, { ...parsed.value, id }),
-    { revalidate: `/orgs/${org}/data_bags/${bag}` },
+    { revalidate: `/orgs/${encodeURIComponent(org)}/data_bags/${encodeURIComponent(bag)}` },
   );
 }
 
@@ -60,6 +60,6 @@ export async function deleteItem(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => dataBags.removeItem(user, org, bag, id), {
-    revalidate: `/orgs/${org}/data_bags/${bag}`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/data_bags/${encodeURIComponent(bag)}`,
   });
 }

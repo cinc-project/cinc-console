@@ -14,7 +14,7 @@ export default async function DataBagItemDetail({
   const bag = decodeURIComponent(rawBag);
   const id = decodeURIComponent(rawId);
   const user = await currentUser();
-  const base = `/orgs/${org}/data_bags/${bag}`;
+  const base = `/orgs/${encodeURIComponent(org)}/data_bags/${encodeURIComponent(bag)}`;
   const res = await safeGet(() => dataBags.getItem(user, org, bag, id));
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;

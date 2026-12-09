@@ -26,7 +26,7 @@ function validOwner(o: unknown): o is KeyOwner {
 }
 
 function pathFor(owner: KeyOwner): string {
-  return owner.kind === "user" ? "/profile" : `/orgs/${owner.org}/clients`;
+  return owner.kind === "user" ? "/profile" : `/orgs/${encodeURIComponent(owner.org)}/clients`;
 }
 
 async function run(owner: KeyOwner, fn: () => Promise<string | void>): Promise<KeyResult> {

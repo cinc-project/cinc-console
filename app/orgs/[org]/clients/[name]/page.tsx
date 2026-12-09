@@ -21,7 +21,7 @@ export default async function ClientDetail({
   const name = decodeURIComponent(raw);
   const user = await currentUser();
   const owner: KeyOwner = { kind: "client", org, name };
-  const backHref = `/orgs/${org}/clients`;
+  const backHref = `/orgs/${encodeURIComponent(org)}/clients`;
   const [res, keysRes, denied] = await Promise.all([
     safeGet(() => clients.get(user, org, name)),
     safeGet(() => loadKeys(user, owner)),
@@ -34,7 +34,6 @@ export default async function ClientDetail({
 
   return (
     <div className="max-w-3xl space-y-5">
-      {/* nosemgrep: js-open-redirect -- same-origin path */}
       <Link href={backHref} className="text-sm text-muted hover:text-text">
         ← back
       </Link>

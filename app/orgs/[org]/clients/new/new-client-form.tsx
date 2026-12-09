@@ -57,7 +57,7 @@ export function NewClientForm({
           label={`Private key for ${created.name}`}
           hint="Store it where the client (e.g. chef-client) can read it."
           actions={
-            <Link href={`/orgs/${org}/clients`}>
+            <Link href={`/orgs/${encodeURIComponent(org)}/clients`}>
               <Button variant="ghost">Done</Button>
             </Link>
           }
@@ -69,7 +69,7 @@ export function NewClientForm({
   return (
     <form onSubmit={submit} className="max-w-2xl space-y-4">
       <Link
-        href={`/orgs/${org}/clients`}
+        href={`/orgs/${encodeURIComponent(org)}/clients`}
         className="text-sm text-muted hover:text-text"
       >
         ← back

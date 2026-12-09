@@ -20,7 +20,7 @@ export default async function DataBagItemsPage({
   const { org, bag: raw } = await params;
   const bag = decodeURIComponent(raw);
   const user = await currentUser();
-  const base = `/orgs/${org}/data_bags/${bag}`;
+  const base = `/orgs/${encodeURIComponent(org)}/data_bags/${encodeURIComponent(bag)}`;
   const [res, denied] = await Promise.all([
     safeGet(() => dataBags.listItems(user, org, bag)),
     permissionsDenied(user, org, { kind: "data", name: bag }),
@@ -33,7 +33,7 @@ export default async function DataBagItemsPage({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <Link
-          href={`/orgs/${org}/data_bags`}
+          href={`/orgs/${encodeURIComponent(org)}/data_bags`}
           className="text-sm text-muted hover:text-text"
         >
           ← back

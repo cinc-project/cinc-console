@@ -99,7 +99,7 @@ export function CheckInStatus({
           {result.platform ? <> · {result.platform}</> : null}
         </span>
         <Link
-          href={`/orgs/${org}/nodes/${encodeURIComponent(name)}`}
+          href={`/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(name)}`}
           className={buttonClass("primary", "ml-auto")}
         >
           Open node

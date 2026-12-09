@@ -19,7 +19,7 @@ export function PolicyGroupsList({
   org: string;
   groups: PolicyGroupSummary[];
 }) {
-  const base = `/orgs/${org}`;
+  const base = `/orgs/${encodeURIComponent(org)}`;
   const header = (
     <PageHeader
       title="Policy Groups"

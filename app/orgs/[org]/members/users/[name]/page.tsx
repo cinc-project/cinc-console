@@ -42,7 +42,7 @@ export default async function UserDetail({
   const { org, name: raw } = await params;
   const name = decodeURIComponent(raw);
   const user = await currentUser();
-  const base = `/orgs/${org}/members`;
+  const base = `/orgs/${encodeURIComponent(org)}/members`;
   const { authMode } = getConfig();
   const owner: KeyOwner = { kind: "user", name };
 
@@ -69,7 +69,6 @@ export default async function UserDetail({
 
   return (
     <div className="max-w-3xl space-y-5">
-      {/* nosemgrep: js-open-redirect -- same-origin path */}
       <Link href={base} className="text-sm text-muted hover:text-text">
         ← back
       </Link>

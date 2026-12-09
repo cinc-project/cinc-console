@@ -57,7 +57,7 @@ export const PERM_HELP: Record<Perm, string> = {
 
 /** The console page for a target's permissions. */
 export function permissionsHref(org: string, target: AclTarget): string {
-  const base = `/orgs/${org}/permissions`;
+  const base = `/orgs/${encodeURIComponent(org)}/permissions`;
   return target.kind === "organization"
     ? `${base}/organization`
     : `${base}/${target.kind}/${encodeURIComponent(target.name)}`;

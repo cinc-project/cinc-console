@@ -17,7 +17,7 @@ export default async function RoleDetail({
   const { org, name: raw } = await params;
   const name = decodeURIComponent(raw);
   const user = await currentUser();
-  const base = `/orgs/${org}/roles`;
+  const base = `/orgs/${encodeURIComponent(org)}/roles`;
   const [res, denied] = await Promise.all([
     safeGet(() => roles.get(user, org, name)),
     permissionsDenied(user, org, { kind: "roles", name }),

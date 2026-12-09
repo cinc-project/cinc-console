@@ -47,7 +47,7 @@ export function PolicyRevisions({
   const [confirmAll, setConfirmAll] = useState(false);
 
   const sorted = [...revisions].sort().reverse();
-  const listHref = `/orgs/${org}/policies`;
+  const listHref = `/orgs/${encodeURIComponent(org)}/policies`;
 
   function removeRevision(revision: string) {
     setConfirmRevision(null);
@@ -117,7 +117,7 @@ export function PolicyRevisions({
                       {groups[rev].map((g) => (
                         <Link
                           key={g}
-                          href={`/orgs/${org}/policy_groups/${encodeURIComponent(g)}`}
+                          href={`/orgs/${encodeURIComponent(org)}/policy_groups/${encodeURIComponent(g)}`}
                           className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-success hover:underline"
                         >
                           {g}

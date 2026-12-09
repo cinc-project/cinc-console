@@ -104,7 +104,7 @@ export function NodeOverview({
               <dt className="text-muted">Policy</dt>
               <dd className="font-mono">
                 <Link
-                  href={`/orgs/${org}/policies/${encodeURIComponent(facts.policyName)}`}
+                  href={`/orgs/${encodeURIComponent(org)}/policies/${encodeURIComponent(facts.policyName)}`}
                 >
                   {facts.policyName}
                 </Link>
@@ -113,7 +113,7 @@ export function NodeOverview({
               <dd className="font-mono">
                 {facts.policyGroup ? (
                   <Link
-                    href={`/orgs/${org}/policy_groups/${encodeURIComponent(facts.policyGroup)}`}
+                    href={`/orgs/${encodeURIComponent(org)}/policy_groups/${encodeURIComponent(facts.policyGroup)}`}
                   >
                     {facts.policyGroup}
                   </Link>
@@ -128,7 +128,7 @@ export function NodeOverview({
               <dd>
                 {facts.environment ? (
                   <Link
-                    href={`/orgs/${org}/environments/${encodeURIComponent(facts.environment)}`}
+                    href={`/orgs/${encodeURIComponent(org)}/environments/${encodeURIComponent(facts.environment)}`}
                     className="font-mono"
                   >
                     {facts.environment}

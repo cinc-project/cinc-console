@@ -76,5 +76,5 @@ export async function nodeParams(
 ): Promise<{ org: string; name: string; base: string }> {
   const { org, name: raw } = await params;
   const name = decodeURIComponent(raw);
-  return { org, name, base: `/orgs/${org}/nodes/${encodeURIComponent(name)}` };
+  return { org, name, base: `/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(name)}` };
 }

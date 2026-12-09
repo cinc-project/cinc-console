@@ -39,7 +39,7 @@ export function PolicyGroupNodes({
                 className="flex flex-wrap items-baseline justify-between gap-2 px-3 py-1.5 text-sm"
               >
                 <Link
-                  href={`/orgs/${org}/nodes/${encodeURIComponent(n.name)}`}
+                  href={`/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(n.name)}`}
                   className="font-mono text-text hover:text-link"
                 >
                   {n.name}

@@ -13,7 +13,7 @@ export function OrgSwitcher({ orgs }: { orgs: Org[] }) {
     // server-provided <option> values and is URL-encoded into the path — it is
     // never written into an HTML response. js-express-xss assumes an Express
     // req/res model that doesn't exist in this "use client" component.
-    router.push(`/orgs/${e.target.value}`); // nosemgrep: js-express-xss
+    router.push(`/orgs/${encodeURIComponent(e.target.value)}`); // nosemgrep: js-express-xss
   }
 
   return (
