@@ -35,3 +35,12 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- include "cinc-console.fullname" . -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+The explicit port of a URL ("https://cinc.example.com:8443" -> "8443"), or ""
+when the URL leaves it to the scheme. Matches only a trailing ":<digits>", so
+a bare IPv6 host such as "[::1]" yields "".
+*/}}
+{{- define "cinc-console.urlPort" -}}
+{{- (urlParse (toString .)).host | regexFind ":[0-9]+$" | trimPrefix ":" -}}
+{{- end -}}

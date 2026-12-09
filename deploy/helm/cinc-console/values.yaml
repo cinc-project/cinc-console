@@ -13,6 +13,8 @@ fullnameOverride: ""
 
 # -- Connection to the Cinc/Chef Infra Server. The server's root URL, without
 # a /organizations/<org> path (unlike a client's chef_server_url).
+# The NetworkPolicy (templates/egress.yaml) allows egress to an explicit port
+# in this URL, e.g. https://chef.example.com:8443, alongside 443/80/3000 and DNS.
 cincServerUrl: "" # e.g. https://chef.example.com  (REQUIRED)
 # Skip TLS verification of the cinc server (dev only).
 sslNoVerify: false
@@ -64,9 +66,9 @@ ldap:
   # A PEM CA bundle to trust for the directory, if different from the
   # cinc server's caCert above (optional).
   caCert: ""
-  # The NetworkPolicy (templates/egress.yaml) always allows egress to 389 and
-  # 636 when authMode is "ldap". Add ports here if your directory listens on
-  # something else, e.g. a non-standard LDAPS port.
+  # The NetworkPolicy (templates/egress.yaml) always allows egress to 389,
+  # 636 and any port written in ldap.url when authMode is "ldap". Add ports
+  # here for anything else the console must reach, e.g. a failover directory.
   extraNetworkPolicyPorts: []
 
 # -- Secrets. Provide the webui key here, or point existingSecret at a
