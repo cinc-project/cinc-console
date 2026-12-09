@@ -34,18 +34,24 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0 # need existing tags to detect a re-release
+          # Only the tag push needs the token; it gets it explicitly below.
+          persist-credentials: false
 
-      # head.ref is attacker-influencable in general, so it is read from env and
-      # validated by set-version.mjs (bare semver only) before it reaches git.
+      # The version comes from the merged tree, never from head.ref: head.ref is
+      # attacker-influencable in general, so it is only compared, never written.
       - name: Resolve and verify the version
         id: version
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail
-          version="${HEAD_REF#release/}"
-          # The gate: refuse to tag a tree whose version files disagree with the
-          # branch, however the PR was edited before merging.
+          version="$(node -p 'require("./package.json").version')"
+          if [ "$HEAD_REF" != "release/$version" ]; then
+            echo "::error::branch $HEAD_REF does not match package.json version $version" >&2
+            exit 1
+          fi
+          # The gate: refuse to tag a tree whose version files disagree with
+          # each other, however the PR was edited before merging.
           node scripts/set-version.mjs --check "$version"
           # Allowlist again at the write site, so this line stays safe even if
           # the check above moves or loosens: a newline in the value would
@@ -74,7 +80,14 @@ jobs:
           node scripts/changelog.mjs --extract "$VERSION" > /tmp/notes.md
 
           git tag "v$VERSION" "$SHA"
-          git push origin "v$VERSION"
+          # The token reaches this one git command through env, not the
+          # checkout's persisted config, so earlier steps never had it.
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git push origin "v$VERSION"
 
           # A version with a prerelease suffix (0.5.0-rc.1) is marked as such so
           # it does not become the repo's "Latest release".
