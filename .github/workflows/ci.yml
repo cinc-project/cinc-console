@@ -72,3 +72,40 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/smoke.sh
+
+  # Merge Dependabot's grouped minor/patch and base-image PRs once every job
+  # above passed on this exact commit, so fixes are already on main when a
+  # release is cut. main requires no status checks, so this job is the gate:
+  # it lives here, behind `needs`, instead of using `gh pr merge --auto`, which
+  # with no required checks would merge before CI finished.
+  dependabot-merge:
+    name: Merge passing Dependabot updates
+    needs: [test, e2e, helm, container]
+    # github.actor as well as the PR author: if anyone else pushed to the
+    # Dependabot branch, the run is theirs and nothing is merged.
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.actor == 'dependabot[bot]' &&
+      github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # squash-merge the PR
+      pull-requests: write
+    steps:
+      - id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      # Only the groups in dependabot.yml. The npm groups already hold just
+      # minor and patch updates; the semver-major check keeps a base-image tag
+      # jump (node:26 -> node:27) for a human. Digest-only bumps carry no
+      # semver update type and pass. Ungrouped PRs, including security
+      # updates for a single package, are left for review.
+      - if: >-
+          contains(fromJSON('["production-dependencies","development-dependencies","base-images"]'), steps.meta.outputs.dependency-group) &&
+          steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # --match-head-commit: merge only the commit CI tested, not one
+        # Dependabot pushed (a rebase) while this run was going.
+        run: gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"
