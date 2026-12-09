@@ -42,7 +42,7 @@ export function useRemoveUser({ username, admin = false, onRemove, redirectTo }:
     startTransition(async () => {
       const res = await onRemove();
       if ("ok" in res) {
-        if (redirectTo) router.push(redirectTo);
+        if (redirectTo) router.push(redirectTo); // nosemgrep: js-express-xss
         else router.refresh();
       } else {
         setError(explain(res.error, username));

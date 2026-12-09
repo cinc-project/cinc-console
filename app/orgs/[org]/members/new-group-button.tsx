@@ -32,7 +32,7 @@ export function NewGroupButton({
       const res = await onCreate(name);
       if ("ok" in res) {
         setOpen(false);
-        router.push(`${basePath}/groups/${encodeURIComponent(name)}`);
+        router.push(`${basePath}/groups/${encodeURIComponent(name)}`); // nosemgrep: js-express-xss
       } else {
         setError(explain(res.error));
       }

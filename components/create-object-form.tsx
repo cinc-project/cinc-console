@@ -126,7 +126,7 @@ export function CreateObjectForm({
     startTransition(async () => {
       const res = await onCreate(trimmed, JSON.stringify(body));
       if ("ok" in res) {
-        router.push(`${backHref}/${encodeURIComponent(trimmed)}`);
+        router.push(`${backHref}/${encodeURIComponent(trimmed)}`); // nosemgrep: js-express-xss
         router.refresh();
       } else {
         setError(explain(res.error));

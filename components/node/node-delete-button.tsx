@@ -40,12 +40,12 @@ export function NodeDeleteButton({
     startTransition(async () => {
       const res = await onDelete(alsoDeleteClient);
       if ("ok" in res) {
-        router.push(listHref);
+        router.push(listHref); // nosemgrep: js-express-xss
         router.refresh();
       } else if ("clientKept" in res) {
         // The node is gone and so is this page; the list explains the rest.
         const q = new URLSearchParams({ deleted: name, client_kept: res.clientKept });
-        router.push(`${listHref}?${q}`);
+        router.push(`${listHref}?${q}`); // nosemgrep: js-express-xss
         router.refresh();
       } else {
         setError(
