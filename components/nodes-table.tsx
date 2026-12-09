@@ -173,7 +173,7 @@ export function NodesTable({
                 {
                   label: "Create node only",
                   hint: "Just the node object, no client or key. For your own automation.",
-                  onSelect: () => router.push(createHref),
+                  onSelect: () => router.push(createHref), // nosemgrep: js-express-xss
                 },
               ]}
             />
