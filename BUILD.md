@@ -39,11 +39,14 @@ registry=https://registry.example.com/artifactory/api/npm/npm-virtual/
 //registry.example.com/artifactory/api/npm/npm-virtual/:_authToken=REPLACE_WITH_TOKEN
 ```
 
-1. Build the image.
+1. Build the image, passing `.npmrc` as a build secret.
 
 ```bash
-docker build -t cinc-console:local .
+docker build --secret id=npmrc,src=.npmrc -t cinc-console:local .
 ```
+
+`make docker-build` adds the `--secret` flag for you when `.npmrc` exists.
+With `docker buildx build`, add the same `--secret id=npmrc,src=.npmrc` flag.
 
 Optional: inject the token from an environment variable before build.
 
@@ -55,7 +58,8 @@ registry=https://registry.example.com/artifactory/api/npm/npm-virtual/
 EOF
 ```
 
-The Dockerfile reads `registry=` and `//...:_authToken=` values from `.npmrc`.
+The Dockerfile mounts the secret at `~/.npmrc` while it installs packages, so
+npm and pnpm read `registry=` and `//...:_authToken=` from it directly.
 
 ## Cross-Platform Build (amd64 on arm64)
 
@@ -112,8 +116,9 @@ Notes:
 
 ## Security
 
-- `.npmrc` is used only during the `deps` stage and is not copied into the
-  runtime image.
+- `.npmrc` reaches the build only as a BuildKit secret. It is mounted for the
+  package-install step and never written to an image layer or the build cache.
+  `.dockerignore` keeps it out of the build context, so `COPY` can't pick it up.
 - `.npmrc` should remain gitignored and never committed.
 - `.npmrc.template` is safe to commit because it contains no credentials.
 - Prefer short-lived registry tokens when possible.

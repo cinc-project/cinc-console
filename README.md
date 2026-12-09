@@ -211,9 +211,9 @@ docker build -t cinc-console:local .
 ```
 
 If your environment must use a private npm registry, create a local `.npmrc`
-from `.npmrc.template` and set your registry/token before running `docker build`.
-This repository's Dockerfile reads npm registry settings from `.npmrc` during
-the dependency stage.
+from `.npmrc.template`, set your registry/token, and pass it as a build secret:
+`docker build --secret id=npmrc,src=.npmrc .` (`make docker-build` does this
+when `.npmrc` exists). The token is never written to an image layer.
 
 For complete build instructions (public vs private registry, token auth, and
 cross-platform `buildx` examples), see [BUILD.md](BUILD.md).

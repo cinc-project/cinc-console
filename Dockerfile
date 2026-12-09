@@ -1,12 +1,15 @@
 # syntax=docker/dockerfile:1
-# Build configuration: 
-# - For public npm (default): just run `podman build -t <image> .`
-# - For custom npm registry:
-#   1. Copy .npmrc.template to .npmrc
-#   2. Fill in your registry URL and credentials
-#   3. Run `podman build -t <image> .`
-# 
-# The .npmrc will be used during build and is not included in the final image.
+# Build configuration:
+# - For public npm (default): just run `docker build -t <image> .`
+# - For a private npm registry:
+#   1. Copy .npmrc.template to .npmrc and fill in your registry URL and token
+#   2. Pass it as a build secret:
+#        docker build --secret id=npmrc,src=.npmrc -t <image> .
+#      (`make docker-build` adds the --secret flag when .npmrc exists.)
+#
+# The secret is mounted at ~/.npmrc only for the RUN steps that fetch packages,
+# so the token is never written to an image layer or the build cache.
+# .dockerignore keeps .npmrc out of the build context entirely.
 
 # Build on Debian 13 (glibc) to match the distroless runtime below: the native
 # binaries pnpm installs (Next's SWC, sharp) are per-libc, and an Alpine (musl)
@@ -14,29 +17,20 @@
 # digest; Dependabot keeps them current.
 FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS deps
 WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Node 25+ no longer bundles Corepack, so install it before enabling. Corepack
 # then uses the pnpm version pinned by package.json's "packageManager" field.
-
-# Conditionally copy .npmrc if it exists in build context
-# npm looks for .npmrc in the user's home directory (~/.npmrc)
-COPY .npmrc* /root/
-
-RUN npm install -g corepack@latest && corepack enable
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# Configure npm from .npmrc, then pre-install the package.json-pinned pnpm
-# version to avoid Corepack download issues with some private registries.
-RUN sh -c 'if [ -f /root/.npmrc ]; then \
-      registry=$(grep "^registry=" /root/.npmrc | cut -d"=" -f2) && \
-      token=$(grep "^//" /root/.npmrc | grep "_authToken=" | cut -d"=" -f2) && \
-      registry_host=$(echo "$registry" | sed "s|https://||;s|/$||") && \
-      pnpm_version=$(node -p "require(\"./package.json\").packageManager.split(\"@\")[1]") && \
-      npm config set registry "$registry" && \
-      npm config set "//$registry_host:_authToken" "$token" && \
-      echo "Using custom registry: $registry" && \
-      npm install -g --force pnpm@$pnpm_version; \
+# With a private registry, pre-install that pnpm version through npm instead,
+# to avoid Corepack download issues with some private registries. npm and pnpm
+# both read the registry and token straight from the mounted ~/.npmrc.
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
+    npm install -g corepack@latest && corepack enable && \
+    if [ -f /root/.npmrc ]; then \
+      echo "Using the registry from the npmrc build secret" && \
+      npm install -g --force "pnpm@$(node -p 'require("./package.json").packageManager.split("@")[1]')"; \
     else \
       echo "Using default public registry"; \
-    fi' && \
+    fi && \
     pnpm install --frozen-lockfile
 
 FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
