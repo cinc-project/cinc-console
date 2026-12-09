@@ -2,6 +2,26 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.16.1 - 2026-12-09
+
+### Merged pull requests
+
+- ci: stop persisting checkout credentials; take release version from the tree (#197)
+- Suppress js-express-xss on client-side router.push calls (#196)
+- Bump Next to 16.5.1 and other in-major dependencies (#195)
+- Percent-encode the org and data bag in console hrefs (#194)
+- Bump cross-spawn to 7.1.2 and minimatch to 11.0.12 (#193)
+- Pass the private-registry .npmrc as a build secret (#188)
+- Allow DNS and the Cinc server's own port in the chart's NetworkPolicy (#190)
+- Ship the image on distroless Debian 13 (#191)
+- ci: name jobs for what they do (#192)
+
+### Dependency updates
+
+- chore(deps): bump github/codeql-action/upload-sarif (#185)
+- chore(deps): bump the production-dependencies group with 2 updates (#186)
+- chore(deps-dev): bump the development-dependencies group with 5 updates (#187)
+
 ## 0.16.0 - 2026-11-27
 
 ### Merged pull requests
