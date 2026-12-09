@@ -28,7 +28,7 @@ services:
     init: true # tini as PID 1, for clean signal handling and zombie reaping
 
     # Same hardening as the chart's securityContext.
-    user: "1000:1000"
+    user: "65532:65532" # the image's distroless "nonroot" user
     read_only: true
     cap_drop: [ALL]
     security_opt:
@@ -79,19 +79,10 @@ services:
     # it, so after three consecutive failures the check kills the server
     # itself: the container exits and the restart policy brings it back.
     # Failures only count once the server has answered at least once, so a
-    # slow first start is left to start_period.
+    # slow first start is left to start_period. The image has no shell, so
+    # this is a node script (scripts/healthcheck.mjs in the repo).
     healthcheck:
-      test:
-        - CMD-SHELL
-        - |
-          f=/tmp/healthz-failures
-          if wget -q -T 3 -O /dev/null http://127.0.0.1:3000/api/healthz; then
-            echo 0 > "$$f"; exit 0
-          fi
-          [ -f "$$f" ] || exit 1
-          n=$$(( $$(cat "$$f") + 1 )); echo "$$n" > "$$f"
-          if [ "$$n" -ge 3 ]; then kill -KILL $$(pidof node); fi
-          exit 1
+      test: ["CMD", "/nodejs/bin/node", "/app/healthcheck.mjs", "--restart-after", "3"]
       interval: 20s
       timeout: 5s
       start_period: 10s

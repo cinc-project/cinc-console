@@ -42,8 +42,9 @@ scp root@cinc-server:/etc/opscode/webui_priv.pem secrets/webui_priv.pem
 # regenerating it signs everyone out.
 openssl rand -base64 48 | tr -d '\n' > secrets/session_secret
 
-# The container runs as uid 1000, like the chart's securityContext
-sudo chown 1000:1000 secrets/*
+# The container runs as uid 65532 (distroless "nonroot"), like the chart's
+# securityContext
+sudo chown 65532:65532 secrets/*
 sudo chmod 400 secrets/*
 ```
 
