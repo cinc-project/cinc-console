@@ -29,8 +29,15 @@ updates:
         patterns:
           - "*"
 
-  # The container base image in the Dockerfile.
+  # The container base images in the Dockerfile. The runtime is distroless (no
+  # package manager), so its OS packages only change when this bumps the pinned
+  # digest: check daily, and move the node build image and the distroless
+  # runtime together so an OS fix lands in one PR.
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "daily"
+    groups:
+      base-images:
+        patterns:
+          - "*"
