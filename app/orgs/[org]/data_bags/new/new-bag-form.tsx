@@ -38,7 +38,7 @@ export function NewBagForm({
     startTransition(async () => {
       const res = await onCreate(name);
       if ("ok" in res) {
-        router.push(`/orgs/${org}/data_bags/${encodeURIComponent(name)}`);
+        router.push(`/orgs/${encodeURIComponent(org)}/data_bags/${encodeURIComponent(name)}`);
         router.refresh();
       } else {
         setError(explain(res.error));
@@ -49,7 +49,7 @@ export function NewBagForm({
   return (
     <div className="max-w-2xl space-y-4">
       <Link
-        href={`/orgs/${org}/data_bags`}
+        href={`/orgs/${encodeURIComponent(org)}/data_bags`}
         className="text-sm text-muted hover:text-text"
       >
         ← back

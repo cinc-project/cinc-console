@@ -11,7 +11,7 @@ export async function deletePolicyRevisionAction(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => deletePolicyRevision(user, org, name, revision), {
-    revalidate: `/orgs/${org}/policies`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/policies`,
   });
 }
 
@@ -21,6 +21,6 @@ export async function deletePolicyAction(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => deletePolicy(user, org, name), {
-    revalidate: `/orgs/${org}/policies`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/policies`,
   });
 }

@@ -49,7 +49,7 @@ export default async function PolicyDetail({
           </DetailSection>
         </div>
       }
-      backHref={`/orgs/${org}/policies`}
+      backHref={`/orgs/${encodeURIComponent(org)}/policies`}
       permissionsHref={permissionsHref(org, { kind: "policies", name: name })}
       permissionsDenied={denied}
       readOnly={true}

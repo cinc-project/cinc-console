@@ -12,14 +12,14 @@ export async function inviteUser(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => members.invite(user, org, username), {
-    revalidate: `/orgs/${org}/members`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/members`,
   });
 }
 
 export async function cancelInvite(org: string, id: string): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => members.cancelInvite(user, org, id), {
-    revalidate: `/orgs/${org}/members`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/members`,
   });
 }
 
@@ -76,7 +76,7 @@ export async function removeUser(
         refused = true;
       }
     },
-    { revalidate: `/orgs/${org}/members` },
+    { revalidate: `/orgs/${encodeURIComponent(org)}/members` },
   );
   return refused ? { error: "nested admin" } : result;
 }
@@ -102,7 +102,7 @@ export async function saveGroup(
       await members.updateGroup(user, org, group, body);
       missing = missingMembers(body.actors, await members.getGroup(user, org, group));
     },
-    { revalidate: `/orgs/${org}/members` },
+    { revalidate: `/orgs/${encodeURIComponent(org)}/members` },
   );
   if ("ok" in result && missing.length > 0) {
     return {
@@ -125,7 +125,7 @@ export async function createGroup(org: string, group: string): Promise<ActionRes
     return { error: "invalid name" };
   }
   return runAction(() => members.createGroup(user, org, group.trim()), {
-    revalidate: `/orgs/${org}/members`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/members`,
   });
 }
 
@@ -136,6 +136,6 @@ export async function deleteGroup(
   const user = await requireUser();
   if (BUILT_IN_GROUPS.has(group)) return { error: "built-in group" };
   return runAction(() => members.deleteGroup(user, org, group), {
-    revalidate: `/orgs/${org}/members`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/members`,
   });
 }

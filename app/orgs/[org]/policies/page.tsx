@@ -21,7 +21,7 @@ export default async function PoliciesPage({
     <ResourceTable
       title="Policies"
       names={Object.keys(res.data)}
-      basePath={`/orgs/${org}/policies`}
+      basePath={`/orgs/${encodeURIComponent(org)}/policies`}
       empty={
         <EmptyState
           illustration={<PoliciesIllustration />}

@@ -154,7 +154,7 @@ export function FleetDashboard({
       inFlight.current = true;
       setRefreshing(true);
       try {
-        const res = await fetch(`/orgs/${org}/fleet`, { cache: "no-store" });
+        const res = await fetch(`/orgs/${encodeURIComponent(org)}/fleet`, { cache: "no-store" });
         if (!active) return;
         if (res.status === 401) {
           router.push("/login");
@@ -412,7 +412,7 @@ function NodeRow({
     <tr className="border-b border-border last:border-0 hover:bg-surface-2">
       <td className="px-4 py-2">
         <a
-          href={`/orgs/${org}/nodes/${encodeURIComponent(node.name)}`}
+          href={`/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(node.name)}`}
           className="font-mono text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {node.name}
@@ -465,7 +465,7 @@ function NodeCard({
     <li className="space-y-1.5 px-4 py-3">
       <div className="flex items-baseline justify-between gap-3">
         <a
-          href={`/orgs/${org}/nodes/${encodeURIComponent(node.name)}`}
+          href={`/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(node.name)}`}
           className="min-w-0 break-all font-mono text-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {node.name}

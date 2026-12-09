@@ -16,7 +16,7 @@ export default async function RolesPage({
 }) {
   const { org } = await params;
   const user = await currentUser();
-  const base = `/orgs/${org}/roles`;
+  const base = `/orgs/${encodeURIComponent(org)}/roles`;
   const res = await safeGet(() => roles.list(user, org));
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;

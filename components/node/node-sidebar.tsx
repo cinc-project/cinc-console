@@ -70,7 +70,7 @@ export function NodeSidebar({
         <dd>
           {facts.environment ? (
             <Link
-              href={`/orgs/${org}/environments/${encodeURIComponent(facts.environment)}`}
+              href={`/orgs/${encodeURIComponent(org)}/environments/${encodeURIComponent(facts.environment)}`}
               className="font-mono hover:underline"
             >
               {facts.environment}

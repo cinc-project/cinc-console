@@ -16,7 +16,7 @@ export default async function EnvironmentsPage({
 }) {
   const { org } = await params;
   const user = await currentUser();
-  const base = `/orgs/${org}/environments`;
+  const base = `/orgs/${encodeURIComponent(org)}/environments`;
   const res = await safeGet(() => environments.list(user, org));
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;

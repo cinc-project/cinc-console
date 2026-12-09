@@ -11,7 +11,7 @@ export async function deleteCookbookVersionAction(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => deleteCookbookVersion(user, org, name, version), {
-    revalidate: `/orgs/${org}/cookbooks`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/cookbooks`,
   });
 }
 
@@ -21,6 +21,6 @@ export async function deleteCookbookAction(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => deleteCookbook(user, org, name), {
-    revalidate: `/orgs/${org}/cookbooks`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/cookbooks`,
   });
 }

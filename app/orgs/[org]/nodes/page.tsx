@@ -16,7 +16,7 @@ export default async function NodesPage({
   const { deleted, client_kept } = await searchParams;
   const notice = <ClientKeptNotice org={org} deleted={deleted} reason={client_kept} />;
   const user = await currentUser();
-  const base = `/orgs/${org}/nodes`;
+  const base = `/orgs/${encodeURIComponent(org)}/nodes`;
   // The fleet snapshot (the same search that powers the dashboard) carries each
   // node's last check-in and client version, so the list can show those columns
   // without an N+1 fetch. It needs node *search* permission, not just *list*.

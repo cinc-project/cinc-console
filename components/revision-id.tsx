@@ -8,7 +8,7 @@ export function revisionAnchor(revision: string): string {
 
 /** Link to one revision of a policy: its row on the policy detail page. */
 export function revisionHref(org: string, policy: string, revision: string): string {
-  return `/orgs/${org}/policies/${encodeURIComponent(policy)}#${encodeURIComponent(
+  return `/orgs/${encodeURIComponent(org)}/policies/${encodeURIComponent(policy)}#${encodeURIComponent(
     revisionAnchor(revision),
   )}`;
 }

@@ -21,7 +21,7 @@ export async function saveNode(
   const parsed = parseJsonObject(json);
   if (!parsed.ok) return { error: "invalid JSON" };
   return runAction(() => nodes.update(user, org, name, parsed.value), {
-    revalidate: `/orgs/${org}/nodes`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/nodes`,
   });
 }
 
@@ -34,7 +34,7 @@ export async function createNode(
   const parsed = parseJsonObject(json);
   if (!parsed.ok) return { error: "invalid JSON" };
   return runAction(() => nodes.create(user, org, { ...parsed.value, name }), {
-    revalidate: `/orgs/${org}/nodes`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/nodes`,
   });
 }
 
@@ -55,11 +55,11 @@ export async function deleteNode(
 ): Promise<DeleteNodeResult> {
   const user = await requireUser();
   const res = await runAction(() => nodes.remove(user, org, name), {
-    revalidate: `/orgs/${org}/nodes`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/nodes`,
   });
   if (!("ok" in res) || alsoDeleteClient !== true) return res;
   const kept = await deletePairedClient(user, org, name);
-  revalidatePath(`/orgs/${org}/clients`, "layout");
+  revalidatePath(`/orgs/${encodeURIComponent(org)}/clients`, "layout");
   return kept ? { error: clientKeptMessage(name, kept), clientKept: kept } : res;
 }
 
@@ -108,6 +108,6 @@ export async function setNodeEnvironment(
       const node = await nodes.get(user, org, name);
       await nodes.update(user, org, name, { ...node, chef_environment: environment });
     },
-    { revalidate: `/orgs/${org}/nodes` },
+    { revalidate: `/orgs/${encodeURIComponent(org)}/nodes` },
   );
 }

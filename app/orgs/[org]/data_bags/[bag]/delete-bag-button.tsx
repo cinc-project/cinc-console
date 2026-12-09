@@ -38,7 +38,7 @@ export function DeleteBagButton({
     startTransition(async () => {
       const res = await onDelete();
       if ("ok" in res) {
-        router.push(`/orgs/${org}/data_bags`);
+        router.push(`/orgs/${encodeURIComponent(org)}/data_bags`);
         router.refresh();
       } else {
         setError(explain(res.error));

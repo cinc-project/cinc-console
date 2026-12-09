@@ -16,7 +16,7 @@ export default async function MembersPage({
 }) {
   const { org } = await params;
   const user = await currentUser();
-  const base = `/orgs/${org}/members`;
+  const base = `/orgs/${encodeURIComponent(org)}/members`;
 
   const [usersRes, groupsRes, invitesRes, adminsRes] = await Promise.all([
     safeGet(() => members.listUsers(user, org)),

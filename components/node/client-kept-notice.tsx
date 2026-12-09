@@ -30,7 +30,7 @@ export function ClientKeptNotice({
       <p>
         {clientKeptMessage(deleted, kept)}{" "}
         <Link
-          href={`/orgs/${org}/clients/${encodeURIComponent(deleted)}`}
+          href={`/orgs/${encodeURIComponent(org)}/clients/${encodeURIComponent(deleted)}`}
           className="underline"
         >
           View client {deleted}

@@ -39,7 +39,7 @@ export function PolicyGroupPins({
   const [error, setError] = useState<string | null>(null);
   const [confirmPolicy, setConfirmPolicy] = useState<string | null>(null);
   const [confirmGroup, setConfirmGroup] = useState(false);
-  const listHref = `/orgs/${org}/policy_groups`;
+  const listHref = `/orgs/${encodeURIComponent(org)}/policy_groups`;
 
   function removePolicy(policy: string) {
     setConfirmPolicy(null);
@@ -102,7 +102,7 @@ export function PolicyGroupPins({
               >
                 <span className="flex flex-wrap items-baseline gap-x-3 text-sm">
                   <Link
-                    href={`/orgs/${org}/policies/${encodeURIComponent(p.policy)}`}
+                    href={`/orgs/${encodeURIComponent(org)}/policies/${encodeURIComponent(p.policy)}`}
                     className="font-mono text-text hover:text-link"
                   >
                     {p.policy}

@@ -55,3 +55,13 @@ test("has no axe violations when empty", async () => {
   const { container } = render(<PolicyGroupsList org="acme" groups={[]} />);
   expect(await axe(container)).toHaveNoViolations();
 });
+
+test("encodes the org so a decoded route param stays one path segment", () => {
+  // Next decodes `%2F` in a route param, so `org` can arrive holding a `/`.
+  render(<PolicyGroupsList org="a/b?c" groups={groups} />);
+
+  expect(screen.getByRole("link", { name: "production" })).toHaveAttribute(
+    "href",
+    "/orgs/a%2Fb%3Fc/policy_groups/production",
+  );
+});

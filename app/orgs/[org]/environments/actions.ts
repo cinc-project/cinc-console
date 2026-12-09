@@ -15,7 +15,7 @@ export async function saveEnvironment(
   const parsed = parseJsonObject(json);
   if (!parsed.ok) return { error: "invalid JSON" };
   return runAction(() => environments.update(user, org, name, parsed.value), {
-    revalidate: `/orgs/${org}/environments`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/environments`,
   });
 }
 
@@ -29,7 +29,7 @@ export async function createEnvironment(
   if (!parsed.ok) return { error: "invalid JSON" };
   return runAction(
     () => environments.create(user, org, { ...parsed.value, name }),
-    { revalidate: `/orgs/${org}/environments` },
+    { revalidate: `/orgs/${encodeURIComponent(org)}/environments` },
   );
 }
 
@@ -39,6 +39,6 @@ export async function deleteEnvironment(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => environments.remove(user, org, name), {
-    revalidate: `/orgs/${org}/environments`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/environments`,
   });
 }

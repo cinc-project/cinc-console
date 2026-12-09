@@ -56,7 +56,7 @@ export async function createBootstrapClient(
   try {
     if (await findNode(user, org, name)) return { error: "node exists" };
     const { privateKey } = await createClient(user, org, name);
-    revalidatePath(`/orgs/${org}/clients`, "layout");
+    revalidatePath(`/orgs/${encodeURIComponent(org)}/clients`, "layout");
     return { ok: true, privateKey };
   } catch (e) {
     return failure(e);
@@ -81,7 +81,7 @@ export async function discardBootstrapClient(
     } catch (e) {
       if (!(isCincError(e) && e.notFound)) throw e;
     }
-    revalidatePath(`/orgs/${org}/clients`, "layout");
+    revalidatePath(`/orgs/${encodeURIComponent(org)}/clients`, "layout");
     return { ok: true };
   } catch (e) {
     return failure(e);

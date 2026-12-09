@@ -14,7 +14,7 @@ export async function removePolicyFromGroupAction(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => removePolicyFromGroup(user, org, group, policy), {
-    revalidate: `/orgs/${org}/policy_groups`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/policy_groups`,
   });
 }
 
@@ -24,6 +24,6 @@ export async function deletePolicyGroupAction(
 ): Promise<ActionResult> {
   const user = await requireUser();
   return runAction(() => deletePolicyGroup(user, org, group), {
-    revalidate: `/orgs/${org}/policy_groups`,
+    revalidate: `/orgs/${encodeURIComponent(org)}/policy_groups`,
   });
 }

@@ -14,7 +14,7 @@ export default async function DataBagsPage({
 }) {
   const { org } = await params;
   const user = await currentUser();
-  const base = `/orgs/${org}/data_bags`;
+  const base = `/orgs/${encodeURIComponent(org)}/data_bags`;
   const res = await safeGet(() => dataBags.list(user, org));
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;

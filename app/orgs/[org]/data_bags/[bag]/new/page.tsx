@@ -8,7 +8,7 @@ export default async function NewDataBagItem({
 }) {
   const { org, bag: raw } = await params;
   const bag = decodeURIComponent(raw);
-  const base = `/orgs/${org}/data_bags/${bag}`;
+  const base = `/orgs/${encodeURIComponent(org)}/data_bags/${encodeURIComponent(bag)}`;
   const initialJson = JSON.stringify({ id: "" }, null, 2);
   return (
     <NewObjectForm

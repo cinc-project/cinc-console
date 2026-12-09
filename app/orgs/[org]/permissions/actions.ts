@@ -55,6 +55,6 @@ export async function savePermission(
     if (isUnsafePathError(e)) return { error: "invalid name" };
     throw e;
   }
-  revalidatePath(`/orgs/${org}/permissions`, "layout");
+  revalidatePath(`/orgs/${encodeURIComponent(org)}/permissions`, "layout");
   return { ok: true };
 }

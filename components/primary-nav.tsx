@@ -21,7 +21,7 @@ function navLinkClass(active: boolean): string {
  */
 export function PrimaryNavLinks({ org }: { org: string }) {
   const pathname = usePathname();
-  const base = `/orgs/${org}`;
+  const base = `/orgs/${encodeURIComponent(org)}`;
   return (
     <ul className="space-y-1">
       {/* Dashboard is the org root, not an object section, so it lives outside

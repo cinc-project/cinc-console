@@ -44,7 +44,7 @@ export default async function CookbookDetail({
           </DetailSection>
         </div>
       }
-      backHref={`/orgs/${org}/cookbooks`}
+      backHref={`/orgs/${encodeURIComponent(org)}/cookbooks`}
       permissionsHref={permissionsHref(org, { kind: "cookbooks", name: name })}
       permissionsDenied={denied}
       readOnly={true}

@@ -39,7 +39,7 @@ export function CookbookVersions({
   const [confirmAll, setConfirmAll] = useState(false);
 
   const sorted = [...versions].sort().reverse();
-  const listHref = `/orgs/${org}/cookbooks`;
+  const listHref = `/orgs/${encodeURIComponent(org)}/cookbooks`;
 
   function removeVersion(version: string) {
     setConfirmVersion(null);

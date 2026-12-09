@@ -50,7 +50,7 @@ export default async function NodeLayout({
             <PermissionsButton href={permissionsHref(org, { kind: "nodes", name })} denied={denied} />
             <NodeDeleteButton
               name={name}
-              listHref={`/orgs/${org}/nodes`}
+              listHref={`/orgs/${encodeURIComponent(org)}/nodes`}
               pairedClient={pairedClient}
               onDelete={deleteNode.bind(null, org, name)}
             />

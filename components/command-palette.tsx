@@ -41,7 +41,7 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
       id: `nav-${n.slug}`,
       label: n.label,
       hint: "Section",
-      href: `/orgs/${org}/${n.slug}`,
+      href: `/orgs/${encodeURIComponent(org)}/${n.slug}`,
     }));
     const orgCmds: Command[] = orgs
       .filter((o) => o.name !== org)
@@ -49,7 +49,7 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
         id: `org-${o.name}`,
         label: `Switch to ${o.full_name ?? o.name}`,
         hint: "Organization",
-        href: `/orgs/${o.name}`,
+        href: `/orgs/${encodeURIComponent(o.name)}`,
       }));
     const profile: Command = {
       id: "profile",
@@ -67,7 +67,7 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
         id: `obj-${o.kind}-${o.name}`,
         label: o.name,
         hint: o.label,
-        href: `/orgs/${org}/${o.kind}/${encodeURIComponent(o.name)}`,
+        href: `/orgs/${encodeURIComponent(org)}/${o.kind}/${encodeURIComponent(o.name)}`,
       })),
     [objects, org],
   );
@@ -127,10 +127,11 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
     if (!cmd) return;
     setOpen(false);
     // Client-side navigation to an internal, app-constructed path (a fixed nav
-    // slug or a known org from the session's org list) — not an HTML response
-    // sink, and the search query never feeds the href. js-express-xss misfires
-    // on Next's router inside a "use client" component.
-    router.push(cmd.href); // nosemgrep: js-express-xss
+    // slug or a known org from the session's org list, every segment encoded) —
+    // not an HTML response sink, and the search query never feeds the href.
+    // js-express-xss and js-open-redirect misfire on Next's router inside a
+    // "use client" component.
+    router.push(cmd.href); // nosemgrep: js-express-xss, js-open-redirect
   }
 
   function onKeyDown(e: React.KeyboardEvent) {
