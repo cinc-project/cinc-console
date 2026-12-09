@@ -59,6 +59,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # Always build the tagged tree. Under workflow_call the default ref is
           # the caller's (main), which would build the wrong commit.
           ref: refs/tags/v${{ steps.version.outputs.version }}

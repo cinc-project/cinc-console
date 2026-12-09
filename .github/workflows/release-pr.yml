@@ -26,6 +26,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # changelog.mjs needs tags and full history
+          # Only the branch push needs the token; it gets it explicitly below.
+          persist-credentials: false
 
       # Inputs go through env, never string-interpolated into the shell.
       # set-version.mjs also rejects anything that is not bare semver, so a bad
@@ -53,6 +55,9 @@ jobs:
           # A PAT/App token avoids both. Without one we degrade gracefully below.
           GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
           USING_PAT: ${{ secrets.RELEASE_PR_TOKEN != '' }}
+          # The branch push uses the job token, as the checkout's persisted
+          # credentials did before.
+          PUSH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
           IMAGE: ghcr.io/${{ github.repository_owner }}/cinc-console
         run: |
@@ -64,8 +69,14 @@ jobs:
           git checkout -b "$branch"
           git commit -am "Release $VERSION"
           # Force-push so re-running for the same version refreshes the branch
-          # rather than failing on a stale one.
-          git push --force origin "$branch"
+          # rather than failing on a stale one. The token reaches this one git
+          # command through env, not the checkout's persisted config.
+          auth="$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)"
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" \
+            GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git push --force origin "$branch"
 
           if [ -n "$(gh pr list --head "$branch" --state open --json number -q '.[].number')" ]; then
             echo "Refreshed the existing PR for $branch."
