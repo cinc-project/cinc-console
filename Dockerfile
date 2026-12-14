@@ -15,7 +15,7 @@
 # binaries pnpm installs (Next's SWC, sharp) are per-libc, and an Alpine (musl)
 # build would ship ones the runtime can't load. Base images are pinned by
 # digest; Dependabot keeps them current.
-FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS deps
+FROM node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 # Node 25+ no longer bundles Corepack, so install it before enabling. Corepack
@@ -33,7 +33,7 @@ RUN --mount=type=secret,id=npmrc,target=/root/.npmrc \
     fi && \
     pnpm install --frozen-lockfile
 
-FROM node:26-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
+FROM node:26-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 # Copy entire /usr/local from deps to get pnpm with all dependencies
@@ -44,7 +44,7 @@ RUN pnpm build
 
 # Distroless: Node and its runtime libraries, with no shell, package manager or
 # coreutils. Its ENTRYPOINT is /nodejs/bin/node.
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:856db4bb580bcae43603aeba041fb63ed778add6d65a48a09dcdf6005a271b2c AS run
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:98f3e55809fbef854a14bbcfc7a83e70906ff818643b60ff1c997a1c9ff49ac9 AS run
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
