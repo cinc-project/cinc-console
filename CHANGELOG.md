@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.16.2 - 2026-12-17
+
+### Merged pull requests
+
+- Bump the e2e cinc-server-ng pin to v0.24.0 (#206)
+- Merge passing grouped Dependabot updates from CI (#201)
+- Check container base images daily and group them (#199)
+
+### Dependency updates
+
+- chore(deps): bump the base-images group across 1 directory with 2 updates (#203)
+- chore(deps): bump github/codeql-action/upload-sarif (#204)
+- chore(deps-dev): bump the development-dependencies group with 4 updates (#205)
+- chore(deps): bump actions/setup-node (#200)
+
 ## 0.16.1 - 2026-12-09
 
 ### Merged pull requests
