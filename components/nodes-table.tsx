@@ -229,7 +229,7 @@ export function NodesTable({
                 </li>
               ))}
             </ul>
-            <div className="hidden overflow-x-auto sm:block">
+            <div className="relative hidden overflow-x-auto sm:block">
               <table className="w-full text-sm">
                 <caption className="sr-only">
                   Nodes, sortable by name, last check-in, and client version

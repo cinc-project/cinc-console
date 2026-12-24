@@ -59,7 +59,7 @@ export function PolicyGroupsList({
   return (
     <div className="space-y-4">
       {header}
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="relative overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <caption className="sr-only">
             Policy groups and the policy revisions pinned in each

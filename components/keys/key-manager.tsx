@@ -318,7 +318,7 @@ export function KeyManager({
           <p className="p-4 text-sm text-muted">No keys.</p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-border">
+        <div className="relative overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-sm">
             <caption className="sr-only">Keys</caption>
             <thead>

@@ -47,6 +47,7 @@ function Field({
   onChange,
   type = "text",
   hint,
+  error,
   autoComplete,
 }: {
   id: string;
@@ -55,8 +56,11 @@ function Field({
   onChange: (v: string) => void;
   type?: string;
   hint?: string;
+  /** Why the value is refused; shown and announced under the field. */
+  error?: string;
   autoComplete?: string;
 }) {
+  const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ");
   return (
     <div className="space-y-1">
       <label htmlFor={id} className="block text-sm text-muted">
@@ -68,12 +72,18 @@ function Field({
         value={value}
         autoComplete={autoComplete}
         onChange={(e) => onChange(e.target.value)}
-        aria-describedby={hint ? `${id}-hint` : undefined}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy || undefined}
         className="max-w-md"
       />
       {hint && (
         <p id={`${id}-hint`} className="text-xs text-muted">
           {hint}
+        </p>
+      )}
+      {error && (
+        <p id={`${id}-error`} role="alert" className="text-sm text-danger">
+          {error}
         </p>
       )}
     </div>
@@ -182,21 +192,15 @@ export function NewUserForm({
         superuser or a server administrator can create them.
       </p>
 
-      <div className="space-y-1">
-        <Field
-          id={`${id}-username`}
-          label="Username"
-          value={f.username}
-          onChange={set("username")}
-          hint="Lowercase letters, numbers, _ and -."
-          autoComplete="off"
-        />
-        {badUsername && (
-          <p role="alert" className="text-sm text-danger">
-            {explain("invalid username")}
-          </p>
-        )}
-      </div>
+      <Field
+        id={`${id}-username`}
+        label="Username"
+        value={f.username}
+        onChange={set("username")}
+        hint="Lowercase letters, numbers, _ and -."
+        error={badUsername ? explain("invalid username") : undefined}
+        autoComplete="off"
+      />
       <Field id={`${id}-display`} label="Display name" value={f.display_name} onChange={set("display_name")} />
       <Field id={`${id}-first`} label="First name (optional)" value={f.first_name} onChange={set("first_name")} />
       <Field id={`${id}-last`} label="Last name (optional)" value={f.last_name} onChange={set("last_name")} />
