@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
@@ -11,6 +12,8 @@ import { DataBagsIllustration } from "@/components/illustrations";
 import { buttonClass } from "@/components/ui/button";
 import { DeleteBagButton } from "./delete-bag-button";
 import { deleteBag } from "../actions";
+
+export const generateMetadata = orgTitle<{ org: string; bag: string }>((p) => `${p.bag} · Data Bags`);
 
 export default async function DataBagItemsPage({
   params,

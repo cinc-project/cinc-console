@@ -1,8 +1,11 @@
+import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
 import { listContainers } from "@/lib/cinc/acl";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { permissionsHref } from "@/lib/acl-kinds";
+
+export const generateMetadata = orgTitle("Permissions");
 
 /**
  * Permissions that aren't on any one object: the organization's own, and each

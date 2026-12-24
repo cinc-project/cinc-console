@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,8 @@ import { UsersList, GroupsList } from "./sortable-lists";
 import { PendingInvites } from "./pending-invites";
 import { inviteUser, removeUser, cancelInvite, createGroup } from "./actions";
 import { NewGroupButton } from "./new-group-button";
+
+export const generateMetadata = orgTitle("Members");
 
 export default async function MembersPage({
   params,

@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { buttonClass } from "@/components/ui/button";
@@ -6,6 +7,8 @@ import { dataBags } from "@/lib/cinc/databags";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { ResourceTable } from "@/components/resource-table";
 import { DataBagsIllustration } from "@/components/illustrations";
+
+export const generateMetadata = orgTitle("Data Bags");
 
 export default async function DataBagsPage({
   params,

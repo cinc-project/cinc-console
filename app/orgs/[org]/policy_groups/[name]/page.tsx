@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import {
@@ -11,6 +12,8 @@ import { ObjectEditor } from "@/components/object-editor";
 import { PolicyGroupPins } from "@/components/details/policy-group-pins";
 import { PolicyGroupNodes } from "@/components/details/policy-group-nodes";
 import { deletePolicyGroupAction, removePolicyFromGroupAction } from "../actions";
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Policy Groups`);
 
 export default async function PolicyGroupDetail({
   params,

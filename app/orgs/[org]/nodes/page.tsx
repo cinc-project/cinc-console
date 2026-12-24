@@ -1,9 +1,12 @@
+import { orgTitle } from "@/lib/page-title";
 import { currentUser } from "@/lib/guard";
 import { loadFleetSnapshot } from "@/lib/cinc/fleet-snapshot";
 import { nowMs } from "@/lib/cinc/client";
 import { explainRead } from "@/lib/cinc/safe-get";
 import { NodesTable } from "@/components/nodes-table";
 import { ClientKeptNotice } from "@/components/node/client-kept-notice";
+
+export const generateMetadata = orgTitle("Nodes");
 
 export default async function NodesPage({
   params,

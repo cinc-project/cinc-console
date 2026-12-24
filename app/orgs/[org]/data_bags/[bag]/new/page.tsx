@@ -1,5 +1,8 @@
+import { orgTitle } from "@/lib/page-title";
 import { NewObjectForm } from "@/components/new-object-form";
 import { createItem } from "../../actions";
+
+export const generateMetadata = orgTitle<{ org: string; bag: string }>((p) => `New item in ${p.bag}`);
 
 export default async function NewDataBagItem({
   params,

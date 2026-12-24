@@ -1,6 +1,9 @@
+import { orgTitle } from "@/lib/page-title";
 import { NodeJsonPanel } from "@/components/node/node-json-panel";
 import { saveNode } from "../../actions";
 import { loadNode, nodeParams } from "../data";
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `Raw JSON · ${p.name}`);
 
 export default async function NodeJsonPage({
   params,

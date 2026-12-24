@@ -1,5 +1,8 @@
+import { orgTitle } from "@/lib/page-title";
 import { NewObjectForm } from "@/components/new-object-form";
 import { createNode } from "../actions";
+
+export const generateMetadata = orgTitle("New node");
 
 export default async function NewNode({
   params,

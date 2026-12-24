@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { buttonClass } from "@/components/ui/button";
@@ -6,6 +7,8 @@ import { clients } from "@/lib/cinc/readonly";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { ResourceTable } from "@/components/resource-table";
 import { ClientsIllustration } from "@/components/illustrations";
+
+export const generateMetadata = orgTitle("Clients");
 
 export default async function ClientsPage({
   params,

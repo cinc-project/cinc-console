@@ -1,7 +1,10 @@
+import { orgTitle } from "@/lib/page-title";
 import { currentUser } from "@/lib/guard";
 import { listCookbooks } from "@/lib/cinc/cookbooks";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { CookbooksTable } from "@/components/cookbooks-table";
+
+export const generateMetadata = orgTitle("Cookbooks");
 
 export default async function CookbooksPage({
   params,

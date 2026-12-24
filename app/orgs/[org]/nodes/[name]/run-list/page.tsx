@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { currentUser } from "@/lib/guard";
 import { makeResource } from "@/lib/cinc/resource";
 import { safeGet } from "@/lib/cinc/safe-get";
@@ -10,6 +11,8 @@ import { saveNode, setNodeEnvironment } from "../../actions";
 import { loadNode, nodeParams } from "../data";
 
 const environments = makeResource("environments");
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `Run list & tags · ${p.name}`);
 
 export default async function NodeRunListPage({
   params,

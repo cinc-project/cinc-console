@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 /**
  * Themed 404 for unmatched routes and any `notFound()` call (e.g. a bogus org

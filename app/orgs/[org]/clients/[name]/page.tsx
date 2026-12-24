@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
@@ -11,6 +12,8 @@ import { loadKeys, type KeyOwner } from "@/lib/cinc/keys";
 import { KeyManager } from "@/components/keys/key-manager";
 import { createKey, updateKey, regenerateKey, deleteKey } from "@/app/keys/actions";
 import { ClientHeader } from "./client-header";
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Clients`);
 
 export default async function ClientDetail({
   params,

@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import { cookbooks } from "@/lib/cinc/readonly";
@@ -9,6 +10,8 @@ import { CookbookVersions } from "@/components/details/cookbook-versions";
 import { DetailSection } from "@/components/details/primitives";
 import { AttributeTree } from "@/components/details/attribute-tree";
 import { deleteCookbookAction, deleteCookbookVersionAction } from "../actions";
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Cookbooks`);
 
 export default async function CookbookDetail({
   params,

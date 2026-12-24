@@ -1,9 +1,12 @@
+import { orgTitle } from "@/lib/page-title";
 import { currentUser } from "@/lib/guard";
 import { dataBags } from "@/lib/cinc/databags";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { ObjectEditor } from "@/components/object-editor";
 import { DataBagItemDetails } from "@/components/details/data-bag-item-details";
 import { saveItem, deleteItem } from "../../actions";
+
+export const generateMetadata = orgTitle<{ org: string; bag: string; id: string }>((p) => `${p.id} · ${p.bag}`);
 
 export default async function DataBagItemDetail({
   params,
