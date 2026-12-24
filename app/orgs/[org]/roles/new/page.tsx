@@ -1,5 +1,8 @@
+import { orgTitle } from "@/lib/page-title";
 import { CreateObjectForm } from "@/components/create-object-form";
 import { createRole } from "../actions";
+
+export const generateMetadata = orgTitle("New role");
 
 export default async function NewRole({
   params,

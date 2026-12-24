@@ -1,5 +1,8 @@
+import { orgTitle } from "@/lib/page-title";
 import { NodeHardware } from "@/components/node/node-hardware";
 import { loadNode, nodeParams } from "../data";
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `Hardware · ${p.name}`);
 
 export default async function NodeHardwarePage({
   params,

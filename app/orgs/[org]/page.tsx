@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/page-header";
 import { FleetDashboard } from "@/components/fleet-dashboard";
@@ -8,6 +9,8 @@ import { explainRead } from "@/lib/cinc/safe-get";
 import { loadFleetSnapshot } from "@/lib/cinc/fleet-snapshot";
 import { fetchFleetCounts } from "@/lib/cinc/fleet-counts";
 import { nowMs } from "@/lib/cinc/client";
+
+export const generateMetadata = orgTitle("Dashboard");
 
 export default async function OrgDashboard({
   params,

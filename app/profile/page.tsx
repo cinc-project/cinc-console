@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { currentSession } from "@/lib/guard";
@@ -12,6 +13,8 @@ import { DetailRow, DetailSheet } from "@/components/ui/detail-rows";
 import { loadKeys, type KeyOwner } from "@/lib/cinc/keys";
 import { KeyManager } from "@/components/keys/key-manager";
 import { createKey, updateKey, regenerateKey, deleteKey } from "@/app/keys/actions";
+
+export const metadata: Metadata = { title: "Your profile" };
 
 export default async function ProfilePage() {
   const { username, displayName } = await currentSession();

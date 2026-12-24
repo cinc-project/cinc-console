@@ -1,7 +1,10 @@
+import { orgTitle } from "@/lib/page-title";
 import { currentUser } from "@/lib/guard";
 import { listPolicyGroups } from "@/lib/cinc/policy-groups";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { PolicyGroupsList } from "@/components/policy-groups-list";
+
+export const generateMetadata = orgTitle("Policy Groups");
 
 export default async function PolicyGroupsPage({
   params,

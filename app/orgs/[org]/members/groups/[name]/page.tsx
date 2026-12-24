@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import { members } from "@/lib/cinc/members";
@@ -6,6 +7,8 @@ import { permissionsDenied } from "@/lib/cinc/acl-access";
 import { ObjectEditor } from "@/components/object-editor";
 import { GroupDetails } from "@/components/details/group-details";
 import { saveGroup, deleteGroup } from "../../actions";
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Groups`);
 
 export default async function GroupDetail({
   params,

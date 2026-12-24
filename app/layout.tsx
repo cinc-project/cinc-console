@@ -13,7 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "cinc console",
+  // Pages set their own title; the template appends the app name.
+  title: { default: "cinc console", template: "%s · cinc console" },
   description: "Web console for a Cinc Infra Server",
 };
 

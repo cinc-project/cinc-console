@@ -1,5 +1,8 @@
+import { orgTitle } from "@/lib/page-title";
 import { CreateObjectForm } from "@/components/create-object-form";
 import { createEnvironment } from "../actions";
+
+export const generateMetadata = orgTitle("New environment");
 
 export default async function NewEnvironment({
   params,

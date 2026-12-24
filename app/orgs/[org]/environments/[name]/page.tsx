@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import { makeResource } from "@/lib/cinc/resource";
@@ -12,6 +13,8 @@ import {
 } from "../actions";
 
 const environments = makeResource("environments");
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Environments`);
 
 export default async function EnvironmentDetail({
   params,

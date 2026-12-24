@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import { policies } from "@/lib/cinc/readonly";
@@ -10,6 +11,8 @@ import { PolicyRevisions } from "@/components/details/policy-revisions";
 import { DetailSection } from "@/components/details/primitives";
 import { AttributeTree } from "@/components/details/attribute-tree";
 import { deletePolicyAction, deletePolicyRevisionAction } from "../actions";
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Policies`);
 
 export default async function PolicyDetail({
   params,

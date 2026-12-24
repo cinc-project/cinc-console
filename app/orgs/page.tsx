@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
@@ -11,6 +12,8 @@ import { Card } from "@/components/ui/card";
 import { UserMenu } from "@/components/user-menu";
 import { SiteFooter } from "@/components/site-footer";
 import { APP_VERSION } from "@/lib/version";
+
+export const metadata: Metadata = { title: "Organizations" };
 
 export default async function OrgsPage() {
   const { username, displayName } = await currentSession();
@@ -46,6 +49,7 @@ export default async function OrgsPage() {
       </header>
 
       <div className="mx-auto max-w-3xl p-6">
+        <h1 className="mb-6 text-xl font-semibold tracking-tight">Organizations</h1>
         {invites.length > 0 && (
           <section className="mb-8">
             <h2 className="mb-4 text-sm uppercase tracking-wide text-muted">

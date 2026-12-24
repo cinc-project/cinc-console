@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { currentUser } from "@/lib/guard";
 import { policies } from "@/lib/cinc/readonly";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
@@ -5,6 +6,8 @@ import { ResourceTable } from "@/components/resource-table";
 import { EmptyState } from "@/components/empty-state";
 import { CommandSnippet } from "@/components/command-snippet";
 import { PoliciesIllustration } from "@/components/illustrations";
+
+export const generateMetadata = orgTitle("Policies");
 
 export default async function PoliciesPage({
   params,

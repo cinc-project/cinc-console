@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { buttonClass } from "@/components/ui/button";
@@ -8,6 +9,8 @@ import { ResourceTable } from "@/components/resource-table";
 import { EnvironmentsIllustration } from "@/components/illustrations";
 
 const environments = makeResource("environments");
+
+export const generateMetadata = orgTitle("Environments");
 
 export default async function EnvironmentsPage({
   params,

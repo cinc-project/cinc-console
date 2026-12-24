@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
 import { getConfig } from "@/lib/config";
@@ -17,6 +18,8 @@ const roles = makeResource("roles");
 function names(res: { data: Record<string, unknown> } | { error: string }): string[] | null {
   return "data" in res ? Object.keys(res.data ?? {}).sort() : null;
 }
+
+export const generateMetadata = orgTitle("Bootstrap a node");
 
 export default async function BootstrapNodePage({
   params,

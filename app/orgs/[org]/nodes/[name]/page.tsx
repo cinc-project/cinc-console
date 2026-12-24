@@ -1,5 +1,8 @@
+import { orgTitle } from "@/lib/page-title";
 import { NodeOverview } from "@/components/node/node-overview";
 import { loadNode, nodeParams } from "./data";
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Nodes`);
 
 export default async function NodeOverviewPage({
   params,

@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
@@ -27,6 +28,8 @@ function LockIcon() {
     </svg>
   );
 }
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Users`);
 
 /**
  * One member of the org, as one sheet of rows whose forms open on demand. The

@@ -1,3 +1,4 @@
+import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import { makeResource } from "@/lib/cinc/resource";
@@ -8,6 +9,8 @@ import { RoleDetails } from "@/components/details/role-details";
 import { saveRole, deleteRole, createRole } from "../actions";
 
 const roles = makeResource("roles");
+
+export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Roles`);
 
 export default async function RoleDetail({
   params,
