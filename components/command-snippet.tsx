@@ -77,9 +77,9 @@ export function CommandSnippet({
                 onClick={() => setTool(t.id)}
                 onKeyDown={onKeyDown}
                 className={cn(
-                  "-mb-px border-b-2 px-2.5 py-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+                  "-mb-px border-b-2 px-2.5 py-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-link",
                   selected
-                    ? "border-primary font-medium text-text"
+                    ? "border-link font-medium text-text"
                     : "border-transparent text-muted hover:text-text",
                 )}
               >

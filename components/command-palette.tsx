@@ -155,7 +155,7 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
         type="button"
         onClick={openPalette}
         aria-keyshortcuts="Meta+K Control+K"
-        className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-border bg-bg text-xs text-muted hover:border-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary sm:h-auto sm:w-auto sm:px-2 sm:py-1"
+        className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-border bg-bg text-xs text-muted hover:border-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link sm:h-auto sm:w-auto sm:px-2 sm:py-1"
       >
         {/* Phones get a search icon; the "Jump to…" text stays in the
             accessible name either way. It must start the name (WCAG 2.5.3

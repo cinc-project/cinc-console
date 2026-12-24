@@ -113,7 +113,7 @@ export function CheckInStatus({
       ref={rootRef}
       role="status"
       tabIndex={-1}
-      className="flex items-center gap-3 rounded-md border border-border bg-surface-2 p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="flex items-center gap-3 rounded-md border border-border bg-surface-2 p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
     >
       {!gaveUp && (
         <span

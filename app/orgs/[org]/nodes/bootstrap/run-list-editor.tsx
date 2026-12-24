@@ -35,7 +35,7 @@ function RemoveIcon() {
 }
 
 const iconButton =
-  "inline-flex h-8 w-8 items-center justify-center rounded text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-30 disabled:hover:bg-transparent";
+  "inline-flex h-8 w-8 items-center justify-center rounded text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link disabled:opacity-30 disabled:hover:bg-transparent";
 
 /**
  * An ordered run list (roles and recipes run top to bottom) with reorder and
@@ -187,7 +187,7 @@ export function RunListEditor({
                   key={s.entry}
                   type="button"
                   onClick={() => add(s.entry)}
-                  className="flex min-h-9 items-center gap-2 rounded px-2 text-left hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="flex min-h-9 items-center gap-2 rounded px-2 text-left hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
                 >
                   <span className="font-mono text-sm">{s.entry}</span>
                   <span className="ml-auto text-xs text-muted">{s.hint}</span>

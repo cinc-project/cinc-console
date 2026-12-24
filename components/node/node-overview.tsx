@@ -88,7 +88,7 @@ export function NodeOverview({
             </span>
             <div className="space-y-1">
               <p className="font-semibold">This node is registered but not fully managed.</p>
-              <p className="text-muted">
+              <p>
                 {reasons.emptyRunList && reasons.defaultEnv
                   ? "It has an empty run list and sits in _default, so the client checks in but applies no configuration."
                   : reasons.emptyRunList

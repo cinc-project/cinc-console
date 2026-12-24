@@ -114,7 +114,7 @@ function Rows({
               aria-expanded={open}
               onClick={() => toggle(id)}
               className={cn(
-                "grid w-full gap-x-4 border-t border-border/60 py-1.5 pr-4 text-left font-mono text-[13px] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
+                "grid w-full gap-x-4 border-t border-border/60 py-1.5 pr-4 text-left font-mono text-[13px] hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-link",
                 showSource ? "grid-cols-[minmax(0,2fr)_minmax(0,3fr)_6rem]" : "grid-cols-[minmax(0,2fr)_minmax(0,3fr)]",
               )}
               style={{ paddingLeft: `${1 + depth * 1.25}rem` }}
@@ -206,7 +206,7 @@ export function AttributesView({ levels }: { levels: Record<Level, unknown> }) {
               aria-pressed={mode === m.mode}
               onClick={() => setMode(m.mode)}
               className={cn(
-                "rounded-md px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "rounded-md px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link",
                 mode === m.mode ? "bg-surface-2 font-medium text-text" : "text-muted hover:text-text",
               )}
             >
@@ -215,7 +215,7 @@ export function AttributesView({ levels }: { levels: Record<Level, unknown> }) {
             </button>
           ))}
         </div>
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-surface px-3 text-muted focus-within:ring-2 focus-within:ring-primary sm:max-w-sm">
+        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md border border-control bg-surface px-3 text-muted focus-within:ring-2 focus-within:ring-link sm:max-w-sm">
           <span aria-hidden="true">
             <IconSearch />
           </span>
@@ -291,7 +291,7 @@ export function AttributesView({ levels }: { levels: Record<Level, unknown> }) {
                   type="button"
                   aria-expanded={ohaiOpen}
                   onClick={() => toggle(OHAI_GROUP)}
-                  className="flex w-full items-center gap-2 border-t border-border bg-surface-2 px-4 py-2 text-left text-sm hover:text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+                  className="flex w-full items-center gap-2 border-t border-border bg-surface-2 px-4 py-2 text-left text-sm hover:text-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-link"
                 >
                   <span aria-hidden="true" className="w-4 text-muted">{ohaiOpen ? "▾" : "▸"}</span>
                   Reported by Ohai

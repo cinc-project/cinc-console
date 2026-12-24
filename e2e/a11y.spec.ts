@@ -30,3 +30,25 @@ test("members page has no WCAG AA violations", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Pending invitations" })).toBeVisible();
   await scan(page);
 });
+
+test("filtered dashboard has no WCAG AA violations", async ({ page }) => {
+  await login(page, ADMIN);
+  await page.goto(`/orgs/${ORG}`);
+  await page.getByRole("button", { name: /^Missing/ }).click();
+  await expect(page.getByText("Filtering list")).toBeVisible();
+  await scan(page);
+});
+
+test("node page has no WCAG AA violations", async ({ page }) => {
+  await login(page, ADMIN);
+  await page.goto(`/orgs/${ORG}/nodes/seed-web01`);
+  await expect(page.getByText("This node is registered but not fully managed.")).toBeVisible();
+  await scan(page);
+});
+
+test("not-found page has no WCAG AA violations", async ({ page }) => {
+  await login(page, ADMIN);
+  await page.goto("/no-such-page");
+  await expect(page.getByText("404")).toBeVisible();
+  await scan(page);
+});

@@ -307,7 +307,7 @@ export function FleetDashboard({
             <button
               type="button"
               onClick={() => setFilter(null)}
-              className="rounded text-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded text-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
             >
               Clear filter
             </button>
@@ -413,7 +413,7 @@ function NodeRow({
       <td className="px-4 py-2">
         <a
           href={`/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(node.name)}`}
-          className="font-mono text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="font-mono text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
         >
           {node.name}
         </a>
@@ -466,7 +466,7 @@ function NodeCard({
       <div className="flex items-baseline justify-between gap-3">
         <a
           href={`/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(node.name)}`}
-          className="min-w-0 break-all font-mono text-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-w-0 break-all font-mono text-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
         >
           {node.name}
         </a>
@@ -513,9 +513,9 @@ function StatTile({
       aria-pressed={active}
       className={cn(
         "rounded-lg border bg-surface p-3 text-left shadow-[var(--shadow-sm)] transition-colors sm:p-5",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link",
         active
-          ? "border-primary bg-surface-2"
+          ? "border-link bg-surface-2"
           : "border-border hover:border-muted",
       )}
     >
@@ -530,7 +530,7 @@ function StatTile({
       </div>
       <div className="mt-1 text-xs text-muted">{help}</div>
       {active && (
-        <div className="mt-2 text-xs font-medium text-primary">
+        <div className="mt-2 text-xs font-medium text-link">
           Filtering list ↓
         </div>
       )}
