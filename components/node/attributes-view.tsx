@@ -211,7 +211,7 @@ export function AttributesView({ levels }: { levels: Record<Level, unknown> }) {
               )}
             >
               {m.label}
-              {m.count !== undefined && <span className="ml-1.5 tabular-nums opacity-80">{m.count}</span>}
+              {m.count !== undefined && <span className="ml-1.5 tabular-nums">{m.count}</span>}
             </button>
           ))}
         </div>

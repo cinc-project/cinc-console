@@ -174,7 +174,7 @@ export function NodeHardware({ base, facts }: { base: string; facts: NodeFacts }
 
       <p className="text-sm text-muted">
         Everything else Ohai collected (packages, users, block devices…) is under{" "}
-        <Link href={`${base}/attributes`}>Attributes</Link>.
+        <Link href={`${base}/attributes`} className="underline">Attributes</Link>.
       </p>
     </div>
   );

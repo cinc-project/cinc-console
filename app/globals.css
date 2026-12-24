@@ -60,6 +60,12 @@
    unlayered `a { color }` silently won over `text-*` on every link (button-
    styled links, muted nav items). */
 @layer base {
+  html {
+    /* Keeps whatever the browser scrolls to, a focused control or a #fragment,
+       clear of the sticky header (WCAG 2.4.11). */
+    scroll-padding-top: 5rem;
+  }
+
   html,
   body {
     background: var(--bg);
