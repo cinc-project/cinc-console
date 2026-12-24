@@ -7,7 +7,7 @@ All notable changes to this project are documented in this file.
 ### Merged pull requests
 
 - Keep the sticky header off focused controls and linked revisions (#224)
-- Don't navigate from the organization <select> on change (#223)
+- Don't navigate from the organization `<select>` on change (#223)
 - Keep keyboard focus when a row is removed (#221)
 - Style links as buttons instead of nesting a button in a link (#222)
 - Fix a race in the permissions link test (#220)

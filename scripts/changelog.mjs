@@ -63,6 +63,15 @@ function normalizeBody(body) {
   return `\n${stripLeadingBlankLines(body).trimEnd()}\n\n`;
 }
 
+/**
+ * Escape HTML tags in a PR title. GitHub renders a bare "<select>" in release
+ * notes as an element, which swallows the entries after it. Code spans and
+ * existing backslash escapes are matched first, so they are left as they are.
+ */
+function escapeHtmlTags(title) {
+  return title.replace(/`[^`]*`|\\.|<(?=[a-z/!?])/gi, (m) => (m === "<" ? "\\<" : m));
+}
+
 // Dependency bumps are split out so a release with a dozen Dependabot PRs does
 // not drown the changes a reader actually cares about.
 //
@@ -79,7 +88,7 @@ export function renderBullets(subjects) {
     ["### Merged pull requests", changes],
     ["### Dependency updates", deps],
   ]) {
-    if (group.length > 0) lines.push(title, "", ...group.map((s) => `- ${s}`), "");
+    if (group.length > 0) lines.push(title, "", ...group.map((s) => `- ${escapeHtmlTags(s)}`), "");
   }
   return lines.join("\n");
 }
