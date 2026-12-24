@@ -1,5 +1,5 @@
 import { expect, test, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { axe } from "@/test/axe";
 import userEvent from "@testing-library/user-event";
 import { CommandPalette } from "./command-palette";
@@ -69,5 +69,26 @@ test("Escape closes without navigating", async () => {
 test("has no axe violations when open", async () => {
   const { baseElement } = render(<CommandPalette org="acme" orgs={orgs} />);
   await userEvent.click(screen.getByRole("button", { name: /command palette/i }));
+  expect(await axe(baseElement)).toHaveNoViolations();
+});
+
+test("Tab keeps focus in the dialog", async () => {
+  render(<CommandPalette org="acme" orgs={orgs} />);
+  await userEvent.click(screen.getByRole("button", { name: /command palette/i }));
+  await userEvent.tab();
+  expect(screen.getByRole("combobox")).toHaveFocus();
+  await userEvent.tab({ shift: true });
+  expect(screen.getByRole("combobox")).toHaveFocus();
+});
+
+test("announces the result count and an empty result", async () => {
+  const { baseElement } = render(<CommandPalette org="acme" orgs={orgs} />);
+  await userEvent.click(screen.getByRole("button", { name: /command palette/i }));
+  const input = screen.getByRole("combobox");
+  await userEvent.type(input, "web01");
+  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("1 result"));
+  await userEvent.type(input, "zzz");
+  expect(screen.getByRole("status")).toHaveTextContent("No matches.");
+  expect(input).toHaveAttribute("aria-expanded", "false");
   expect(await axe(baseElement)).toHaveNoViolations();
 });

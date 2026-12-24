@@ -146,6 +146,10 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
     } else if (e.key === "Enter") {
       e.preventDefault();
       run(results[active]);
+    } else if (e.key === "Tab") {
+      // The input is the dialog's only control, so keeping focus in the modal
+      // means Tab goes nowhere.
+      e.preventDefault();
     }
   }
 
@@ -213,6 +217,18 @@ function CommandPaletteOverlay({
   run: (cmd: Command | undefined) => void;
   close: () => void;
 }) {
+  const activeRef = useRef<HTMLLIElement>(null);
+  const activeId = results[active]?.id;
+
+  // Focus stays in the input, so the browser won't scroll the list to the
+  // active option by itself.
+  useEffect(() => {
+    activeRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [activeId]);
+
+  const count = `${results.length} ${results.length === 1 ? "result" : "results"}`;
+  const message = results.length > 0 ? null : loading ? "Searching objects…" : "No matches.";
+
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-[12vh]">
       <div
@@ -230,9 +246,9 @@ function CommandPaletteOverlay({
           ref={inputRef}
           type="text"
           role="combobox"
-          aria-expanded="true"
+          aria-expanded={results.length > 0}
           aria-controls="command-results"
-          aria-activedescendant={results[active]?.id}
+          aria-activedescendant={activeId}
           aria-label="Search commands"
           placeholder="Jump to…"
           value={query}
@@ -240,31 +256,40 @@ function CommandPaletteOverlay({
           onKeyDown={onKeyDown}
           className="w-full border-b border-border bg-transparent px-4 py-3 text-sm text-text placeholder:text-muted focus-visible:outline-none"
         />
-        <ul id="command-results" role="listbox" className="max-h-80 overflow-auto p-1">
-          {results.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-muted">
-              {loading ? "Searching objects…" : "No matches."}
+        <ul
+          id="command-results"
+          role="listbox"
+          aria-label="Commands"
+          hidden={results.length === 0}
+          className="max-h-[min(20rem,60vh)] overflow-auto p-1"
+        >
+          {results.map((cmd, i) => (
+            <li
+              key={cmd.id}
+              ref={i === active ? activeRef : undefined}
+              id={cmd.id}
+              role="option"
+              aria-selected={i === active}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => run(cmd)}
+              className={
+                "flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm " +
+                // The outline marks the active option: the two surface colors
+                // are too close to tell apart on their own (WCAG 1.4.11).
+                (i === active
+                  ? "bg-surface-2 text-text outline-2 -outline-offset-2 outline-link"
+                  : "text-muted")
+              }
+            >
+              <span>{cmd.label}</span>
+              {cmd.hint && <span className="text-xs text-muted">{cmd.hint}</span>}
             </li>
-          ) : (
-            results.map((cmd, i) => (
-              <li
-                key={cmd.id}
-                id={cmd.id}
-                role="option"
-                aria-selected={i === active}
-                onMouseEnter={() => setActive(i)}
-                onClick={() => run(cmd)}
-                className={
-                  "flex cursor-pointer items-center justify-between rounded-md px-3 py-2 text-sm " +
-                  (i === active ? "bg-surface-2 text-text" : "text-muted")
-                }
-              >
-                <span>{cmd.label}</span>
-                {cmd.hint && <span className="text-xs text-muted">{cmd.hint}</span>}
-              </li>
-            ))
-          )}
+          ))}
         </ul>
+        {/* Not list items: a listbox may only contain options. */}
+        <p role="status" className={message ? "px-3 py-2 text-sm text-muted" : "sr-only"}>
+          {message ?? count}
+        </p>
       </div>
     </div>
   );
