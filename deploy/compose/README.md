@@ -34,7 +34,8 @@ mkdir -p secrets
 scp root@cinc-server:/etc/opscode/webui_priv.pem secrets/webui_priv.pem
 # cinc-server-ng has no webui_priv.pem: generate a dedicated pair instead and
 # start the server with --webui-key webui_pub.pem (see "Using cinc-server-ng"
-# in the top-level README)
+# in the top-level README; for the .deb and .rpm packages, step 7 of
+# https://github.com/cinc-project/cinc-server-ng/blob/main/docs/INSTALL.md)
 #   openssl genrsa -traditional -out secrets/webui_priv.pem 2048
 #   openssl rsa -in secrets/webui_priv.pem -pubout -out webui_pub.pem
 
@@ -133,7 +134,8 @@ point the route at `http://cinc-console:3000`.
 - **Cinc server with a self-signed or private-CA certificate:** put the CA in
   `certs/cinc-ca.pem` (readable by uid 1000, for example mode 644) and
   uncomment `CINC_CA_CERT_FILE` and the matching `volumes` entry in
-  `compose.yaml`.
+  `compose.yaml`. The cinc-server-ng packages generate a self-signed
+  certificate: copy the server's `/etc/cinc-server-ng/tls/server.crt`.
 - **`AUTH_MODE=ldap`:** set the `LDAP_*` values in `cinc-console.env`. For a
   service-account bind, create the password file without a trailing newline
   (it is read verbatim), then uncomment `LDAP_BIND_PASSWORD_FILE` and the
