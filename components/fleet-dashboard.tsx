@@ -268,8 +268,17 @@ export function FleetDashboard({
 
       {/* Live status line + errors */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-        <p className="text-muted" role="status" aria-live="polite">
-          {stats ? `${stats.total} nodes total` : "Loading fleet…"}
+        <p className="text-muted">
+          {/* Only the counts are a live region. The "updated Ns ago" text ages
+              by itself, so inside it a screen reader would never stop talking. */}
+          <span role="status">
+            {stats ? `${stats.total} nodes total` : "Loading fleet…"}
+            {filter && (
+              <span className="sr-only">
+                {`, ${shown.length} in ${filterHeading(filter)}`}
+              </span>
+            )}
+          </span>
           {fetchedAt > 0 && (
             <span className="text-muted">
               {" · updated "}

@@ -86,6 +86,7 @@ export function ResourceTable({
       />
 
       <Input
+        aria-label={`Filter ${title.toLowerCase()}`}
         placeholder={`Filter ${title.toLowerCase()}…`}
         value={q}
         onChange={(e) => onFilter(e.target.value)}
@@ -147,7 +148,8 @@ export function ResourceTable({
       </div>
 
       <div className="flex items-center justify-between text-xs text-muted">
-        <span>
+        {/* Announced, so filtering isn't a silent change for screen readers. */}
+        <span role="status">
           {filtered.length === 0
             ? `0 of ${names.length}`
             : `${start + 1}–${start + visible.length} of ${filtered.length}` +
