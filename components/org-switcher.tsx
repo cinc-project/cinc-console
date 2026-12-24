@@ -1,33 +1,109 @@
 "use client";
 
-import { useRouter, useParams } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 import type { Org } from "@/lib/cinc/orgs";
 
+/**
+ * Shows the current organization and discloses links to the others. Not a
+ * <select>: changing one by keyboard fires `change` on every arrow press in some
+ * browsers, so navigating from it would leave the page before the user had
+ * chosen (WCAG 3.2.2). Escape, a click outside or tabbing out closes the list.
+ */
 export function OrgSwitcher({ orgs }: { orgs: Org[] }) {
-  const router = useRouter();
   const params = useParams<{ org?: string }>();
   const current = params?.org ?? "";
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const listId = useId();
 
-  function onChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    // Client-side navigation to an internal route; the org name is one of the
-    // server-provided <option> values and is URL-encoded into the path — it is
-    // never written into an HTML response. js-express-xss assumes an Express
-    // req/res model that doesn't exist in this "use client" component.
-    router.push(`/orgs/${encodeURIComponent(e.target.value)}`); // nosemgrep: js-express-xss
-  }
+  useEffect(() => {
+    if (!open) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+    function onPointer(e: PointerEvent) {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, [open]);
+
+  const label = (o: Org) => o.full_name ?? o.name;
+  const selected = orgs.find((o) => o.name === current);
+  const currentLabel = selected ? label(selected) : current;
 
   return (
-    <select
-      aria-label="Organization"
-      value={current}
-      onChange={onChange}
-      className="max-w-[9rem] rounded-md border border-control bg-bg px-2 py-1 text-sm sm:max-w-xs text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
+    <div
+      ref={rootRef}
+      className="relative min-w-0"
+      onBlur={(e) => {
+        if (open && !rootRef.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
     >
-      {orgs.map((o) => (
-        <option key={o.name} value={o.name}>
-          {o.full_name ?? o.name}
-        </option>
-      ))}
-    </select>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label={`Organization: ${currentLabel}`}
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        onClick={() => setOpen((o) => !o)}
+        className="flex max-w-[9rem] items-center gap-2 rounded-md border border-control bg-bg px-2 py-1 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link sm:max-w-xs"
+      >
+        <span className="truncate">{currentLabel}</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          className="h-3 w-3 shrink-0"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="m3 6 5 5 5-5" />
+        </svg>
+      </button>
+      {open && (
+        <ul
+          id={listId}
+          aria-label="Organizations"
+          className="absolute left-0 top-full z-40 mt-1 max-h-[60vh] w-max min-w-full max-w-[min(20rem,70vw)] overflow-y-auto rounded-lg border border-border bg-surface p-1 shadow-[var(--shadow-md)]"
+        >
+          {orgs.map((o) => {
+            const isCurrent = o.name === current;
+            return (
+              <li key={o.name}>
+                <Link
+                  href={`/orgs/${encodeURIComponent(o.name)}`}
+                  aria-current={isCurrent ? "true" : undefined}
+                  onClick={() => {
+                    setOpen(false);
+                    triggerRef.current?.focus();
+                  }}
+                  className={cn(
+                    "flex items-baseline gap-2 rounded-md px-3 py-1.5 text-sm text-text hover:bg-surface-2",
+                    "focus-visible:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-link",
+                    isCurrent && "font-semibold",
+                  )}
+                >
+                  <span aria-hidden="true" className="w-3 shrink-0 text-link">
+                    {isCurrent && "✓"}
+                  </span>
+                  <span className="min-w-0 break-words">{label(o)}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
