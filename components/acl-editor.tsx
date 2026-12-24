@@ -134,7 +134,7 @@ export function AclEditor({
           {status.text}
         </p>
       )}
-      <div className="overflow-x-auto rounded-lg border border-border">
+      <div className="relative overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
           <caption className="sr-only">Permissions</caption>
           <thead>

@@ -333,7 +333,7 @@ export function FleetDashboard({
                 <NodeCard key={n.name} org={org} node={n} now={now} />
               ))}
             </ul>
-            <div className="hidden overflow-x-auto sm:block">
+            <div className="relative hidden overflow-x-auto sm:block">
               <table className="w-full text-sm">
                 <caption className="sr-only">
                   Fleet nodes; use the column headers to sort

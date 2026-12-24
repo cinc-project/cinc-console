@@ -3,6 +3,7 @@ import type { JsonDiffLine } from "@/lib/json-diff";
 const fmt = (v: unknown) => JSON.stringify(v);
 
 const SIGN = { added: "+", removed: "-", changed: "~" } as const;
+const LABEL = { added: "Added", removed: "Removed", changed: "Changed" } as const;
 const COLOR = {
   added: "text-success",
   removed: "text-danger",
@@ -16,10 +17,12 @@ export function JsonDiffView({ lines }: { lines: JsonDiffLine[] }) {
       {lines.map((line, i) => (
         <li key={`${line.path}-${i}`} className={COLOR[line.kind]}>
           <span aria-hidden="true">{SIGN[line.kind]} </span>
+          <span className="sr-only">{LABEL[line.kind]} </span>
           <span className="text-text">{line.path}</span>
           {line.kind === "changed" ? (
             <>
-              : {fmt(line.before)} <span className="text-muted">&rarr;</span>{" "}
+              : {fmt(line.before)} <span aria-hidden="true" className="text-muted">&rarr;</span>
+              <span className="sr-only">to</span>{" "}
               {fmt(line.after)}
             </>
           ) : (

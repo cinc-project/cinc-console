@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./ui/copy-button";
 
@@ -23,6 +23,7 @@ export function JsonEditor({
   rows?: number;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const errorId = useId();
 
   function handle(next: string) {
     onChange?.(next);
@@ -44,6 +45,7 @@ export function JsonEditor({
       <textarea
         aria-label={readOnly ? "JSON (read-only)" : "JSON editor"}
         aria-invalid={error ? true : undefined}
+        aria-describedby={error && !readOnly ? errorId : undefined}
         spellCheck={false}
         readOnly={readOnly}
         value={value}
@@ -56,7 +58,7 @@ export function JsonEditor({
         )}
       />
       {error && !readOnly && (
-        <p role="alert" className="text-xs text-danger">
+        <p id={errorId} role="alert" className="text-xs text-danger">
           Invalid JSON: {error}
         </p>
       )}

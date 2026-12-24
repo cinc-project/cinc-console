@@ -79,7 +79,7 @@ export function NodeHardware({ base, facts }: { base: string; facts: NodeFacts }
         {facts.filesystems.length === 0 ? (
           <EmptyState>No filesystems reported.</EmptyState>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[36rem] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted">
@@ -125,7 +125,7 @@ export function NodeHardware({ base, facts }: { base: string; facts: NodeFacts }
         {facts.interfaces.length === 0 ? (
           <EmptyState>No network interfaces reported.</EmptyState>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[36rem] text-sm">
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted">
