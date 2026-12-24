@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.17.0 - 2026-12-24
+
+### Merged pull requests
+
+- Keep the sticky header off focused controls and linked revisions (#224)
+- Don't navigate from the organization <select> on change (#223)
+- Keep keyboard focus when a row is removed (#221)
+- Style links as buttons instead of nesting a button in a link (#222)
+- Fix a race in the permissions link test (#220)
+- Fix sideways scrolling at 320px, and describe diffs and field errors in words (#219)
+- Raise the contrast of field borders, focus rings and accents (#218)
+- Fix keyboard and screen reader use of the command palette (#217)
+- Keep keyboard focus in place when editing inline (#216)
+- Announce filter results, and stop the dashboard re-announcing itself (#215)
+- Give every page its own title and heading (#214)
+- Bump dependencies and pinned tools to current (#213)
+
+### Dependency updates
+
+- chore(deps-dev): bump the development-dependencies group across 1 directory with 4 updates (#212)
+- chore(deps): bump next (#211)
+
 ## 0.16.2 - 2026-12-17
 
 ### Merged pull requests
