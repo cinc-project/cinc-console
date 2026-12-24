@@ -92,6 +92,14 @@ describe("FleetDashboard", () => {
     expect(screen.getByRole("columnheader", { name: /Status/ })).toBeInTheDocument();
   });
 
+  it("announces the counts but not the ticking update time", async () => {
+    renderDashboard();
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent(/^4 nodes total$/);
+    await userEvent.click(screen.getByRole("button", { name: /Missing/ }));
+    expect(status).toHaveTextContent("4 nodes total, 2 in Missing nodes");
+  });
+
   it("filters the list by the recent tile", async () => {
     renderDashboard();
     await userEvent.click(
