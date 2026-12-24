@@ -1,5 +1,28 @@
 # Cinc Console Login Troubleshooting & Fix
 
+## Nobody can log in
+
+Look for one of these events in the console's log after a failed login:
+
+| Event | Login page says | Meaning |
+|---|---|---|
+| `login.console_refused`, `reason: "signature"` | "The Cinc server refused this console" | The server doesn't trust the console's webui key, or has no user named by `CINC_AUTH_ACTOR` |
+| `login.console_refused`, `reason: "clock"` | "The Cinc server refused this console" | The console's and the server's clocks differ too much |
+| `login.signature_refused` | "invalid username or password" | `CINC_AUTH_ACTOR` isn't set, so this is either a wrong webui key or a username that doesn't exist |
+| `login.failed` alone | "invalid username or password" | The server checked the password and it was wrong, or there is no such user |
+
+For a refused signature, give the console the private half of the key pair the
+server trusts (`CINC_WEBUI_KEY` or `CINC_WEBUI_KEY_FILE`) and restart it. Compare
+the two halves by their public key:
+
+```bash
+openssl rsa -in webui_priv.pem -pubout   # must equal the server's webui_pub.pem
+```
+
+On cinc-server-ng the public half is the file passed as `--webui-key`; without
+that flag the server trusts `pivotal`'s key instead. Its log gives the reason for
+each refusal, which it never sends to the client.
+
 ## Investigation Summary
 
 ### Problem
@@ -169,7 +192,7 @@ Enable verbose logging to see the auth flow:
 
 ### What Happens to 401 vs 403?
 
-- **401 (Unauthorized)**: Bad credentials → Returns null → Login fails with "invalid username or password"
+- **401 (Unauthorized)**: Bad credentials → Returns null → Login fails with "invalid username or password". A 401 that refuses the console's own signature or clock is reported separately, see [Nobody can log in](#nobody-can-log-in)
 - **403 (Forbidden)**: Access denied → Attempts fallback → If authActor not set, treated as auth failure
 
 ### What If Fallback Also Fails?

@@ -24,7 +24,7 @@ vi.mock("../ldap/client", async (importOriginal) => {
   return { ...actual, ldapBind: (...a: unknown[]) => ldapBindMock(...a) };
 });
 
-import { authenticateUser, authenticate } from "./auth";
+import { authenticateUser, authenticate, ConsoleRefusedError } from "./auth";
 import { cincPath } from "./path";
 import { LdapAuthError } from "../ldap/client";
 
@@ -101,6 +101,84 @@ test("signs as username when authActor is not configured", async () => {
       path: cincPath`/authenticate_user`,
     }),
   );
+});
+
+// --- 401s that are about the console, not the password ---
+//
+// Bodies copied from the servers: cinc-server-ng's server/auth.go and
+// internal/api/authenticate.go, erchef's oc_chef_wm_base, chef_wm_malformed and
+// oc_chef_wm_authenticate_user.
+const wrongPassword = { error: ["Failed to authenticate: Username and password incorrect"] };
+const refusedAs = (n: string) => ({
+  error: [`Failed to authenticate as '${n}'. Ensure that your node_name and client key are correct.`],
+});
+const badSignature = (n: string) => ({ error: [`Invalid signature for user or client '${n}'`] });
+const badClock = (n: string) => ({
+  error: [`Failed to authenticate as ${n}. Synchronize the clock on your host.`],
+});
+
+test.each([
+  ["cinc-server-ng, or an unknown actor on erchef", refusedAs("pivotal")],
+  ["erchef, bad signature", badSignature("pivotal")],
+])("a refused CINC_AUTH_ACTOR signature is not a wrong password: %s", async (_, body) => {
+  getConfigMock.mockReturnValue({ authActor: "pivotal", authMode: "local" });
+  req.mockRejectedValueOnce(new CincError(401, body));
+
+  await expect(authenticate("alice", "pw")).rejects.toBeInstanceOf(ConsoleRefusedError);
+
+  expect(req).toHaveBeenCalledTimes(1); // told apart without another request
+  expect(logMock.error).toHaveBeenCalledWith(
+    "login.console_refused",
+    expect.objectContaining({
+      actor: "pivotal",
+      reason: "signature",
+      fix: expect.stringContaining("webui key"),
+    }),
+  );
+});
+
+test("a wrong password with a working CINC_AUTH_ACTOR stays a failed login", async () => {
+  getConfigMock.mockReturnValue({ authActor: "pivotal", authMode: "local" });
+  req.mockRejectedValueOnce(new CincError(401, wrongPassword));
+
+  await expect(authenticate("alice", "bad")).resolves.toBeNull();
+  expect(logMock.error).not.toHaveBeenCalled();
+});
+
+test.each([refusedAs("alice"), badSignature("alice")])(
+  "without CINC_AUTH_ACTOR a refused signature may just be an unknown user, so only the log says so",
+  async (body) => {
+    getConfigMock.mockReturnValue({ authActor: undefined, authMode: "local" });
+    req.mockRejectedValueOnce(new CincError(401, body));
+
+    await expect(authenticate("alice", "pw")).resolves.toBeNull();
+    expect(logMock.warn).toHaveBeenCalledWith(
+      "login.signature_refused",
+      expect.objectContaining({ user: "alice", hint: expect.stringContaining("CINC_AUTH_ACTOR") }),
+    );
+  },
+);
+
+test.each([undefined, "pivotal"])(
+  "a clock the server refuses is the console's problem, whoever signs (actor %s)",
+  async (authActor) => {
+    getConfigMock.mockReturnValue({ authActor, authMode: "local" });
+    req.mockRejectedValueOnce(new CincError(401, badClock(authActor ?? "alice")));
+
+    await expect(authenticate("alice", "pw")).rejects.toBeInstanceOf(ConsoleRefusedError);
+    expect(logMock.error).toHaveBeenCalledWith(
+      "login.console_refused",
+      expect.objectContaining({ reason: "clock", fix: expect.stringContaining("clock") }),
+    );
+  },
+);
+
+test("a username that quotes a server message can't fake a refused console", async () => {
+  getConfigMock.mockReturnValue({ authActor: undefined, authMode: "local" });
+  const name = "x. Synchronize the clock on your host.";
+  req.mockRejectedValueOnce(new CincError(401, refusedAs(name)));
+
+  await expect(authenticate(name, "pw")).resolves.toBeNull();
 });
 
 // --- authenticate() composite: branches on AUTH_MODE ---
