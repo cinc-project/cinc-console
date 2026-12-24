@@ -37,7 +37,7 @@ test("shows which groups pin each revision, linking to the group", () => {
 test("warns that deleting a pinned revision affects its groups", async () => {
   renderRevisions();
   const row = screen.getByText("1.0.0").closest("li") as HTMLElement;
-  await userEvent.click(within(row).getByRole("button", { name: "Delete" }));
+  await userEvent.click(within(row).getByRole("button", { name: "Delete revision 1.0.0" }));
   expect(screen.getByRole("dialog")).toHaveTextContent("It is pinned in production");
 });
 

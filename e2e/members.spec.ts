@@ -11,9 +11,11 @@ test("an admin cancels an invitation", async ({ page }) => {
   await page.goto(`/orgs/${ORG}/members`);
   await page.getByLabel("Username to invite").fill(INVITEE.username);
   await page.getByRole("button", { name: "Invite" }).click();
+  await expect(page.getByLabel("Username to invite")).toBeFocused();
   await page.getByRole("button", { name: `Cancel invitation for ${INVITEE.username}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Cancel invitation" }).click();
   await expect(page.getByText("No pending invitations.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pending invitations" })).toBeFocused();
 });
 
 test("an admin invites a user, who accepts and joins the org", async ({ page, context }) => {

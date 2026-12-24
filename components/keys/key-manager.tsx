@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
+import { useRemovalFocus } from "@/components/ui/use-removal-focus";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { IconWarning } from "@/components/ui/icons";
 import { OneTimeKey } from "@/components/one-time-key";
@@ -247,6 +248,7 @@ export function KeyManager({
   const [revealed, setRevealed] = useState<{ key: string; privateKey: string } | null>(null);
   const [adding, setAdding] = useState(false);
   const revealedRef = useRef<HTMLHeadingElement>(null);
+  const addRef = useRemovalFocus<HTMLButtonElement>(rows.length);
 
   // A new private key replaces whatever had focus (a closed dialog's opener);
   // move focus to it so a screen reader reads the "save this now" warning.
@@ -299,7 +301,13 @@ export function KeyManager({
             privateKey={revealed.privateKey}
             label={`Private key ${revealed.key} for ${owner}`}
             actions={
-              <Button variant="ghost" onClick={() => setRevealed(null)}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setRevealed(null);
+                  addRef.current?.focus();
+                }}
+              >
                 Done
               </Button>
             }
@@ -392,6 +400,7 @@ export function KeyManager({
               </label>
               <Input
                 id="edit-key-name"
+                data-autofocus
                 value={dialog.name}
                 onChange={(e) => setDialog({ ...dialog, name: e.target.value })}
                 aria-invalid={editNameErr ? true : undefined}
@@ -435,7 +444,7 @@ export function KeyManager({
         be undone.
       </ConfirmDialog>
 
-      <Button variant="secondary" onClick={() => setAdding(true)}>
+      <Button ref={addRef} variant="secondary" onClick={() => setAdding(true)}>
         Add key…
       </Button>
       {adding && (

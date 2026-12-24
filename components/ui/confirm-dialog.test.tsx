@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { useState } from "react";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "@/test/axe";
 import { ConfirmDialog } from "./confirm-dialog";
@@ -74,6 +74,37 @@ describe("ConfirmDialog", () => {
     expect(onCancel).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+  });
+
+  it("restores focus once a trigger disabled by the action is enabled again", async () => {
+    function Failing() {
+      const [open, setOpen] = useState(false);
+      const [pending, setPending] = useState(false);
+      return (
+        <>
+          <button disabled={pending} onClick={() => setOpen(true)}>
+            Delete node
+          </button>
+          <ConfirmDialog
+            open={open}
+            title="Delete web01?"
+            confirmLabel="Delete"
+            onCancel={() => setOpen(false)}
+            onConfirm={() => {
+              setOpen(false);
+              setPending(true);
+              setTimeout(() => setPending(false), 20);
+            }}
+          />
+        </>
+      );
+    }
+    render(<Failing />);
+    const trigger = screen.getByRole("button", { name: "Delete node" });
+    await userEvent.click(trigger);
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(trigger).toBeDisabled();
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it("calls onCancel from the Cancel button and restores focus", async () => {
