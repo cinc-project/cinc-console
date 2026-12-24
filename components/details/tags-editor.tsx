@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DetailSection, EmptyState, Chips, isRecord } from "./primitives";
+import { useEditFocus } from "./use-edit-focus";
 import type { ActionResult } from "@/lib/cinc/action";
 
 function toTags(data: Record<string, unknown>): string[] {
@@ -36,8 +37,10 @@ export function TagsEditor({
   const router = useRouter();
   const initial = toTags(data);
   const [editing, setEditing] = useState(false);
+  const { editRef, formRef } = useEditFocus(editing);
   const [tags, setTags] = useState<string[]>(initial);
   const [entry, setEntry] = useState("");
+  const entryRef = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(
     null,
   );
@@ -64,6 +67,7 @@ export function TagsEditor({
 
   function removeTag(tag: string) {
     setTags(tags.filter((t) => t !== tag));
+    entryRef.current?.focus(); // the pressed button is about to disappear
   }
 
   function save() {
@@ -98,6 +102,7 @@ export function TagsEditor({
         title="Tags"
         action={
           <button
+            ref={editRef}
             type="button"
             onClick={() => {
               setStatus(null);
@@ -123,58 +128,61 @@ export function TagsEditor({
 
   return (
     <DetailSection title="Tags">
-      {tags.length === 0 ? (
-        <EmptyState>No tags. Add one below.</EmptyState>
-      ) : (
-        <ul className="flex flex-wrap gap-2">
-          {tags.map((tag) => (
-            <li
-              key={tag}
-              className="inline-flex items-center gap-1 rounded bg-surface-2 px-2 py-1 text-xs text-text"
-            >
-              {tag}
-              <button
-                type="button"
-                onClick={() => removeTag(tag)}
-                disabled={pending}
-                aria-label={`Remove tag ${tag}`}
-                className="text-muted hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      <div ref={formRef} className="space-y-3">
+        {tags.length === 0 ? (
+          <EmptyState>No tags. Add one below.</EmptyState>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <li
+                key={tag}
+                className="inline-flex items-center gap-1 rounded bg-surface-2 px-2 py-1 text-xs text-text"
               >
-                ✕
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+                {tag}
+                <button
+                  type="button"
+                  onClick={() => removeTag(tag)}
+                  disabled={pending}
+                  aria-label={`Remove tag ${tag}`}
+                  className="text-muted hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <form onSubmit={add} className="flex gap-2">
-        <Input
-          value={entry}
-          onChange={(e) => setEntry(e.target.value)}
-          placeholder="add a tag"
-          aria-label="New tag"
-          className="flex-1 text-sm"
-          disabled={pending}
-        />
-        <Button type="submit" variant="secondary" disabled={pending || !entry.trim()}>
-          Add
-        </Button>
-      </form>
+        <form onSubmit={add} className="flex gap-2">
+          <Input
+            ref={entryRef}
+            value={entry}
+            onChange={(e) => setEntry(e.target.value)}
+            placeholder="add a tag"
+            aria-label="New tag"
+            className="flex-1 text-sm"
+            disabled={pending}
+          />
+          <Button type="submit" variant="secondary" disabled={pending || !entry.trim()}>
+            Add
+          </Button>
+        </form>
 
-      {status?.kind === "err" && (
-        <p role="alert" className="text-sm text-danger">
-          {status.text}
-        </p>
-      )}
+        {status?.kind === "err" && (
+          <p role="alert" className="text-sm text-danger">
+            {status.text}
+          </p>
+        )}
 
-      <div className="flex items-center gap-2">
-        <Button onClick={save} disabled={pending || !dirty}>
-          {pending ? "Saving…" : "Save tags"}
-        </Button>
-        <Button variant="secondary" onClick={cancel} disabled={pending}>
-          Cancel
-        </Button>
-        {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        <div className="flex items-center gap-2">
+          <Button onClick={save} disabled={pending || !dirty}>
+            {pending ? "Saving…" : "Save tags"}
+          </Button>
+          <Button variant="secondary" onClick={cancel} disabled={pending}>
+            Cancel
+          </Button>
+          {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        </div>
       </div>
     </DetailSection>
   );

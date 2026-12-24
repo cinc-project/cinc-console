@@ -8,6 +8,7 @@ import {
   CookbookConstraintsField,
   constraintsToVersions,
 } from "./cookbook-constraints-field";
+import { useEditFocus } from "./use-edit-focus";
 import type { ActionResult } from "@/lib/cinc/action";
 
 function PencilIcon() {
@@ -35,6 +36,7 @@ export function CookbookConstraintsEditor({
   const router = useRouter();
   const initialVersions = constraintsToVersions(data);
   const [editing, setEditing] = useState(false);
+  const { editRef, formRef } = useEditFocus(editing);
   const [versions, setVersions] = useState<Record<string, string>>(initialVersions);
   const [valid, setValid] = useState(true);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(
@@ -85,6 +87,7 @@ export function CookbookConstraintsEditor({
         title="Cookbook version constraints"
         action={
           <button
+            ref={editRef}
             type="button"
             onClick={startEditing}
             aria-label="Edit cookbook constraints"
@@ -110,27 +113,29 @@ export function CookbookConstraintsEditor({
 
   return (
     <DetailSection title="Cookbook version constraints">
-      <CookbookConstraintsField
-        data={data}
-        onChange={setVersions}
-        onValidityChange={setValid}
-        disabled={pending}
-      />
+      <div ref={formRef} className="space-y-3">
+        <CookbookConstraintsField
+          data={data}
+          onChange={setVersions}
+          onValidityChange={setValid}
+          disabled={pending}
+        />
 
-      {status?.kind === "err" && (
-        <p role="alert" className="text-sm text-danger">
-          {status.text}
-        </p>
-      )}
+        {status?.kind === "err" && (
+          <p role="alert" className="text-sm text-danger">
+            {status.text}
+          </p>
+        )}
 
-      <div className="flex items-center gap-2">
-        <Button onClick={save} disabled={pending || !dirty || !valid}>
-          {pending ? "Saving…" : "Save constraints"}
-        </Button>
-        <Button variant="secondary" onClick={cancel} disabled={pending}>
-          Cancel
-        </Button>
-        {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        <div className="flex items-center gap-2">
+          <Button onClick={save} disabled={pending || !dirty || !valid}>
+            {pending ? "Saving…" : "Save constraints"}
+          </Button>
+          <Button variant="secondary" onClick={cancel} disabled={pending}>
+            Cancel
+          </Button>
+          {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        </div>
       </div>
     </DetailSection>
   );

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState } from "./primitives";
+import { useReorderFocus } from "./use-reorder-focus";
 
 /**
  * Controlled, ordered run-list editor — add / remove / reorder, with no save
@@ -22,6 +23,8 @@ export function RunListField({
   disabled?: boolean;
 }) {
   const [entry, setEntry] = useState("");
+  const entryRef = useRef<HTMLInputElement>(null);
+  const { listRef, moved } = useReorderFocus();
 
   function add(e: React.FormEvent) {
     e.preventDefault();
@@ -33,13 +36,15 @@ export function RunListField({
 
   function removeAt(i: number) {
     onChange(items.filter((_, idx) => idx !== i));
+    entryRef.current?.focus(); // the pressed button is about to disappear
   }
 
-  function move(i: number, delta: number) {
+  function move(i: number, delta: -1 | 1) {
     const j = i + delta;
     if (j < 0 || j >= items.length) return;
     const next = [...items];
     [next[i], next[j]] = [next[j], next[i]];
+    moved(j, delta);
     onChange(next);
   }
 
@@ -48,7 +53,7 @@ export function RunListField({
       {items.length === 0 ? (
         <EmptyState>Empty run list. Add an entry below.</EmptyState>
       ) : (
-        <ol className="space-y-1">
+        <ol ref={listRef} className="space-y-1">
           {items.map((item, i) => (
             <li
               key={`${item}-${i}`}
@@ -64,6 +69,7 @@ export function RunListField({
               <Button
                 variant="ghost"
                 className="px-2"
+                data-move="up"
                 disabled={disabled || i === 0}
                 aria-label={`Move ${item} up`}
                 onClick={() => move(i, -1)}
@@ -73,6 +79,7 @@ export function RunListField({
               <Button
                 variant="ghost"
                 className="px-2"
+                data-move="down"
                 disabled={disabled || i === items.length - 1}
                 aria-label={`Move ${item} down`}
                 onClick={() => move(i, 1)}
@@ -95,6 +102,7 @@ export function RunListField({
 
       <form onSubmit={add} className="flex gap-2">
         <Input
+          ref={entryRef}
           value={entry}
           onChange={(e) => setEntry(e.target.value)}
           placeholder="recipe[cookbook::recipe] or role[name]"

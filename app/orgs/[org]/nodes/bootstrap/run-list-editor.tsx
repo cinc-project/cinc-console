@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Input } from "@/components/ui/input";
+import { useReorderFocus } from "@/components/details/use-reorder-focus";
 import { IconWarning } from "@/components/ui/icons";
 import { runListEntryError } from "@/lib/bootstrap/validate";
 import { cn } from "@/lib/utils";
@@ -58,6 +59,8 @@ export function RunListEditor({
 }) {
   const id = useId();
   const [query, setQuery] = useState("");
+  const queryRef = useRef<HTMLInputElement>(null);
+  const { listRef, moved } = useReorderFocus();
   const [error, setError] = useState<string | null>(null);
 
   const q = query.trim();
@@ -80,11 +83,13 @@ export function RunListEditor({
     onChange([...entries, entry]);
     setQuery("");
     setError(null);
+    queryRef.current?.focus(); // a clicked suggestion disappears
   }
 
   function move(i: number, by: -1 | 1) {
     const next = entries.slice();
     [next[i], next[i + by]] = [next[i + by], next[i]];
+    moved(i + by, by);
     onChange(next);
   }
 
@@ -104,6 +109,7 @@ export function RunListEditor({
       </p>
       {entries.length > 0 ? (
         <ol
+          ref={listRef}
           aria-labelledby={`${id}-label`}
           className="divide-y divide-border overflow-hidden rounded-md border border-border"
         >
@@ -123,6 +129,7 @@ export function RunListEditor({
                 <button
                   type="button"
                   className={iconButton}
+                  data-move="up"
                   aria-label={`Move ${entry} up`}
                   disabled={disabled || i === 0}
                   onClick={() => move(i, -1)}
@@ -132,6 +139,7 @@ export function RunListEditor({
                 <button
                   type="button"
                   className={iconButton}
+                  data-move="down"
                   aria-label={`Move ${entry} down`}
                   disabled={disabled || i === entries.length - 1}
                   onClick={() => move(i, 1)}
@@ -143,7 +151,10 @@ export function RunListEditor({
                   className={iconButton}
                   aria-label={`Remove ${entry}`}
                   disabled={disabled}
-                  onClick={() => onChange(entries.filter((x) => x !== entry))}
+                  onClick={() => {
+                    onChange(entries.filter((x) => x !== entry));
+                    queryRef.current?.focus(); // this button is about to disappear
+                  }}
                 >
                   <RemoveIcon />
                 </button>
@@ -163,6 +174,7 @@ export function RunListEditor({
             Add a role or recipe
           </label>
           <Input
+            ref={queryRef}
             id={`${id}-add`}
             value={query}
             onChange={(e) => {

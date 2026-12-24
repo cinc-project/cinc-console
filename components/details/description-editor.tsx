@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DetailSection, FieldGrid, Field, ScalarValue } from "./primitives";
 import { DescriptionField } from "./description-field";
+import { useEditFocus } from "./use-edit-focus";
 import type { ActionResult } from "@/lib/cinc/action";
 
 function PencilIcon() {
@@ -32,6 +33,7 @@ export function DescriptionEditor({
   const router = useRouter();
   const initial = typeof data.description === "string" ? data.description : "";
   const [editing, setEditing] = useState(false);
+  const { editRef, formRef } = useEditFocus(editing);
   const [value, setValue] = useState(initial);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(
     null,
@@ -72,6 +74,7 @@ export function DescriptionEditor({
         title="Overview"
         action={
           <button
+            ref={editRef}
             type="button"
             onClick={() => {
               setStatus(null);
@@ -101,20 +104,22 @@ export function DescriptionEditor({
 
   return (
     <DetailSection title="Overview">
-      <DescriptionField value={value} onChange={setValue} disabled={pending} />
-      {status?.kind === "err" && (
-        <p role="alert" className="text-sm text-danger">
-          {status.text}
-        </p>
-      )}
-      <div className="flex items-center gap-2">
-        <Button onClick={save} disabled={pending || !dirty}>
-          {pending ? "Saving…" : "Save"}
-        </Button>
-        <Button variant="secondary" onClick={cancel} disabled={pending}>
-          Cancel
-        </Button>
-        {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+      <div ref={formRef} className="space-y-3">
+        <DescriptionField value={value} onChange={setValue} disabled={pending} />
+        {status?.kind === "err" && (
+          <p role="alert" className="text-sm text-danger">
+            {status.text}
+          </p>
+        )}
+        <div className="flex items-center gap-2">
+          <Button onClick={save} disabled={pending || !dirty}>
+            {pending ? "Saving…" : "Save"}
+          </Button>
+          <Button variant="secondary" onClick={cancel} disabled={pending}>
+            Cancel
+          </Button>
+          {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        </div>
       </div>
     </DetailSection>
   );

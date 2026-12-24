@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EmptyState, isRecord } from "./primitives";
@@ -77,9 +77,19 @@ export function CookbookConstraintsField({
   // Seed the id counter past the initial rows (which use their index as id) so
   // ids stay unique as rows are added; never read during render (react-hooks/refs).
   const idRef = useRef(initial.length);
+  const listRef = useRef<HTMLUListElement>(null);
+  const addRef = useRef<HTMLButtonElement>(null);
+  const focusNewRow = useRef(false);
   const [rows, setRows] = useState<Row[]>(() =>
     initial.map((r, i) => ({ id: i, ...r })),
   );
+
+  // A new row's fields come before the Add button, so go to them.
+  useEffect(() => {
+    if (!focusNewRow.current) return;
+    focusNewRow.current = false;
+    listRef.current?.lastElementChild?.querySelector("input")?.focus();
+  }, [rows]);
 
   function commit(next: Row[]) {
     setRows(next);
@@ -89,16 +99,21 @@ export function CookbookConstraintsField({
 
   const update = (id: number, patch: Partial<Row>) =>
     commit(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
-  const removeRow = (id: number) => commit(rows.filter((r) => r.id !== id));
-  const addRow = () =>
+  const removeRow = (id: number) => {
+    commit(rows.filter((r) => r.id !== id));
+    addRef.current?.focus(); // the pressed button is about to disappear
+  };
+  const addRow = () => {
+    focusNewRow.current = true;
     commit([...rows, { id: idRef.current++, cookbook: "", op: ">=", version: "" }]);
+  };
 
   return (
     <>
       {rows.length === 0 ? (
         <EmptyState>No constraints. Add one below.</EmptyState>
       ) : (
-        <ul className="space-y-2">
+        <ul ref={listRef} className="space-y-2">
           {rows.map((r) => {
             const badVersion =
               r.version.trim() !== "" && !VERSION_RE.test(r.version.trim());
@@ -170,7 +185,7 @@ export function CookbookConstraintsField({
         </ul>
       )}
 
-      <Button variant="secondary" onClick={addRow} disabled={disabled}>
+      <Button ref={addRef} variant="secondary" onClick={addRow} disabled={disabled}>
         + Add constraint
       </Button>
 

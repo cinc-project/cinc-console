@@ -1,5 +1,5 @@
 import { expect, test, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { axe } from "@/test/axe";
 import userEvent from "@testing-library/user-event";
 import { TagsEditor } from "./tags-editor";
@@ -53,4 +53,19 @@ test("has no axe violations in edit mode", async () => {
   const { container } = render(<TagsEditor data={data} onSave={onSave} />);
   await enterEdit();
   expect(await axe(container)).toHaveNoViolations();
+});
+
+test("keeps focus in place through edit, remove, cancel and save", async () => {
+  render(<TagsEditor data={data} onSave={onSave} />);
+  await enterEdit();
+  expect(screen.getByLabelText("New tag")).toHaveFocus();
+  await userEvent.click(screen.getByRole("button", { name: "Remove tag prod" }));
+  expect(screen.getByLabelText("New tag")).toHaveFocus();
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.getByRole("button", { name: "Edit tags" })).toHaveFocus();
+
+  await enterEdit();
+  await userEvent.type(screen.getByLabelText("New tag"), "web{Enter}");
+  await userEvent.click(screen.getByRole("button", { name: "Save tags" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Edit tags" })).toHaveFocus());
 });

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DetailSection, EmptyState } from "./primitives";
 import { RunListField } from "./run-list-field";
+import { useEditFocus } from "./use-edit-focus";
 import type { ActionResult } from "@/lib/cinc/action";
 
 function toItems(data: Record<string, unknown>): string[] {
@@ -41,6 +42,7 @@ export function RunListEditor({
   const router = useRouter();
   const initial = toItems(data);
   const [editing, setEditing] = useState(false);
+  const { editRef, formRef } = useEditFocus(editing);
   const [items, setItems] = useState<string[]>(initial);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(
     null,
@@ -82,6 +84,7 @@ export function RunListEditor({
         title="Run list"
         action={
           <button
+            ref={editRef}
             type="button"
             onClick={() => {
               setStatus(null);
@@ -127,22 +130,24 @@ export function RunListEditor({
   // Edit: add / remove / reorder, then Save or Cancel.
   return (
     <DetailSection title="Run list">
-      <RunListField items={items} onChange={setItems} disabled={pending} />
+      <div ref={formRef} className="space-y-3">
+        <RunListField items={items} onChange={setItems} disabled={pending} />
 
-      {status?.kind === "err" && (
-        <p role="alert" className="text-sm text-danger">
-          {status.text}
-        </p>
-      )}
+        {status?.kind === "err" && (
+          <p role="alert" className="text-sm text-danger">
+            {status.text}
+          </p>
+        )}
 
-      <div className="flex items-center gap-2">
-        <Button onClick={save} disabled={pending || !dirty}>
-          {pending ? "Saving…" : "Save run list"}
-        </Button>
-        <Button variant="secondary" onClick={cancel} disabled={pending}>
-          Cancel
-        </Button>
-        {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        <div className="flex items-center gap-2">
+          <Button onClick={save} disabled={pending || !dirty}>
+            {pending ? "Saving…" : "Save run list"}
+          </Button>
+          <Button variant="secondary" onClick={cancel} disabled={pending}>
+            Cancel
+          </Button>
+          {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        </div>
       </div>
     </DetailSection>
   );
