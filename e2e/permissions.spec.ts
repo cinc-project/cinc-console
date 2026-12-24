@@ -61,7 +61,9 @@ test("an admin grants and revokes create on a container", async ({ page }) => {
 test("an object's page links to its permissions", async ({ page }) => {
   await login(page, ADMIN);
   await page.goto(`/orgs/${ORG}/nodes/seed-web01`);
-  await page.getByRole("link", { name: "Permissions" }).last().click();
+  // Scoped to <main>: until the page has streamed in, the sidebar's Permissions
+  // link is the only one there is.
+  await page.getByRole("main").getByRole("link", { name: "Permissions" }).click();
   await expect(page.getByRole("heading", { name: "Permissions: Node seed-web01" })).toBeVisible();
   await expect(row(page, "read")).toContainText("admins");
 });
