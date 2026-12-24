@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +48,7 @@ function NameListEditor({
   onChange: (names: string[]) => void;
 }) {
   const [entry, setEntry] = useState("");
+  const entryRef = useRef<HTMLInputElement>(null);
   const id = `acl-${perm}-${label.replace(/\W+/g, "-").toLowerCase()}`;
   function add(e?: React.FormEvent) {
     e?.preventDefault();
@@ -63,7 +64,10 @@ function NameListEditor({
             {n}
             <button
               type="button"
-              onClick={() => onChange(names.filter((x) => x !== n))}
+              onClick={() => {
+                onChange(names.filter((x) => x !== n));
+                entryRef.current?.focus(); // this button is about to disappear
+              }}
               aria-label={`Remove ${n} from ${perm}`}
               className="rounded px-1 text-muted hover:text-danger focus-visible:outline focus-visible:outline-2"
             >
@@ -77,6 +81,7 @@ function NameListEditor({
           Add to {label.toLowerCase()} ({perm})
         </label>
         <Input
+          ref={entryRef}
           id={id}
           value={entry}
           placeholder={label === "Groups" ? "group name" : "user or client name"}
@@ -110,6 +115,20 @@ export function AclEditor({
   const [editing, setEditing] = useState<{ perm: Perm; actors: string[]; groups: string[] } | null>(null);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+
+  const rowsRef = useRef<HTMLTableSectionElement>(null);
+  const editingPerm = editing?.perm ?? null;
+  const lastPerm = useRef<Perm | null>(null);
+
+  // Edit, Save and Cancel replace each other, which would drop focus to the top
+  // of the page. Go to the row's first field on Edit and back to its Edit
+  // button afterwards; that one stays disabled until the save has settled.
+  useEffect(() => {
+    if (editingPerm === lastPerm.current || pending) return;
+    const row = rowsRef.current?.querySelector(`[data-perm="${editingPerm ?? lastPerm.current}"]`);
+    row?.querySelector<HTMLElement>(editingPerm ? "input" : "[data-edit]")?.focus();
+    lastPerm.current = editingPerm;
+  }, [editingPerm, pending]);
 
   function save() {
     if (!editing) return;
@@ -147,11 +166,11 @@ export function AclEditor({
               </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody ref={rowsRef}>
             {PERMS.map((perm) => {
               const isEditing = editing?.perm === perm;
               return (
-                <tr key={perm} className="border-b border-border align-top last:border-0">
+                <tr key={perm} data-perm={perm} className="border-b border-border align-top last:border-0">
                   <th scope="row" className="px-4 py-3 text-left font-normal">
                     <div className="font-mono text-text">{perm}</div>
                     <div className="text-xs text-muted">{PERM_HELP[perm]}</div>
@@ -194,6 +213,7 @@ export function AclEditor({
                       ) : (
                         <Button
                           variant="ghost"
+                          data-edit
                           disabled={pending || editing !== null}
                           aria-label={`Edit ${perm}`}
                           onClick={() => {

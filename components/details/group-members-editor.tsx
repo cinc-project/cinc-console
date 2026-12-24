@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DetailSection, EmptyState } from "./primitives";
+import { useEditFocus } from "./use-edit-focus";
 import type { ActionResult } from "@/lib/cinc/action";
 
 const CATEGORIES = [
@@ -42,6 +43,7 @@ function MemberList({
   disabled: boolean;
 }) {
   const [entry, setEntry] = useState("");
+  const entryRef = useRef<HTMLInputElement>(null);
 
   function add(e: React.FormEvent) {
     e.preventDefault();
@@ -71,7 +73,10 @@ function MemberList({
               {m}
               <button
                 type="button"
-                onClick={() => onChange(items.filter((x) => x !== m))}
+                onClick={() => {
+                  onChange(items.filter((x) => x !== m));
+                  entryRef.current?.focus(); // this button is about to disappear
+                }}
                 disabled={disabled}
                 aria-label={`Remove ${m} from ${label}`}
                 className="text-muted hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -84,6 +89,7 @@ function MemberList({
       )}
       <form onSubmit={add} className="flex gap-2">
         <Input
+          ref={entryRef}
           value={entry}
           onChange={(e) => setEntry(e.target.value)}
           placeholder={placeholder}
@@ -120,6 +126,7 @@ export function GroupMembersEditor({
     groups: arr(data.groups),
   };
   const [editing, setEditing] = useState(false);
+  const { editRef, formRef } = useEditFocus(editing);
   const [members, setMembers] = useState<Members>(initial);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(
     null,
@@ -164,6 +171,7 @@ export function GroupMembersEditor({
         title="Members"
         action={
           <button
+            ref={editRef}
             type="button"
             onClick={() => {
               setStatus(null);
@@ -211,33 +219,35 @@ export function GroupMembersEditor({
 
   return (
     <DetailSection title="Members">
-      <div className="space-y-4">
-        {CATEGORIES.map((c) => (
-          <MemberList
-            key={c.key}
-            label={c.label}
-            placeholder={c.placeholder}
-            items={members[c.key]}
-            disabled={pending}
-            onChange={(next) => setMembers({ ...members, [c.key]: next })}
-          />
-        ))}
-      </div>
+      <div ref={formRef} className="space-y-3">
+        <div className="space-y-4">
+          {CATEGORIES.map((c) => (
+            <MemberList
+              key={c.key}
+              label={c.label}
+              placeholder={c.placeholder}
+              items={members[c.key]}
+              disabled={pending}
+              onChange={(next) => setMembers({ ...members, [c.key]: next })}
+            />
+          ))}
+        </div>
 
-      {status?.kind === "err" && (
-        <p role="alert" className="text-sm text-danger">
-          {status.text}
-        </p>
-      )}
+        {status?.kind === "err" && (
+          <p role="alert" className="text-sm text-danger">
+            {status.text}
+          </p>
+        )}
 
-      <div className="flex items-center gap-2">
-        <Button onClick={save} disabled={pending || !dirty}>
-          {pending ? "Saving…" : "Save members"}
-        </Button>
-        <Button variant="secondary" onClick={cancel} disabled={pending}>
-          Cancel
-        </Button>
-        {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        <div className="flex items-center gap-2">
+          <Button onClick={save} disabled={pending || !dirty}>
+            {pending ? "Saving…" : "Save members"}
+          </Button>
+          <Button variant="secondary" onClick={cancel} disabled={pending}>
+            Cancel
+          </Button>
+          {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+        </div>
       </div>
     </DetailSection>
   );

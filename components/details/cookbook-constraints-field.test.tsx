@@ -64,3 +64,12 @@ test("emits the serialized map when a valid constraint is added", async () => {
   });
   expect(onValidityChange).toHaveBeenLastCalledWith(true);
 });
+
+test("focus goes to a new row, and to Add after a removal", async () => {
+  render(<CookbookConstraintsField data={{ cookbook_versions: {} }} onChange={vi.fn()} />);
+  const add = screen.getByRole("button", { name: /add constraint/i });
+  await userEvent.click(add);
+  expect(screen.getByLabelText("Cookbook")).toHaveFocus();
+  await userEvent.click(screen.getByRole("button", { name: "Remove constraint" }));
+  expect(add).toHaveFocus();
+});
