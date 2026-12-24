@@ -112,7 +112,16 @@ LDAP, building from the checkout, and the differences from the chart.
 `webui_priv.pem` to copy. By default it trusts its bootstrap admin (`pivotal`)
 key for webui impersonation, so the console would have to hold the admin key.
 Give it a dedicated webui keypair instead. The server only needs the public
-half, and the two keys can then be rotated separately:
+half, and the two keys can then be rotated separately.
+
+**Installed from the `.deb` or `.rpm`?** Follow the server's [install
+guide](https://github.com/cinc-project/cinc-server-ng/blob/main/docs/INSTALL.md),
+whose step 7 creates the keypair and whose step 4 creates a user who can log in.
+Then deploy the console with that `webui_priv.pem` and a copy of the server's
+certificate, `/etc/cinc-server-ng/tls/server.crt`, as `CINC_CA_CERT_FILE`: the
+package generates a self-signed one.
+
+**Running the binary yourself:**
 
 ```bash
 openssl genrsa -traditional -out webui_priv.pem 2048
@@ -183,10 +192,14 @@ them.
 
 ### Bootstrapping nodes
 
-Each org has a `<org>-validator` client, but cinc-server-ng never hands out its
-private key. To get one, open **Clients → `<org>-validator`** in the console and
-regenerate its `default` key; the new private key is shown once. Alternatively,
-bootstrap without a validator, signing with your own user key.
+`cinc node bootstrap` registers a node over SSH, signed with your own user key, and
+needs no validator key.
+
+To let nodes register themselves, use the key of the org's `<org>-validator`
+client. `cinc org create <org> <full name> --filename <file>` saves it when it
+creates the org. For an org created with `--orgs`, or if the key is lost, open
+**Clients → `<org>-validator`** in the console and regenerate its `default` key.
+The new private key is shown once, and the old one stops working.
 
 For a local dev loop against cinc-server-ng, see
 [TROUBLESHOOTING.md](TROUBLESHOOTING.md#testing-against-cinc-server-ng).
