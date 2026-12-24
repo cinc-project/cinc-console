@@ -17,7 +17,7 @@ test("the superuser creates a user, manages them, and deletes them", async ({ pa
   await page.getByRole("button", { name: "Create user" }).click();
   await expect(page.getByRole("status")).toHaveText(`${NEW_USER.username} is a member of ${ORG}.`);
   await expect(page.getByLabel(`Private key for ${NEW_USER.username}`)).toHaveValue(/PRIVATE KEY/);
-  await page.getByRole("button", { name: "View user" }).click();
+  await page.getByRole("link", { name: "View user" }).click();
   await expect(page.getByRole("heading", { name: "Dave New" })).toBeVisible();
   await scan(page);
 
