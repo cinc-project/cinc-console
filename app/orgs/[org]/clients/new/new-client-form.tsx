@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { nameError } from "@/lib/cinc/names";
 import { OneTimeKey } from "@/components/one-time-key";
 import type { CreateClientResult } from "../actions";
@@ -57,8 +57,11 @@ export function NewClientForm({
           label={`Private key for ${created.name}`}
           hint="Store it where the client (e.g. chef-client) can read it."
           actions={
-            <Link href={`/orgs/${encodeURIComponent(org)}/clients`}>
-              <Button variant="ghost">Done</Button>
+            <Link
+              href={`/orgs/${encodeURIComponent(org)}/clients`}
+              className={buttonClass("ghost")}
+            >
+              Done
             </Link>
           }
         />

@@ -6,6 +6,7 @@ import { currentSession } from "@/lib/guard";
 import { listUserOrgs } from "@/lib/cinc/orgs";
 import { listMyInvites } from "@/lib/cinc/invitations";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
+import { RemovalHeading } from "@/components/ui/removal-heading";
 import { MyInvites } from "./my-invites";
 import { acceptInvite, declineInvite } from "./actions";
 import { Card } from "@/components/ui/card";
@@ -65,9 +66,12 @@ export default async function OrgsPage() {
           </section>
         )}
 
-        <h2 className="mb-4 text-sm uppercase tracking-wide text-muted">
+        <RemovalHeading
+          count={invites.length}
+          className="mb-4 text-sm uppercase tracking-wide text-muted"
+        >
           Your organizations
-        </h2>
+        </RemovalHeading>
 
         {"error" in res ? (
           <p className="text-sm text-danger">{explainRead(res.error)}</p>

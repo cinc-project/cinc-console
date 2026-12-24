@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { OneTimeKey } from "@/components/one-time-key";
 import { MIN_PASSWORD, USERNAME } from "@/lib/user-fields";
@@ -162,19 +162,22 @@ export function NewUserForm({
             hint="Give it to the user; tools such as cinc-cli sign their requests with it."
             actions={
               created.membership === "added" ? (
-                <Link href={`${base}/users/${encodeURIComponent(created.name)}`}>
-                  <Button variant="ghost">View user</Button>
+                <Link
+                  href={`${base}/users/${encodeURIComponent(created.name)}`}
+                  className={buttonClass("ghost")}
+                >
+                  View user
                 </Link>
               ) : (
-                <Link href={base}>
-                  <Button variant="ghost">Done</Button>
+                <Link href={base} className={buttonClass("ghost")}>
+                  Done
                 </Link>
               )
             }
           />
         ) : (
-          <Link href={base}>
-            <Button variant="ghost">Done</Button>
+          <Link href={base} className={buttonClass("ghost")}>
+            Done
           </Link>
         )}
       </div>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useRemovalFocus } from "@/components/ui/use-removal-focus";
 import { RevisionId, revisionHref } from "@/components/revision-id";
 import { DetailSection, EmptyState } from "./primitives";
 import type { ActionResult } from "@/lib/cinc/action";
@@ -39,6 +40,7 @@ export function PolicyGroupPins({
   const [error, setError] = useState<string | null>(null);
   const [confirmPolicy, setConfirmPolicy] = useState<string | null>(null);
   const [confirmGroup, setConfirmGroup] = useState(false);
+  const countRef = useRemovalFocus<HTMLSpanElement>(pins.length);
   const listHref = `/orgs/${encodeURIComponent(org)}/policy_groups`;
 
   function removePolicy(policy: string) {
@@ -69,7 +71,7 @@ export function PolicyGroupPins({
     <DetailSection title="Pinned policies">
       <div className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm text-muted">
+          <span ref={countRef} tabIndex={-1} className="text-sm text-muted">
             {pins.length} polic{pins.length === 1 ? "y" : "ies"}
           </span>
           <Button
