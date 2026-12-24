@@ -107,7 +107,7 @@ export function PolicyRevisions({
               <li
                 key={rev}
                 id={revisionAnchor(rev)}
-                className="flex scroll-mt-4 flex-wrap items-center justify-between gap-2 px-3 py-1.5 target:bg-primary/10"
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 target:bg-primary/10"
               >
                 <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
                   <span className="break-all font-mono text-sm text-text">{rev}</span>
