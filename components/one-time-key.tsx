@@ -63,7 +63,7 @@ export function OneTimeKey({
         value={privateKey}
         aria-label={label}
         spellCheck={false}
-        className="w-full rounded-md border border-border bg-bg p-3 font-mono text-xs text-text"
+        className="w-full rounded-md border border-control bg-bg p-3 font-mono text-xs text-text"
       />
 
       <div className="flex flex-wrap gap-2">

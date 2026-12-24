@@ -115,7 +115,7 @@ export function ActionMenu({
                 onClick={() => choose(item)}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-left text-sm",
-                  "hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  "hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link",
                   "disabled:cursor-not-allowed disabled:opacity-50",
                   item.danger ? "text-danger" : "text-text",
                 )}

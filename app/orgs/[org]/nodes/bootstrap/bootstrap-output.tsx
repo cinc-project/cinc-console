@@ -26,7 +26,7 @@ function Terminal({
       <pre
         aria-label={label}
         tabIndex={0}
-        className="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-text/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+        className="overflow-x-auto px-4 py-3 font-mono text-xs leading-relaxed text-text/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-link"
       >
         {children}
       </pre>
@@ -166,7 +166,7 @@ export function PasteOutput({
         role="alert"
         aria-labelledby={warningId}
         tabIndex={-1}
-        className="flex items-start gap-2 rounded-md border border-warn/50 bg-warn/10 p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex items-start gap-2 rounded-md border border-warn/50 bg-warn/10 p-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
       >
         <span aria-hidden="true" className="mt-0.5 text-warn">
           <IconWarning />

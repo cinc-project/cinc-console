@@ -63,7 +63,7 @@ export function MobileNav({ org, displayName }: { org: string; displayName: stri
         onClick={() => setOpen(true)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="-ml-1 inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:hidden"
+        className="-ml-1 inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link md:hidden"
       >
         <span aria-hidden="true">
           <IconMenu />
@@ -94,7 +94,7 @@ export function MobileNav({ org, displayName }: { org: string; displayName: stri
                   type="button"
                   onClick={() => setOpen(false)}
                   data-autofocus
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
                 >
                   <span aria-hidden="true">
                     <IconClose />

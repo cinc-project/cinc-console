@@ -10,8 +10,8 @@ export function Input({
     <input
       ref={ref}
       className={cn(
-        "w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text",
-        "placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "w-full rounded-md border border-control bg-bg px-3 py-2 text-sm text-text",
+        "placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link",
         className,
       )}
       {...props}

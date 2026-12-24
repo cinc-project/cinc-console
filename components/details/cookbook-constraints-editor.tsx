@@ -91,7 +91,7 @@ export function CookbookConstraintsEditor({
             type="button"
             onClick={startEditing}
             aria-label="Edit cookbook constraints"
-            className="inline-flex items-center gap-1 rounded text-xs font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex items-center gap-1 rounded text-xs font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
           >
             <PencilIcon />
             Edit

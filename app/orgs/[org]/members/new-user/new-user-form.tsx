@@ -251,7 +251,7 @@ export function NewUserForm({
             onChange={(e) => setPublicKey(e.target.value)}
             spellCheck={false}
             placeholder="-----BEGIN PUBLIC KEY-----"
-            className="w-full rounded-md border border-border bg-bg p-3 font-mono text-xs text-text"
+            className="w-full rounded-md border border-control bg-bg p-3 font-mono text-xs text-text"
           />
         </div>
       )}

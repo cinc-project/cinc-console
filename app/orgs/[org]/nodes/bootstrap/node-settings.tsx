@@ -22,7 +22,7 @@ export type Draft = {
 export type PolicyGroupOption = { name: string; policies: { name: string; revision: string }[] };
 
 const selectClass =
-  "w-full rounded-md border border-border bg-bg px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50";
+  "w-full rounded-md border border-control bg-bg px-3 py-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link disabled:opacity-50";
 
 function Field({
   id,
@@ -75,7 +75,7 @@ function RadioCard({
   return (
     <label
       className={cn(
-        "flex cursor-pointer gap-3 rounded-lg border-2 p-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary",
+        "flex cursor-pointer gap-3 rounded-lg border-2 p-3 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-link",
         checked ? "border-link bg-surface-2" : "border-border hover:border-muted",
         disabled && "cursor-not-allowed opacity-60",
       )}

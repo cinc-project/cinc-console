@@ -68,7 +68,7 @@ export function EnvironmentPicker({
               setStatus(null);
             }}
             disabled={pending}
-            className="h-10 min-w-56 rounded-md border border-border bg-surface-2 px-3 font-mono text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-10 min-w-56 rounded-md border border-control bg-surface-2 px-3 font-mono text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
           >
             {choices.map((env) => (
               <option key={env} value={env}>

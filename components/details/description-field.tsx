@@ -27,7 +27,7 @@ export function DescriptionField({
         onChange={(e) => onChange(e.target.value)}
         rows={2}
         disabled={disabled}
-        className="w-full rounded-md border border-border bg-bg p-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="w-full rounded-md border border-control bg-bg p-2 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
       />
     </div>
   );

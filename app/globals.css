@@ -10,12 +10,17 @@
   --surface: #1c1b22;
   --surface-2: #232230;
   --border: #2d2b3a;
+  /* The edge of a text field, select or textarea. It's the only thing marking
+     where the control is, so it needs 3:1 on every surface (WCAG 1.4.11);
+     --border is for decorative lines and stays quieter. */
+  --control: #706e86;
   --primary: #7c27ff;
   /* Still 5.0:1 under white text; a lighter hover dropped below AA. */
   --primary-hover: #8a3dff;
   --primary-foreground: #ffffff;
   /* Bright enough for AA body-text contrast on both --bg (6.8:1) and
-     --surface (6.3:1); used for links and active/selected state. */
+     --surface (6.3:1); used for links, active/selected state and focus rings.
+     --primary is too dark for any of those on --surface (2.9:1). */
   --link: #a78bfa;
   /* A deeper red for solid danger buttons so white text clears AA (5.2:1);
      --danger stays bright for error text/borders where it sits on --bg. */
@@ -35,6 +40,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-control: var(--control);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);

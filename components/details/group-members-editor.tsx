@@ -79,7 +79,7 @@ function MemberList({
                 }}
                 disabled={disabled}
                 aria-label={`Remove ${m} from ${label}`}
-                className="text-muted hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="text-muted hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
               >
                 ✕
               </button>
@@ -178,7 +178,7 @@ export function GroupMembersEditor({
               setEditing(true);
             }}
             aria-label="Edit members"
-            className="inline-flex items-center gap-1 rounded text-xs font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex items-center gap-1 rounded text-xs font-medium text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
           >
             <PencilIcon />
             Edit

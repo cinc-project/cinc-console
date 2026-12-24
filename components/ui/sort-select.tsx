@@ -39,7 +39,7 @@ export function SortSelect({
           const pick = options.find((o) => serializeSort(o.sort) === e.target.value);
           if (pick) onChange(pick.sort);
         }}
-        className="rounded-md border border-border bg-bg px-2 py-1.5 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="rounded-md border border-control bg-bg px-2 py-1.5 text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
       >
         {!known && <option value={current}>Custom</option>}
         {options.map((o) => (

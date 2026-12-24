@@ -51,8 +51,8 @@ export function JsonEditor({
         rows={rows}
         className={cn(
           "w-full rounded-md border bg-bg p-3 font-mono text-sm text-text",
-          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-          error ? "border-danger" : "border-border",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link",
+          error ? "border-danger" : "border-control",
         )}
       />
       {error && !readOnly && (

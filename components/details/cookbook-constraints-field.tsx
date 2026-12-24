@@ -140,7 +140,7 @@ export function CookbookConstraintsField({
                     value={r.op}
                     onChange={(e) => update(r.id, { op: e.target.value })}
                     disabled={disabled}
-                    className="shrink-0 rounded-md border border-border bg-bg px-2 py-2 font-mono text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="shrink-0 rounded-md border border-control bg-bg px-2 py-2 font-mono text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
                   >
                     {OPERATORS.map((o) => (
                       <option key={o} value={o}>
