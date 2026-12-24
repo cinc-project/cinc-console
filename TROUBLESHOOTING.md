@@ -266,3 +266,27 @@ CINC_WEBUI_KEY=$(cat /tmp/webui.pem) \
 CINC_AUTH_ACTOR=pivotal \
 pnpm dev
 ```
+
+## Checks at startup
+
+The console logs one of these events when it starts, each with the `reason` and
+a `fix`:
+
+| Event | Meaning | What the console does |
+|---|---|---|
+| `startup.config_invalid` | A setting is missing or invalid, or the webui key isn't an unencrypted private key | Exits |
+| `startup.server_ok` | The server answered and accepted the webui key | |
+| `startup.server_unreachable` | Nothing answered at `CINC_SERVER_URL` | Retries |
+| `startup.server_unavailable` | The server, or a proxy in front of it, answered 5xx | Retries |
+| `startup.tls_untrusted` | The server's certificate was refused; usually `CINC_CA_CERT_FILE` is missing | Retries |
+| `startup.key_refused` | The webui key isn't the one the server trusts, the server has no such actor, or `CINC_SERVER_URL` has a path such as `/organizations/<org>` | Keeps running |
+| `startup.clock_refused` | The console's and the server's clocks differ too much | Keeps running |
+| `startup.unexpected_answer` | `CINC_SERVER_URL` is probably not a Cinc server's root URL | Keeps running |
+| `startup.check_failed` | `CINC_AUTH_ACTOR` isn't a usable user name | Keeps running |
+| `startup.gave_up` | Still failing after about four minutes of retries | Keeps running |
+
+The check is one signed `GET /users/<actor>`, as `CINC_AUTH_ACTOR` or else
+`pivotal`. Without `CINC_AUTH_ACTOR`, `startup.key_refused` is only a warning,
+since the server may simply have no `pivotal`. The console serves requests
+throughout, and starts working as soon as the server does: only a changed
+setting needs a restart.
