@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { revisionAnchor } from "@/components/revision-id";
+import { useRemovalFocus } from "@/components/ui/use-removal-focus";
 import { DetailSection, EmptyState } from "./primitives";
 import type { ActionResult } from "@/lib/cinc/action";
 
@@ -46,6 +47,8 @@ export function PolicyRevisions({
   const [confirmRevision, setConfirmRevision] = useState<string | null>(null);
   const [confirmAll, setConfirmAll] = useState(false);
 
+  const countRef = useRemovalFocus<HTMLSpanElement>(revisions.length);
+
   const sorted = [...revisions].sort().reverse();
   const listHref = `/orgs/${encodeURIComponent(org)}/policies`;
 
@@ -81,7 +84,7 @@ export function PolicyRevisions({
     <DetailSection title="Revisions">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm text-muted">
+          <span ref={countRef} tabIndex={-1} className="text-sm text-muted">
             {revisions.length} revision{revisions.length === 1 ? "" : "s"}
           </span>
           <Button
@@ -130,6 +133,7 @@ export function PolicyRevisions({
                   variant="ghost"
                   className="text-danger hover:text-danger"
                   disabled={pending}
+                  aria-label={`Delete revision ${rev}`}
                   onClick={() => setConfirmRevision(rev)}
                 >
                   Delete

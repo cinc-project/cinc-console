@@ -7,7 +7,8 @@ import { trapTab } from "./focus-trap";
 /**
  * Accessible confirmation modal. Replaces native confirm() so destructive and
  * high-consequence actions get a styled, contextual prompt. Escape and a
- * backdrop click cancel; the confirm button is focused on open, Tab is kept
+ * backdrop click cancel; the confirm button (or an earlier `data-autofocus`
+ * element in the body) is focused on open, Tab is kept
  * inside the dialog, and focus is restored to the opener on close.
  */
 export function ConfirmDialog({
@@ -32,6 +33,8 @@ export function ConfirmDialog({
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
+  // An opener that was disabled when the dialog closed; see below.
+  const retryRef = useRef<HTMLElement | null>(null);
   const descId = useId();
 
   // Remember the opener before moving focus in, and restore it on close. This
@@ -43,8 +46,26 @@ export function ConfirmDialog({
     dialogRef.current
       ?.querySelector<HTMLElement>("[data-autofocus]")
       ?.focus();
-    return () => restoreRef.current?.focus();
+    return () => {
+      const opener = restoreRef.current;
+      opener?.focus();
+      if (opener && document.activeElement !== opener) retryRef.current = opener;
+    };
   }, [open]);
+
+  // Confirming usually disables the opener while the action runs, and a disabled
+  // button can't take focus. Give it focus once it's enabled again (the action
+  // failed), unless the user has moved on or the opener is gone.
+  useEffect(() => {
+    const opener = retryRef.current;
+    if (!opener) return;
+    if (!opener.isConnected || document.activeElement !== document.body) {
+      retryRef.current = null;
+    } else if (!opener.matches(":disabled")) {
+      retryRef.current = null;
+      opener.focus();
+    }
+  });
 
   useEffect(() => {
     if (!open) return;

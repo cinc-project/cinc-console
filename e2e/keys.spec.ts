@@ -39,11 +39,13 @@ test("a user manages their own keys on the profile page", async ({ page }) => {
   await expect(shown).toHaveValue(/BEGIN (RSA )?PRIVATE KEY/);
   await scan(page);
   await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("button", { name: "Add key…" })).toBeFocused();
   await expect(keyRow(page, "e2e-gen")).toContainText("Never");
 
   // Rename it and give it a past expiry.
   await keyAction(page, "e2e-gen", "Edit");
   const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Name")).toBeFocused();
   await dialog.getByLabel("Name").fill("e2e-old");
   await dialog.getByLabel("Never expires").uncheck();
   await dialog.getByLabel("Expires on (00:00 UTC)").fill("2020-01-01");
@@ -62,6 +64,7 @@ test("a user manages their own keys on the profile page", async ({ page }) => {
   await keyAction(page, "e2e-old", "Delete");
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(keyRow(page, "e2e-old")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add key…" })).toBeFocused();
 
   // default is now anna's only valid key: deleting it would lock her out.
   await keyAction(page, "default", "Delete");

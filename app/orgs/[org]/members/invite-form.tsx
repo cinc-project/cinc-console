@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,8 @@ export function InviteForm({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const errorId = useId();
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,6 +44,8 @@ export function InviteForm({
       } else {
         setError(explain(res.error, name));
       }
+      // The Invite button was disabled while this ran, which drops its focus.
+      inputRef.current?.focus();
     });
   }
 
@@ -49,14 +53,17 @@ export function InviteForm({
     <form onSubmit={onSubmit} className="flex max-w-md items-start gap-2">
       <div className="flex-1 space-y-1">
         <Input
+          ref={inputRef}
           aria-label="Username to invite"
           placeholder="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          disabled={pending}
+          readOnly={pending}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
         />
         {error && (
-          <p role="alert" className="text-sm text-danger">
+          <p id={errorId} role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}

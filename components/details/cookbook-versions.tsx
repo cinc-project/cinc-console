@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useRemovalFocus } from "@/components/ui/use-removal-focus";
 import { DetailSection, EmptyState } from "./primitives";
 import type { ActionResult } from "@/lib/cinc/action";
 
@@ -37,6 +38,8 @@ export function CookbookVersions({
   const [error, setError] = useState<string | null>(null);
   const [confirmVersion, setConfirmVersion] = useState<string | null>(null);
   const [confirmAll, setConfirmAll] = useState(false);
+
+  const countRef = useRemovalFocus<HTMLSpanElement>(versions.length);
 
   const sorted = [...versions].sort().reverse();
   const listHref = `/orgs/${encodeURIComponent(org)}/cookbooks`;
@@ -73,7 +76,7 @@ export function CookbookVersions({
     <DetailSection title="Versions">
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm text-muted">
+          <span ref={countRef} tabIndex={-1} className="text-sm text-muted">
             {versions.length} version{versions.length === 1 ? "" : "s"}
           </span>
           <Button
@@ -105,6 +108,7 @@ export function CookbookVersions({
                   variant="ghost"
                   className="text-danger hover:text-danger"
                   disabled={pending}
+                  aria-label={`Delete version ${v}`}
                   onClick={() => setConfirmVersion(v)}
                 >
                   Delete

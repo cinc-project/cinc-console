@@ -85,6 +85,7 @@ export function RemoveUserButton({
         onClick={start}
         disabled={pending}
         className="text-danger hover:text-danger"
+        aria-label={`${label} ${options.username}`}
       >
         {pending ? "Removing…" : label}
       </Button>

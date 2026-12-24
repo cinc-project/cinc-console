@@ -1,7 +1,8 @@
 import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
-import { Button } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
+import { RemovalHeading } from "@/components/ui/removal-heading";
 import { members, memberList } from "@/lib/cinc/members";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { InviteForm } from "./invite-form";
@@ -34,9 +35,15 @@ export default async function MembersPage({
     <div className="space-y-10">
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-xl font-semibold tracking-tight">Users</h1>
-          <Link href={`${base}/new-user`}>
-            <Button variant="secondary">New user</Button>
+          <RemovalHeading
+            as="h1"
+            count={"data" in usersRes ? usersRes.data.length : 0}
+            className="text-xl font-semibold tracking-tight"
+          >
+            Users
+          </RemovalHeading>
+          <Link href={`${base}/new-user`} className={buttonClass("secondary")}>
+            New user
           </Link>
         </div>
         <InviteForm onInvite={inviteUser.bind(null, org)} />
@@ -59,7 +66,12 @@ export default async function MembersPage({
       </section>
 
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold tracking-tight">Pending invitations</h2>
+        <RemovalHeading
+          count={"data" in invitesRes ? invitesRes.data.length : 0}
+          className="text-xl font-semibold tracking-tight"
+        >
+          Pending invitations
+        </RemovalHeading>
         {"error" in invitesRes ? (
           <p className="text-sm text-danger">{explainRead(invitesRes.error)}</p>
         ) : invitesRes.data.length === 0 ? (
