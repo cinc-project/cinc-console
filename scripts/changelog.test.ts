@@ -75,6 +75,27 @@ describe("renderBullets", () => {
     expect(out).not.toMatch(/^### Changed?$/m);
     expect(out).not.toMatch(/^### Added$/m);
   });
+
+  // GitHub renders a bare tag in release notes as HTML: v0.17.0's "<select>"
+  // swallowed every entry after it.
+  it("escapes HTML tags so a PR title renders as text", () => {
+    const out = renderBullets([
+      "Don't navigate from the organization <select> on change (#1)",
+      "Drop </form> and <!-- comments --> (#2)",
+    ]);
+    expect(out).toContain("- Don't navigate from the organization \\<select> on change (#1)");
+    expect(out).toContain("- Drop \\</form> and \\<!-- comments --> (#2)");
+  });
+
+  it("leaves code spans, existing escapes and plain less-than signs alone", () => {
+    for (const title of [
+      "Replace `<select>` with a menu (#1)",
+      "Replace \\<select> with a menu (#2)",
+      "Warn when free space < 10% (#3)",
+    ]) {
+      expect(renderBullets([title])).toContain(`- ${title}\n`);
+    }
+  });
 });
 
 describe("addRelease", () => {
