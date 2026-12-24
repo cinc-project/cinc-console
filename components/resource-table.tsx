@@ -3,7 +3,7 @@
 import { useState, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import { Input } from "./ui/input";
-import { Button } from "./ui/button";
+import { Button, buttonClass } from "./ui/button";
 import { PageHeader } from "./ui/page-header";
 import { SortableTh } from "./ui/sortable";
 import { useSort } from "./ui/use-sort";
@@ -78,8 +78,8 @@ export function ResourceTable({
         title={title}
         actions={
           createHref && (
-            <Link href={createHref}>
-              <Button>New</Button>
+            <Link href={createHref} className={buttonClass()}>
+              New
             </Link>
           )
         }

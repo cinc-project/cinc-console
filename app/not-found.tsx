@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Page not found" };
 
@@ -19,8 +19,8 @@ export default function NotFound() {
           isn&rsquo;t on the menu. It was deleted, never existed, or someone
           fat-fingered the URL. (No judgment.)
         </p>
-        <Link href="/orgs">
-          <Button>Back to your orgs</Button>
+        <Link href="/orgs" className={buttonClass()}>
+          Back to your orgs
         </Link>
       </div>
     </main>
