@@ -6,14 +6,6 @@ All notable changes to this project are documented in this file.
 
 ### Merged pull requests
 
-- feat: add .deb and .rpm packages for cinc-server-ng hosts (#232)
-- docs: correct the console's user ID in the Compose guide (#233)
-- ci: run CI on release PRs without waiting for approval (#231)
-
-## 0.18.0 - 2026-12-25
-
-### Merged pull requests
-
 - fix(login): say when the server refused the console, not the password (#228)
 - feat: check the configuration and the Cinc server at startup (#229)
 - docs: cover cinc-server-ng installed from its packages (#227)
