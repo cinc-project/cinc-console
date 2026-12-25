@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release-pr.yml starts this on the release branch: GitHub holds the
+  # pull_request run of a PR opened with GITHUB_TOKEN until someone approves it.
+  workflow_dispatch:
 
 permissions:
   contents: read

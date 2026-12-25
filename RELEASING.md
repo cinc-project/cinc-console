@@ -6,22 +6,20 @@ merge.
 
 ## One-time setup
 
-`GITHUB_TOKEN` cannot open a pull request unless a repo setting allows it, and
-even when allowed, **a PR it opens gets no CI run** — GitHub does not start
-workflows for events triggered by `GITHUB_TOKEN`. Since the point of the release
-PR is to review the diff with a green build on the exact tree that ships, pick
-one:
+`GITHUB_TOKEN` can open a pull request only if a repo setting allows it. Pick one:
 
 | Option | PR opens automatically | CI runs on it |
 | --- | --- | --- |
-| `RELEASE_PR_TOKEN` secret (**recommended**) | yes | yes |
-| Settings → Actions → General → *Allow GitHub Actions to create and approve pull requests* | yes | **no** |
-| Neither | no — you get a one-click link | yes (you opened it) |
+| Settings → Actions → General → *Allow GitHub Actions to create and approve pull requests* | yes | yes, started by `release-pr` |
+| `RELEASE_PR_TOKEN` secret: a PAT or GitHub App token with `contents: write` and `pull-requests: write` | yes | yes |
+| Neither | no, you get a one-click link | yes (you opened it) |
 
-For the first, add a repository secret named `RELEASE_PR_TOKEN` holding a PAT or
-GitHub App token with `contents: write` and `pull-requests: write`.
+With the first, GitHub holds the PR's own CI runs until someone approves them, as
+it does for any PR opened with `GITHUB_TOKEN`. So `release-pr` starts `ci` and
+`security` on the release branch itself, and you can ignore the prompt to approve
+workflows. The PR shows the result as the check `ci on the release branch`. A commit you push to the branch yourself gets CI as usual.
 
-With none of these, `release-pr` still does all the real work — it pushes
+With neither, `release-pr` still does all the real work — it pushes
 `release/<version>` with the bump and CHANGELOG — and the run summary gives you a
 link that opens the PR prefilled. The release is not blocked, just one click
 longer.
@@ -40,7 +38,8 @@ That opens a **Release 0.5.0** PR on branch `release/0.5.0` containing:
 - `CHANGELOG.md` → a `## 0.5.0 - <date>` section
 
 Review it like any other PR. CI runs against it, so you get the full `make check`
-signal on the exact tree that will be released. Reword the generated notes on the
+signal on the exact tree that will be released. Nothing makes you wait for it, so
+check that it passed before you merge. Reword the generated notes on the
 branch if you want — they become the GitHub Release body verbatim.
 
 **Merging the PR** tags `v0.5.0` at the merge commit, publishes the GitHub
