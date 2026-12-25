@@ -57,7 +57,7 @@ private key is shown once at creation and is never retrievable again).
 | `SESSION_TTL_SECONDS` | no | Session lifetime, default `28800` (8h) |
 | `SESSION_COOKIE_SECURE` | no | `Secure` flag on the session cookie. Unset follows `NODE_ENV` (on in production); set to `false` only for a deliberate plain-HTTP deployment |
 | `CHEF_VERSION` | no | API version header sent to the server, default `16.0.0` |
-| `CINC_AUTH_ACTOR` | no | Globally-privileged actor (for example `pivotal`) used for `POST /authenticate_user` on servers that require global create permissions |
+| `CINC_AUTH_ACTOR` | no | Globally-privileged actor (for example `pivotal`) used for `POST /authenticate_user` on servers that require global create permissions. Also lets the login page tell a refused webui key from a wrong password ([Troubleshooting](TROUBLESHOOTING.md#nobody-can-log-in)) |
 | `AUTH_MODE` | no | `local` (default) or `ldap`. When `ldap`, see `LDAP_URL`/`LDAP_BASE_DN`/etc. in `.env.example` for the full set of directory-bind options |
 
 The app validates these at boot and exits with a clear message if a value is
@@ -176,7 +176,9 @@ knife raw -m PUT /_cinc/server_admins/alice
 `CINC_AUTH_ACTOR` is optional here. The console checks passwords with
 `POST /authenticate_user`, which cinc-server-ng answers for the superuser or
 for any request signed with the webui key, so the user logging in can sign it.
-The Compose and Helm default of `pivotal` works too.
+The Compose and Helm default of `pivotal` works too, and is worth keeping: with
+it, a console whose webui key the server refuses says so at login instead of
+answering "invalid username or password".
 
 ### What still needs the CLI
 

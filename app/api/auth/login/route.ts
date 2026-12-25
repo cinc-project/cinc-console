@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { authenticate } from "@/lib/cinc/auth";
+import { authenticate, ConsoleRefusedError } from "@/lib/cinc/auth";
 import { getConfig } from "@/lib/config";
 import { getSession, cookieSecure } from "@/lib/session";
 import { isCrossSite } from "@/lib/same-origin";
@@ -31,7 +31,21 @@ export async function POST(req: NextRequest) {
   }
 
   const { authMode } = getConfig();
-  const authResult = await authenticate(username, password);
+  let authResult;
+  try {
+    authResult = await authenticate(username, password);
+  } catch (e) {
+    if (!(e instanceof ConsoleRefusedError)) throw e;
+    // Already logged with its fix. True whatever was typed, so it says nothing
+    // about whether the user exists.
+    return NextResponse.json(
+      {
+        error:
+          "The Cinc server refused this console, so nobody can log in. Ask whoever runs the console to check its log.",
+      },
+      { status: 502 },
+    );
+  }
   if (!authResult) {
     log.warn("login.failed", { user: username, authMode });
     return NextResponse.json(

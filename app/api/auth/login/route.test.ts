@@ -3,11 +3,16 @@ import { beforeEach, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
   authenticate: vi.fn(),
+  // Stands in for the class in lib/cinc/auth, which this file mocks whole.
+  ConsoleRefusedError: class extends Error {},
   getConfig: vi.fn(),
   session: { username: "", displayName: "", loginAt: 0, save: vi.fn() },
 }));
 
-vi.mock("@/lib/cinc/auth", () => ({ authenticate: mocks.authenticate }));
+vi.mock("@/lib/cinc/auth", () => ({
+  authenticate: mocks.authenticate,
+  ConsoleRefusedError: mocks.ConsoleRefusedError,
+}));
 vi.mock("@/lib/config", () => ({ getConfig: mocks.getConfig }));
 vi.mock("@/lib/session", () => ({
   getSession: async () => mocks.session,
@@ -85,4 +90,19 @@ test("bad credentials give 401 and no session", async () => {
   const res = await POST(login(jsonHeaders));
   expect(res.status).toBe(401);
   expect(mocks.session.save).not.toHaveBeenCalled();
+});
+
+test("a server that refuses the console itself is not reported as a bad password", async () => {
+  mocks.authenticate.mockRejectedValue(new mocks.ConsoleRefusedError());
+  const res = await POST(login(jsonHeaders));
+  expect(res.status).toBe(502);
+  const { error } = await res.json();
+  expect(error).toMatch(/refused this console/);
+  expect(error).not.toMatch(/anna|password/); // says nothing about the user
+  expect(mocks.session.save).not.toHaveBeenCalled();
+});
+
+test("other failures are still thrown", async () => {
+  mocks.authenticate.mockRejectedValue(new Error("boom"));
+  await expect(POST(login(jsonHeaders))).rejects.toThrow("boom");
 });
