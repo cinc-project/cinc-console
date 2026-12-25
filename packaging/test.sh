@@ -19,13 +19,13 @@ pkg=${1:?usage: test.sh <package> <image>}
 image=${2:?usage: test.sh <package> <image>}
 here=$(cd "$(dirname "$0")" && pwd)
 file=$(basename "$pkg")
-server_version=v0.28.0
+server_version=v0.29.0
 # From that release's SHA256SUMS.
 server_sums="\
-0a7270364a728bea1cbd1869b47a74e8a3695b45bf7f90c637a00ae3f8f3faea linux_amd64.deb
-fa29527f2b32a250af4d7971a423877ebe8fed0013f0d454dc202718505f1e6c linux_arm64.deb
-c1b55e563337151b61a71fbadaef1558324c04f776f259fff7ef902404fda693 linux_amd64.rpm
-5b2c70a8abe2dd7931251df37953683d866a20dfdbfa20d31356001a596b0e38 linux_arm64.rpm"
+be2dc5c3b82e5ed6ccdb4c1b7646442bbd5a719e027693f217beb30e2942bf7d linux_amd64.deb
+567335e2423778b16bf5f629453ca359a4f1069598fd29e293effca0199e2d05 linux_arm64.deb
+2ec94ec51378303c6b02995ec6b7f8f2a5fbd93fe33674b76a8713747dc39f90 linux_amd64.rpm
+36799396c38153c929cae46d7f63079b915a5c92806314ab92fb3598f53b99f8 linux_arm64.rpm"
 
 server=${CINC_SERVER_NG_PKG:-}
 if [ -z "$server" ]; then

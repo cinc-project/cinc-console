@@ -12,16 +12,16 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-CINC_SERVER_NG_VERSION="v0.25.0"
+CINC_SERVER_NG_VERSION="v0.29.0"
 CINC_PORT="${E2E_CINC_PORT:-8899}"
 
 # SHA256SUMS from the cinc-project/cinc-server-ng $CINC_SERVER_NG_VERSION release.
 sha_for() {
   case "$1" in
-    darwin_amd64) echo 54ad26030e4499d4af5afbb859bca0807ed5aab482ecf09168a552f6477461b5 ;;
-    darwin_arm64) echo b2d7f17afd08e2418f1a24bb06f35737ff3b79998fb7d7ea34646da4e0d55547 ;;
-    linux_amd64) echo 4044a5555bba641642bb66845c66b942b6365201c1d5fdb6adb1e05c5ee2d087 ;;
-    linux_arm64) echo a8160a50b38eff43c0f0df402f2d749da9e1fd9d1323b5b1a763f0bafa62986c ;;
+    darwin_amd64) echo aa41fb7a9989e04ee50a92303b124818d19f2d6e2ac56de53e535455ad26ad26 ;;
+    darwin_arm64) echo 5c3aa5f8bd6fc2c327bad6926849a749db7f930792692503d1ba519ee138e7ec ;;
+    linux_amd64) echo d19c5327adff952e9feb5466ae32b55f8f32ff40ded5fcbdf4cdddd1a0d68e4e ;;
+    linux_arm64) echo a16de7c60e50fba52726b44ae2d5c323780dd95aab2b116e42ae03212a365b53 ;;
     *) echo "unsupported platform: $1" >&2; return 1 ;;
   esac
 }
