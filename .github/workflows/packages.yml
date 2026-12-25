@@ -88,7 +88,7 @@ jobs:
 
   # Nothing is published unless they all pass.
   test:
-    name: Test ${{ matrix.format }} on ${{ matrix.image }} (${{ matrix.arch }})
+    name: Test ${{ matrix.format }} on ${{ matrix.vm || matrix.image }} (${{ matrix.arch }})
     needs: build
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 15
@@ -106,6 +106,10 @@ jobs:
           - { image: "rockylinux/rockylinux:10", format: rpm, arch: amd64 }
           - { image: "debian:13", format: deb, arch: arm64 }
           - { image: "rockylinux/rockylinux:9", format: rpm, arch: arm64 }
+          # Containers don't have SELinux, so these are virtual machines.
+          - { vm: "Rocky 8 with SELinux", image: "https://dl.rockylinux.org/pub/rocky/8/images/x86_64/Rocky-8-GenericCloud-Base.latest.x86_64.qcow2", format: rpm, arch: amd64 }
+          - { vm: "Rocky 9 with SELinux", image: "https://dl.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2", format: rpm, arch: amd64 }
+          - { vm: "Rocky 10 with SELinux", image: "https://dl.rockylinux.org/pub/rocky/10/images/x86_64/Rocky-10-GenericCloud-Base.latest.x86_64.qcow2", format: rpm, arch: amd64 }
     steps:
       # The test comes from the same tree as the package.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -117,6 +121,12 @@ jobs:
           name: packages-${{ matrix.arch }}
           # Outside the checkout, so nothing in it can replace the test script.
           path: ${{ runner.temp }}/packages
+      - name: Install QEMU
+        if: matrix.vm
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils
+          sudo chmod 0666 /dev/kvm
       - name: Install the package beside the server's and log in
         env:
           IMAGE: ${{ matrix.image }}

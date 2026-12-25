@@ -27,7 +27,7 @@ EnvironmentFile=-/etc/cinc-server-ng/console.env
 # "+" runs it as root: only root can read the webui key and the server's
 # settings. It leaves copies of what the console needs in /run/cinc-console.
 ExecStartPre=+/usr/lib/cinc-console/prepare
-ExecStart=/usr/lib/cinc-console/node /usr/lib/cinc-console/app/server.js
+ExecStart=/usr/libexec/cinc-console/node /usr/lib/cinc-console/app/server.js
 # How Next.js exits when it is told to stop.
 SuccessExitStatus=143
 Restart=on-failure
