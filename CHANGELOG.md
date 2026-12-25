@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.19.2 - 2026-12-25
+
+### Merged pull requests
+
+- feat(bootstrap): have new nodes sign requests with SHA-256 (#239)
+
 ## 0.19.1 - 2026-12-25
 
 ### Merged pull requests
