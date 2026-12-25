@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.18.0 - 2026-12-25
+
+### Merged pull requests
+
+- fix(login): say when the server refused the console, not the password (#228)
+- feat: check the configuration and the Cinc server at startup (#229)
+- docs: cover cinc-server-ng installed from its packages (#227)
+- Escape HTML tags in generated release notes (#226)
+
 ## 0.17.0 - 2026-12-24
 
 ### Merged pull requests
