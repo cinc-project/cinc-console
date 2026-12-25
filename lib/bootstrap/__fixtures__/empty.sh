@@ -16,6 +16,7 @@ cat <<'CINC_EOF' | sudo tee '/etc/cinc/client.rb' >/dev/null
 chef_server_url 'https://cinc.example.test/organizations/acme'
 node_name 'web01'
 client_key '/etc/cinc/client.pem'
+authentication_protocol_version '1.3'
 
 CINC_EOF
 cat <<'CINC_EOF' | sudo tee '/etc/cinc/first-boot.json' >/dev/null

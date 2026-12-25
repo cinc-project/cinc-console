@@ -4,9 +4,10 @@ import { describe, expect, it } from "vitest";
 import { bootstrapCliCommand, bootstrapScript } from "./script";
 import type { BootstrapSettings } from "./validate";
 
-// Golden output from cinc-cli's cli/remote.BootstrapCommand (cinc-cli 154aad5)
-// with Sudo true and the inputs below. The paste script must be what
-// `cinc node bootstrap` runs on a target, byte for byte.
+// Golden output from cinc-cli's cli/remote.BootstrapCommand (cinc-cli#385)
+// with Sudo true and the inputs below, less its "cinc-bootstrap:" progress
+// lines. The paste script must otherwise be what `cinc node bootstrap` runs on a
+// target.
 const fixture = (name: string) =>
   readFileSync(join(__dirname, "__fixtures__", `${name}.sh`), "utf8");
 
