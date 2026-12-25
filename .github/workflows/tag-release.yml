@@ -111,3 +111,14 @@ jobs:
       packages: write
       id-token: write
       attestations: write
+
+  packages:
+    name: Release packages
+    needs: tag
+    uses: ./.github/workflows/packages.yml
+    with:
+      version: ${{ needs.tag.outputs.version }}
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write

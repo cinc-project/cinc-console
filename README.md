@@ -67,6 +67,18 @@ and the key work ([Troubleshooting](TROUBLESHOOTING.md#checks-at-startup)). It
 keeps running whatever that finds, and `/api/healthz` never depends on it. For local development, copy `.env.example` to `.env.local`
 and fill in your environment-specific values.
 
+## Install on a cinc-server-ng host
+
+For a server installed from cinc-server-ng's `.deb` or `.rpm`, the console has
+packages too. They use the server on the same machine without any configuration:
+
+```bash
+sudo apt install ./cinc-console_v<version>_linux_amd64.deb   # or dnf, with the .rpm
+sudo systemctl enable --now cinc-console
+```
+
+See [docs/PACKAGES.md](docs/PACKAGES.md) for the download, HTTPS and settings.
+
 ## Deploy to Kubernetes
 
 ```bash
@@ -111,20 +123,20 @@ LDAP, building from the checkout, and the differences from the chart.
 
 ## Using cinc-server-ng
 
-[cinc-server-ng](https://github.com/cinc-project/cinc-server-ng) has no
-`webui_priv.pem` to copy. By default it trusts its bootstrap admin (`pivotal`)
-key for webui impersonation, so the console would have to hold the admin key.
-Give it a dedicated webui keypair instead. The server only needs the public
-half, and the two keys can then be rotated separately.
+**Installed from the `.deb` or `.rpm`?** [Add the console's
+package](docs/PACKAGES.md) on the same machine. To run the console elsewhere, give
+it the `webui_priv.pem` the server generated in `/etc/cinc-server-ng/webui` (0.28.0
+or later) and a copy of the server's certificate,
+`/etc/cinc-server-ng/tls/server.crt`, as `CINC_CA_CERT_FILE`: the package
+generates a self-signed one. The server's [install
+guide](https://github.com/cinc-project/cinc-server-ng/blob/main/docs/INSTALL.md)
+covers creating a user who can log in, and older servers.
 
-**Installed from the `.deb` or `.rpm`?** Follow the server's [install
-guide](https://github.com/cinc-project/cinc-server-ng/blob/main/docs/INSTALL.md),
-whose step 7 creates the keypair and whose step 4 creates a user who can log in.
-Then deploy the console with that `webui_priv.pem` and a copy of the server's
-certificate, `/etc/cinc-server-ng/tls/server.crt`, as `CINC_CA_CERT_FILE`: the
-package generates a self-signed one.
-
-**Running the binary yourself:**
+**Running the binary yourself?**
+[cinc-server-ng](https://github.com/cinc-project/cinc-server-ng) then trusts its
+bootstrap admin (`pivotal`) key for webui impersonation, so the console would
+have to hold the admin key. Give it a dedicated webui keypair instead. The server
+only needs the public half, and the two keys can then be rotated separately.
 
 ```bash
 openssl genrsa -traditional -out webui_priv.pem 2048
@@ -238,7 +250,7 @@ cross-platform `buildx` examples), see [BUILD.md](BUILD.md).
 
 To cut a release, see [RELEASING.md](RELEASING.md) — `make release-pr VERSION=0.5.0`
 opens a PR that bumps every version reference, and merging it tags the release and
-publishes the signed multi-arch image.
+publishes the signed multi-arch image and the Linux packages.
 
 ## Development
 

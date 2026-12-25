@@ -42,6 +42,16 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
 
+# What the .deb and .rpm packages install (`make packages`): the standalone
+# server and the Node it was built with, as files. The final image doesn't use
+# this stage.
+FROM scratch AS package
+COPY --from=build /usr/local/bin/node /node
+COPY --from=build /usr/local/LICENSE /node-LICENSE
+COPY --from=build /app/.next/standalone /app
+COPY --from=build /app/.next/static /app/.next/static
+COPY --from=build /app/public /app/public
+
 # Distroless: Node and its runtime libraries, with no shell, package manager or
 # coreutils. Its ENTRYPOINT is /nodejs/bin/node.
 FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661 AS run

@@ -1,0 +1,61 @@
+[Unit]
+Description=cinc-console, a web console for cinc-server-ng
+Documentation=https://github.com/cinc-project/cinc-console
+# The server's first start generates the key the console signs with.
+Wants=cinc-server-ng.service
+After=cinc-server-ng.service
+# Stops and restarts with the server, so it notices when the address changes.
+PartOf=cinc-server-ng.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+User=cinc-console
+Group=cinc-console
+
+# Later settings win: these, what prepare finds out about the server, then the
+# administrator's file. systemd reads the files again for each command below.
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+Environment=HOSTNAME=127.0.0.1
+Environment=PORT=3000
+Environment=CINC_AUTH_ACTOR=pivotal
+# Outside /run/cinc-console, which the console can write to: the next line that
+# runs as root would take its environment from there.
+EnvironmentFile=-/run/cinc-console.env
+EnvironmentFile=-/etc/cinc-server-ng/console.env
+# "+" runs it as root: only root can read the webui key and the server's
+# settings. It leaves copies of what the console needs in /run/cinc-console.
+ExecStartPre=+/usr/lib/cinc-console/prepare
+ExecStart=/usr/lib/cinc-console/node /usr/lib/cinc-console/app/server.js
+# How Next.js exits when it is told to stop.
+SuccessExitStatus=143
+Restart=on-failure
+RestartSec=2
+
+RuntimeDirectory=cinc-console
+RuntimeDirectoryMode=0700
+# Next.js's cache; app/.next/cache links to it.
+CacheDirectory=cinc-console
+CacheDirectoryMode=0700
+WorkingDirectory=/usr/lib/cinc-console/app
+UMask=0077
+
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+# Not MemoryDenyWriteExecute: Node compiles JavaScript to machine code.
+
+[Install]
+WantedBy=multi-user.target cinc-server-ng.service

@@ -45,6 +45,27 @@ COMMA := ,
 docker-build: ## Build the container image ($(IMAGE):$(TAG)); passes .npmrc as a build secret if present
 	docker build $(if $(wildcard .npmrc),--secret id=npmrc$(COMMA)src=.npmrc) -t $(IMAGE):$(TAG) .
 
+# Built for this machine's architecture unless PKG_ARCH says otherwise.
+PKG_ARCH ?= $(if $(filter arm64 aarch64,$(shell uname -m)),arm64,amd64)
+PKG_VERSION = $(shell sed -n 's/^  "version": "\(.*\)",/\1/p' package.json)
+NFPM ?= go run github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2
+
+.PHONY: packages
+packages: ## Build the .deb and .rpm into dist/ (needs Docker and Go)
+	rm -rf dist
+	docker build $(if $(wildcard .npmrc),--secret id=npmrc$(COMMA)src=.npmrc) --platform linux/$(PKG_ARCH) \
+		--target package --output type=local,dest=dist/root .
+	set -e; for format in deb rpm; do \
+		PKG_VERSION="$(PKG_VERSION)" PKG_ARCH="$(PKG_ARCH)" PKG_ROOT=dist/root \
+			$(NFPM) package --config packaging/nfpm.yaml --packager $$format \
+			--target "dist/cinc-console_v$(PKG_VERSION)_linux_$(PKG_ARCH).$$format"; \
+	done
+	rm -rf dist/root
+
+.PHONY: test-package
+test-package: ## Install a package beside the server's and log in (PKG=dist/<file>.deb IMAGE=debian:13)
+	packaging/test.sh "$(PKG)" "$(IMAGE)"
+
 .PHONY: smoke
 smoke: ## Build the image and verify /api/healthz
 	bash scripts/smoke.sh
