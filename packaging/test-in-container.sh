@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The checks packaging/test.sh runs inside its container.
+# The checks packaging/test.sh runs inside its container or virtual machine.
 set -euo pipefail
 
 pkg=$1
@@ -113,6 +113,8 @@ wait_up restart
 sees_org $url /tmp/old || fail "the session did not survive a restart"
 
 step "nginx, as in the example"
+# As docs/PACKAGES.md says to.
+if [ "$(getenforce 2>/dev/null)" = Enforcing ]; then setsebool -P httpd_can_network_connect on; fi
 cp /usr/share/cinc-console/nginx.conf /etc/nginx/conf.d/cinc-console.conf
 systemctl start nginx || { journalctl -u nginx --no-pager | tail >&2; fail "nginx did not start"; }
 eq "login through nginx" "$(login https://localhost:8443 /tmp/nginx-session)" 200
@@ -205,5 +207,5 @@ case "$pkg" in
 esac
 eq "console after removal" "$(active $svc)" inactive
 eq "server after removal" "$(active cinc-server-ng)" active
-[ ! -e /usr/lib/cinc-console/node ] || fail "files left in /usr/lib/cinc-console"
+[ ! -e /usr/libexec/cinc-console/node ] || fail "files left in /usr/libexec/cinc-console"
 [ -s $etc/webui/webui_priv.pem ] || fail "removal took the server's webui key"

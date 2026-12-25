@@ -18,8 +18,11 @@ description: |
 
 contents:
   # The console and its Node.js, from the Dockerfile's "package" stage.
+  # Not under /usr/lib: SELinux on Red Hat's systems wouldn't let the service
+  # run code it compiles, which Node can't start without. It lets one that is
+  # started from /usr/libexec.
   - src: ${PKG_ROOT}/node
-    dst: /usr/lib/cinc-console/node
+    dst: /usr/libexec/cinc-console/node
     expand: true
     file_info:
       mode: 0755

@@ -6,6 +6,10 @@
 #   packaging/test.sh <package> <image>
 #   packaging/test.sh dist/cinc-console_v1.2.3_linux_amd64.deb debian:13
 #
+# The image can also be the URL of a cloud image (.qcow2), which is booted as a
+# virtual machine. Containers don't have SELinux, so that is how to test with
+# it. Needs Linux with KVM, qemu-system-x86, qemu-utils and cloud-image-utils.
+#
 # The package's architecture must be one Docker can run. Needs a privileged
 # container, for systemd. The server's package is downloaded unless
 # CINC_SERVER_NG_PKG names one.
@@ -46,6 +50,53 @@ case "$file" in
   *.rpm) setup='dnf install -yq --allowerasing systemd curl openssl procps-ng nginx' ;;
   *) echo "not a .deb or .rpm: $pkg" >&2; exit 2 ;;
 esac
+
+if [[ $image == https://* ]]; then
+  dir=$(mktemp -d)
+  trap 'if [ -s "$dir/pid" ]; then kill "$(cat "$dir/pid")"; fi; rm -rf "$dir"' EXIT
+  curl -fsSL --retry 3 -o "$dir/disk.qcow2" "$image"
+  ssh-keygen -q -t ed25519 -N '' -f "$dir/key"
+  cat >"$dir/user-data" <<EOF
+#cloud-config
+users:
+  - name: tester
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    ssh_authorized_keys: ["$(cat "$dir/key.pub")"]
+EOF
+  echo 'instance-id: cinc-console-test' >"$dir/meta-data"
+  cloud-localds "$dir/seed.iso" "$dir/user-data" "$dir/meta-data"
+  qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 -display none -daemonize \
+    -pidfile "$dir/pid" -serial "file:$dir/console.log" \
+    -drive "file=$dir/disk.qcow2,if=virtio" -drive "file=$dir/seed.iso,if=virtio,format=raw" \
+    -netdev user,id=net,hostfwd=tcp:127.0.0.1:2222-:22 -device virtio-net-pci,netdev=net
+  # The machine is new, so there is no host key to check it against.
+  opts=(-i "$dir/key" -o BatchMode=yes -o ConnectTimeout=5 -o LogLevel=ERROR
+    -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null)
+  vm() { ssh -p 2222 "${opts[@]}" tester@127.0.0.1 "$@"; }
+  for _ in $(seq 60); do
+    if vm true 2>/dev/null; then up=1; break; fi
+    sleep 3
+  done
+  if [ -z "${up:-}" ]; then
+    tail -n 50 "$dir/console.log" >&2
+    echo "the virtual machine did not start" >&2
+    exit 1
+  fi
+  # It exits 2 for a warning.
+  vm 'cloud-init status --wait >/dev/null || [ $? = 2 ]'
+  if [[ $file == *.rpm ]] && [ "$(vm getenforce)" != Enforcing ]; then
+    echo "SELinux is not enforcing on $image" >&2
+    exit 1
+  fi
+  vm "sudo sh -c '$setup'" >"$dir/setup.log" 2>&1 || { tail -n 30 "$dir/setup.log" >&2; exit 1; }
+  scp -q -P 2222 "${opts[@]}" "$pkg" "$server" "$here/test-in-container.sh" tester@127.0.0.1:
+  if ! vm "sudo bash test-in-container.sh \"\$PWD/$file\" \"\$PWD/$(basename "$server")\""; then
+    vm 'sudo journalctl --no-pager -n 30 _TRANSPORT=audit' >&2 || true
+    exit 1
+  fi
+  echo "PASS: $file on $image"
+  exit
+fi
 
 # The packages must bring their own dependencies, so only the test's tools and
 # nginx are installed here.
