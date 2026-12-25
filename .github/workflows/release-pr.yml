@@ -17,6 +17,8 @@ on:
 permissions:
   contents: write # push the release/<version> branch
   pull-requests: write # open the release PR
+  actions: write # start ci and security on the release branch
+  statuses: write # show the ci run on the release PR
 
 jobs:
   open:
@@ -48,16 +50,15 @@ jobs:
           #     setting -- Settings > Actions > General > "Allow GitHub Actions to
           #     create and approve pull requests" -- which `pull-requests: write`
           #     does not satisfy. Off by default; createPullRequest is refused.
-          #  2. Events triggered by GITHUB_TOKEN do not start new workflow runs,
-          #     so a PR it opens gets no CI. That defeats the point of reviewing
-          #     the release diff with a green build on the exact tree that ships.
+          #  2. The CI runs of a PR that GITHUB_TOKEN opens or pushes to wait
+          #     for someone to approve them. run_ci below starts CI without that.
           #
           # A PAT/App token avoids both. Without one we degrade gracefully below.
           GH_TOKEN: ${{ secrets.RELEASE_PR_TOKEN || github.token }}
           USING_PAT: ${{ secrets.RELEASE_PR_TOKEN != '' }}
-          # The branch push uses the job token, as the checkout's persisted
-          # credentials did before.
-          PUSH_TOKEN: ${{ github.token }}
+          # The branch push and run_ci use the job token, as the checkout's
+          # persisted credentials did before.
+          JOB_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
           IMAGE: ghcr.io/${{ github.repository_owner }}/cinc-console
         run: |
@@ -71,15 +72,33 @@ jobs:
           # Force-push so re-running for the same version refreshes the branch
           # rather than failing on a stale one. The token reaches this one git
           # command through env, not the checkout's persisted config.
-          auth="$(printf 'x-access-token:%s' "$PUSH_TOKEN" | base64 -w0)"
+          auth="$(printf 'x-access-token:%s' "$JOB_TOKEN" | base64 -w0)"
           echo "::add-mask::$auth"
           GIT_CONFIG_COUNT=1 \
             GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" \
             GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
             git push --force origin "$branch"
 
+          # Review the release with a green build on the exact tree that ships.
+          # workflow_dispatch is the one event GITHUB_TOKEN can raise whose runs
+          # start without approval. The PR does not list those runs, so a commit
+          # status shows ci's: pending here, then its result from ci.yml. The
+          # security scan's result is listed by code scanning. The held
+          # pull_request runs need no approval: they end, marked as failed, when
+          # the PR is merged.
+          run_ci() {
+            GH_TOKEN="$JOB_TOKEN" gh api --silent \
+              "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" \
+              -f state=pending -f context="ci on the release branch" \
+              -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/ci.yml?query=branch:$branch"
+            for workflow in ci.yml security.yml; do
+              GH_TOKEN="$JOB_TOKEN" gh workflow run "$workflow" --ref "$branch"
+            done
+          }
+
           if [ -n "$(gh pr list --head "$branch" --state open --json number -q '.[].number')" ]; then
             echo "Refreshed the existing PR for $branch."
+            run_ci
             exit 0
           fi
 
@@ -104,7 +123,7 @@ jobs:
                --title "Release $VERSION" \
                --body-file /tmp/pr-body.md 2>/tmp/pr-err; then
             if [ "$USING_PAT" != "true" ]; then
-              echo "::warning::PR opened with GITHUB_TOKEN, so CI will not run on it. Close and reopen the PR, or set RELEASE_PR_TOKEN."
+              run_ci
             fi
             exit 0
           fi
@@ -119,7 +138,7 @@ jobs:
           # The branch and its bump commit are this job's real product, and they
           # are already pushed. Rather than fail red on a repo setting the code
           # cannot change, hand back a one-click link. A human-opened PR also gets
-          # CI, which a GITHUB_TOKEN-opened one would not.
+          # CI without run_ci.
           compare="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
           {
             echo "## Release $VERSION — one manual step needed"
@@ -135,9 +154,6 @@ jobs:
             echo "  \"Allow GitHub Actions to create and approve pull requests\"**, or"
             echo "- add a \`RELEASE_PR_TOKEN\` secret (PAT or GitHub App token with"
             echo "  \`contents: write\` + \`pull-requests: write\`)."
-            echo
-            echo "The token is the better option: a PR opened by \`GITHUB_TOKEN\` gets"
-            echo "no CI run, because events it triggers do not start workflows."
           } >> "$GITHUB_STEP_SUMMARY"
 
           echo "::warning::Branch pushed, but Actions is not permitted to open PRs. See the run summary for a one-click link."

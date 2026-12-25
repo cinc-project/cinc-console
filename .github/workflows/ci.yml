@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release-pr.yml starts this on the release branch: GitHub holds the
+  # pull_request run of a PR opened with GITHUB_TOKEN until someone approves it.
+  workflow_dispatch:
 
 jobs:
   test:
@@ -72,6 +75,25 @@ jobs:
         with:
           persist-credentials: false
       - run: bash scripts/smoke.sh
+
+  # GitHub does not list the jobs of a workflow_dispatch run on the PR for its
+  # commit, but it does list commit statuses. release-pr.yml sets this one to
+  # pending when it starts the run.
+  release-status:
+    name: Report the result on the release PR
+    needs: [test, e2e, helm, container]
+    if: always() && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          STATE: ${{ (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')) && 'failure' || 'success' }}
+        run: >-
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" --silent
+          -f state="$STATE" -f context="ci on the release branch"
+          -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 
   # Merge Dependabot's grouped minor/patch and base-image PRs once every job
   # above passed on this exact commit, so fixes are already on main when a
