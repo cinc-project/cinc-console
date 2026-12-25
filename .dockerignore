@@ -10,3 +10,6 @@ npm-debug.log*
 coverage
 .npmrc
 .npmrc.template
+dist
+packaging
+.cache

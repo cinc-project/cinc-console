@@ -1,0 +1,85 @@
+# Builds the .deb and .rpm packages. `make packages` runs it once per format,
+# setting PKG_VERSION, PKG_ARCH and PKG_ROOT.
+name: cinc-console
+arch: ${PKG_ARCH}
+platform: linux
+version: ${PKG_VERSION}
+section: admin
+priority: optional
+maintainer: Cinc Project <https://github.com/cinc-project/cinc-console>
+vendor: Cinc Project
+homepage: https://github.com/cinc-project/cinc-console
+license: Apache-2.0
+description: |
+  Web console for cinc-server-ng
+  An add-on to the cinc-server-ng package. It uses the server on the same host
+  without further configuration. The package includes Node.js, and a systemd
+  service that is not enabled or started on installation.
+
+contents:
+  # The console and its Node.js, from the Dockerfile's "package" stage.
+  - src: ${PKG_ROOT}/node
+    dst: /usr/lib/cinc-console/node
+    expand: true
+    file_info:
+      mode: 0755
+  - src: ${PKG_ROOT}/app
+    dst: /usr/lib/cinc-console/app
+    type: tree
+    expand: true
+  - src: /var/cache/cinc-console
+    dst: /usr/lib/cinc-console/app/.next/cache
+    type: symlink
+  - src: packaging/prepare.sh
+    dst: /usr/lib/cinc-console/prepare
+    file_info:
+      mode: 0755
+  - src: packaging/cinc-console.service
+    dst: /usr/lib/systemd/system/cinc-console.service
+    file_info:
+      mode: 0644
+  # In the server's directory, as this is part of its installation. Root only:
+  # it may hold passwords. An edited copy survives an upgrade.
+  - src: packaging/console.env
+    dst: /etc/cinc-server-ng/console.env
+    type: config|noreplace
+    file_info:
+      mode: 0600
+  # An example to copy, which adds HTTPS. Not in /usr/share/doc, which small
+  # installations leave out.
+  - src: packaging/nginx.conf
+    dst: /usr/share/cinc-console/nginx.conf
+    file_info:
+      mode: 0644
+  - src: LICENSE
+    dst: /usr/share/doc/cinc-console/copyright
+    file_info:
+      mode: 0644
+  - src: ${PKG_ROOT}/node-LICENSE
+    dst: /usr/share/doc/cinc-console/node-LICENSE
+    expand: true
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: packaging/postinstall.sh
+  preremove: packaging/preremove.sh
+  postremove: packaging/postremove.sh
+
+# 0.28.0 is the first server that generates a webui key.
+overrides:
+  deb:
+    depends:
+      - cinc-server-ng (>= 0.28.0)
+      - libatomic1
+      - libstdc++6
+      - openssl
+      - passwd
+  rpm:
+    # By path: the package is shadow-utils on Red Hat and shadow on SUSE.
+    depends:
+      - cinc-server-ng >= 0.28.0
+      - /usr/sbin/useradd
+      - libatomic
+      - libstdc++
+      - openssl

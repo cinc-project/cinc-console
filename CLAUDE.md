@@ -20,6 +20,7 @@ with a server username/password; the app signs every server request with the
 - `make lint` — eslint. `make check` — test + lint + build (CI parity).
 - `make e2e` — Playwright (`e2e/`) against a throwaway cinc-server-ng (pinned in `scripts/e2e.sh`, seeded from `e2e/fixtures/state`).
 - `make smoke` — build the image and verify `/api/healthz` (needs Docker).
+- `make packages` / `make test-package PKG=… IMAGE=…` — the `.deb`/`.rpm` in `packaging/`, an add-on to cinc-server-ng's package (needs Docker and Go). See `docs/PACKAGES.md`.
 - `make helm-lint` / `make helm-template` — validate the chart.
 - `make release-pr VERSION=0.5.0` — open the release PR. See `RELEASING.md`.
 

@@ -32,10 +32,10 @@ mkdir -p secrets
 
 # webui key from the Cinc server
 scp root@cinc-server:/etc/opscode/webui_priv.pem secrets/webui_priv.pem
-# cinc-server-ng has no webui_priv.pem: generate a dedicated pair instead and
-# start the server with --webui-key webui_pub.pem (see "Using cinc-server-ng"
-# in the top-level README; for the .deb and .rpm packages, step 7 of
-# https://github.com/cinc-project/cinc-server-ng/blob/main/docs/INSTALL.md)
+# cinc-server-ng 0.28.0 or later, installed from its .deb or .rpm:
+#   scp root@cinc-server:/etc/cinc-server-ng/webui/webui_priv.pem secrets/
+# Otherwise generate a dedicated pair and start cinc-server-ng with
+# --webui-key webui_pub.pem (see "Using cinc-server-ng" in the top-level README)
 #   openssl genrsa -traditional -out secrets/webui_priv.pem 2048
 #   openssl rsa -in secrets/webui_priv.pem -pubout -out webui_pub.pem
 

@@ -44,7 +44,10 @@ branch if you want — they become the GitHub Release body verbatim.
 
 **Merging the PR** tags `v0.5.0` at the merge commit, publishes the GitHub
 Release, and builds `ghcr.io/<owner>/cinc-console` tagged `0.5.0`, `0.5`, and
-`latest`.
+`latest`. It also builds the `.deb` and `.rpm` packages, installs each beside
+cinc-server-ng's, and attaches them to the Release if they all work. That takes
+a few minutes more than the image. The packages carry their own Node.js, so a
+Node security fix reaches their users only through a new release.
 
 To change the version after opening the PR, re-run the workflow with the new
 version. Each version gets its own branch; close the one you don't want.
@@ -95,11 +98,11 @@ are **not** moved to it.
 
 ## Publishing a release by hand
 
-`release.yml` still triggers on `release: published`, so creating a Release in
-the GitHub UI builds the image as before — with the version check now applied.
+`release.yml` and `packages.yml` also trigger on `release: published`, so creating
+a Release in the GitHub UI builds the image and the packages as well — with the version check now applied.
 Bump the version files first, or it will refuse to build.
 
 Note that a Release created by `tag-release.yml` does *not* fire that trigger:
 actions taken with the default `GITHUB_TOKEN` don't trigger further workflows,
-which is why `tag-release.yml` calls `release.yml` directly. The upside is that
+which is why `tag-release.yml` calls both directly. The upside is that
 neither path can double-build.
