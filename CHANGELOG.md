@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.19.1 - 2026-12-25
+
+### Merged pull requests
+
+- fix(packaging): start on systems with SELinux (#237)
+
 ## 0.19.0 - 2026-12-25
 
 ### Merged pull requests
