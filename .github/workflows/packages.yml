@@ -115,12 +115,13 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: packages-${{ matrix.arch }}
-          path: dist
+          # Outside the checkout, so nothing in it can replace the test script.
+          path: ${{ runner.temp }}/packages
       - name: Install the package beside the server's and log in
         env:
           IMAGE: ${{ matrix.image }}
           FORMAT: ${{ matrix.format }}
-        run: packaging/test.sh dist/*."$FORMAT" "$IMAGE"
+        run: packaging/test.sh "$RUNNER_TEMP"/packages/*."$FORMAT" "$IMAGE"
 
   publish:
     name: Attach the packages to the release
@@ -136,16 +137,16 @@ jobs:
         with:
           pattern: packages-*
           merge-multiple: true
-          path: dist
+          path: ${{ runner.temp }}/packages
       - name: Write SHA256SUMS
-        run: cd dist && sha256sum -- *.deb *.rpm | tee SHA256SUMS
+        run: cd "$RUNNER_TEMP/packages" && sha256sum -- *.deb *.rpm | tee SHA256SUMS
       # Verify with: gh attestation verify <package> --repo <owner>/cinc-console
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-checksums: dist/SHA256SUMS
+          subject-checksums: ${{ runner.temp }}/packages/SHA256SUMS
       - name: Upload
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.version && format('v{0}', inputs.version) || github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/* --clobber
+        run: gh release upload "$TAG" "$RUNNER_TEMP"/packages/* --clobber

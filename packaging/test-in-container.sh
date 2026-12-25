@@ -50,7 +50,7 @@ wait_server() {
 # accept.
 login() {
   curl -ks -D /tmp/headers -o /dev/null -w '%{http_code}' -H "Origin: $1" -H 'Content-Type: application/json' \
-    -d "{\"username\":\"alice\",\"password\":\"$password\"}" "$1/api/auth/login" || true
+    -d @/tmp/login.json "$1/api/auth/login" || true
   sed -n 's/^set-cookie: \(cinc_console=[^;]*\).*/\1/Ip' /tmp/headers >"$2"
 }
 # sees_org BASE FILE: the page listing the user's organizations, read with the
@@ -62,6 +62,8 @@ works() {
   eq "$1: login" "$(login $url /tmp/session)" 200
   sees_org $url /tmp/session || fail "$1: the organization is not listed"
 }
+
+printf '{"username":"alice","password":"%s"}' "$password" >/tmp/login.json
 
 for _ in $(seq 30); do
   case "$(systemctl is-system-running 2>/dev/null || true)" in running | degraded) break ;; esac
