@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.19.0 - 2026-12-25
+
+### Merged pull requests
+
+- Revert "Release 0.18.0" (#234) (#235)
+- Release 0.18.0 (#234)
+- feat: add .deb and .rpm packages for cinc-server-ng hosts (#232)
+- docs: correct the console's user ID in the Compose guide (#233)
+- ci: run CI on release PRs without waiting for approval (#231)
+
 ## 0.18.0 - 2026-12-25
 
 ### Merged pull requests
