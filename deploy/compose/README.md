@@ -5,7 +5,7 @@ with the same defaults and hardening:
 
 | Helm chart | Compose |
 | --- | --- |
-| Deployment + Service | `cinc-console` service (non-root uid 1000, read-only root filesystem, all capabilities dropped, same CPU/memory limits) |
+| Deployment + Service | `cinc-console` service (non-root uid 65532, read-only root filesystem, all capabilities dropped, same CPU/memory limits) |
 | ConfigMap | `cinc-console.env` |
 | Secret | `./secrets/*`, mounted as Compose secrets |
 | Ingress | optional `caddy` service (`proxy` profile) terminating TLS |
@@ -86,7 +86,7 @@ in `.env`, then:
 
 ```bash
 # Caddy runs as root with every capability dropped, so it can only read
-# files root owns. The console (uid 1000) also reads any CA you put here.
+# files root owns. The console (uid 65532) also reads any CA you put here.
 sudo chown -R root:root certs
 sudo chmod 755 certs && sudo chmod 644 certs/*.pem
 sudo chmod 600 certs/privkey.pem
@@ -132,7 +132,7 @@ point the route at `http://cinc-console:3000`.
 ## Private CA and LDAP
 
 - **Cinc server with a self-signed or private-CA certificate:** put the CA in
-  `certs/cinc-ca.pem` (readable by uid 1000, for example mode 644) and
+  `certs/cinc-ca.pem` (readable by uid 65532, for example mode 644) and
   uncomment `CINC_CA_CERT_FILE` and the matching `volumes` entry in
   `compose.yaml`. The cinc-server-ng packages generate a self-signed
   certificate: copy the server's `/etc/cinc-server-ng/tls/server.crt`.
