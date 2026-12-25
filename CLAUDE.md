@@ -69,6 +69,8 @@ lib/cinc/            server-only Cinc client (NEVER import into a client compone
      vs. lib/ldap/client.ts, below)
 lib/ldap/client.ts   server-only LDAP client: search-then-bind (AUTH_MODE=ldap)
 lib/config.ts        fail-fast zod env validation (getConfig)
+lib/startup.ts       checks run by instrumentation.ts: exit on bad config, only
+                     log what the Cinc server says (never exit on that)
 lib/session.ts       stateless encrypted iron-session cookie (username only)
 lib/guard.ts         currentUser() — redirects to /login in a Server Component
 components/          AppShell, ResourceTable, ObjectEditor, JsonEditor, NewObjectForm, ui/*

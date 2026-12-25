@@ -70,6 +70,8 @@ export type CincRequestOptions = {
    * reproduce and every request would 401. Used by partial search (`?q=...`).
    */
   query?: Record<string, string | number>;
+  /** Aborts the request, for a caller that needs a deadline. */
+  signal?: AbortSignal;
 };
 
 export async function cincRequest<T>(opts: CincRequestOptions): Promise<T> {
@@ -130,6 +132,7 @@ export async function cincRequest<T>(opts: CincRequestOptions): Promise<T> {
     method: opts.method,
     headers,
     body: opts.body === undefined ? undefined : bodyStr,
+    signal: opts.signal,
   });
   const text = await res.text();
   const parsed = text ? safeJson(text) : null;

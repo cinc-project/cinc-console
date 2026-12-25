@@ -60,8 +60,11 @@ private key is shown once at creation and is never retrievable again).
 | `CINC_AUTH_ACTOR` | no | Globally-privileged actor (for example `pivotal`) used for `POST /authenticate_user` on servers that require global create permissions |
 | `AUTH_MODE` | no | `local` (default) or `ldap`. When `ldap`, see `LDAP_URL`/`LDAP_BASE_DN`/etc. in `.env.example` for the full set of directory-bind options |
 
-The app validates these at boot and exits with a clear message if a required
-value is missing. For local development, copy `.env.example` to `.env.local`
+The app validates these at boot and exits with a clear message if a value is
+missing or invalid, or the webui key isn't a private key. It then checks the
+Cinc server in the background and logs whether the connection, the certificate
+and the key work ([Troubleshooting](TROUBLESHOOTING.md#checks-at-startup)). It
+keeps running whatever that finds, and `/api/healthz` never depends on it. For local development, copy `.env.example` to `.env.local`
 and fill in your environment-specific values.
 
 ## Deploy to Kubernetes
