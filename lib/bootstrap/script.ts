@@ -4,8 +4,9 @@ import { bootstrapNameError, settingsError, type BootstrapSettings } from "./val
  * A port of cinc-cli's `cli/remote.BootstrapCommand` (Sudo on, the default
  * install URL, no version pin): the script `cinc node bootstrap` runs on a
  * target over SSH. The paste-in path hands the same script to the user, so the
- * two bootstrap paths can't drift; `script.test.ts` pins it byte for byte to
- * cinc-cli's own output. Keep any change here in step with cinc-cli.
+ * two bootstrap paths can't drift; `script.test.ts` pins it to cinc-cli's own
+ * output, less the "cinc-bootstrap:" progress lines, which only cinc reads.
+ * Keep any change here in step with cinc-cli.
  *
  * Pure and client-safe: the bootstrap page rebuilds it in the browser, which
  * already holds the one-time key.
@@ -68,7 +69,9 @@ export function bootstrapScript(o: {
   const clientRb =
     `chef_server_url ${rubyQuote(o.serverUrl)}\n` +
     `node_name ${rubyQuote(o.nodeName)}\n` +
-    `client_key ${rubyQuote("/etc/cinc/client.pem")}\n`;
+    `client_key ${rubyQuote("/etc/cinc/client.pem")}\n` +
+    // Sign with SHA-256. Cinc Client's default is still protocol 1.1, SHA-1.
+    `authentication_protocol_version '1.3'\n`;
   return [
     "set -e",
     `CINC_INSTALLER="$(mktemp)"`,
