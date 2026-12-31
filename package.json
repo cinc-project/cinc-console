@@ -33,7 +33,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
-    "eslint": "^9.39.5",
+    "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.5",
