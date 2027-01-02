@@ -4,6 +4,7 @@
 
 import { relativeAgo } from "@/lib/time";
 import { majorOf, type ClientStatus } from "@/lib/cinc/fleet";
+import type { NodeActivity } from "@/lib/cinc/activity";
 import { checkIn, unconfigured, type NodeFacts } from "@/lib/cinc/node-facts";
 import type { OsSupport } from "@/lib/cinc/os-lifecycle";
 
@@ -18,11 +19,18 @@ export function monthYear(isoDate: string): string {
   return `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-export function checkInLine(facts: NodeFacts, nowMs: number): StatusLine {
+export function checkInLine(
+  facts: NodeFacts,
+  nowMs: number,
+  activity: NodeActivity = "ok",
+): StatusLine {
   const state = checkIn(facts, nowMs);
+  if (activity === "failing") return { tone: "warn", text: "Runs likely failing" };
+  if (activity === "offline" && state === "never")
+    return { tone: "danger", text: "Offline: never checked in" };
   if (state === "never") return { tone: "warn", text: "Never checked in" };
   const ago = relativeAgo(nowMs - (facts.ohaiTime ?? 0) * 1000);
-  if (state === "missing") return { tone: "danger", text: `Missing: last check-in ${ago}` };
+  if (state === "missing") return { tone: "danger", text: `${activity === "offline" ? "Offline" : "Missing"}: last check-in ${ago}` };
   return { tone: "success", text: `Checked in ${ago}` };
 }
 

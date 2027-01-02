@@ -1,15 +1,17 @@
 "use client";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { Input } from "@/components/ui/input";
+import { useId, useRef } from "react";
+import { RunListPicker, type LoadRunListChoices } from "@/components/details/run-list-picker";
 import { useReorderFocus } from "@/components/details/use-reorder-focus";
-import { IconWarning } from "@/components/ui/icons";
 import { runListEntryError } from "@/lib/bootstrap/validate";
 import { cn } from "@/lib/utils";
 
-const MAX_SUGGESTIONS = 6;
-
-type Suggestion = { entry: string; hint: string };
+/** An entry lands verbatim in a shell command, so unlike elsewhere it's checked. */
+function checkEntry(entry: string): string | null {
+  return runListEntryError(entry)
+    ? "Use role[NAME] or recipe[COOKBOOK], optionally recipe[COOKBOOK::RECIPE@VERSION]."
+    : null;
+}
 
 function kindOf(entry: string): "role" | "recipe" {
   return entry.startsWith("role[") ? "role" : "recipe";
@@ -40,66 +42,32 @@ const iconButton =
 
 /**
  * An ordered run list (roles and recipes run top to bottom) with reorder and
- * remove controls, and a search box that suggests the org's roles and
- * cookbooks or takes any valid entry typed in full (`recipe[apt::x@1.2]`).
- * `roles`/`cookbooks` are null when they couldn't be read: typing still works.
+ * remove controls, and a picker that suggests the org's roles and the recipes
+ * the environment allows, or takes any valid entry typed in full
+ * (`recipe[apt::x@1.2]`).
  */
 export function RunListEditor({
   entries,
   onChange,
-  roles,
-  cookbooks,
+  environment,
+  loadChoices,
   disabled = false,
 }: {
   entries: string[];
   onChange: (entries: string[]) => void;
-  roles: string[] | null;
-  cookbooks: string[] | null;
+  environment: string;
+  loadChoices: LoadRunListChoices;
   disabled?: boolean;
 }) {
   const id = useId();
-  const [query, setQuery] = useState("");
   const queryRef = useRef<HTMLInputElement>(null);
   const { listRef, moved } = useReorderFocus();
-  const [error, setError] = useState<string | null>(null);
-
-  const q = query.trim();
-  const needle = q.toLowerCase();
-  const known: Suggestion[] = [
-    ...(roles ?? []).map((r) => ({ entry: `role[${r}]`, hint: "role" })),
-    ...(cookbooks ?? []).map((c) => ({ entry: `recipe[${c}]`, hint: "cookbook" })),
-  ];
-  const suggestions: Suggestion[] = needle
-    ? known.filter((s) => !entries.includes(s.entry) && nameOf(s.entry).toLowerCase().includes(needle))
-    : [];
-  // A full entry typed by hand (a namespaced or pinned recipe, or anything
-  // the lists couldn't show) is offered as-is when it's valid.
-  if (q && !runListEntryError(q) && !entries.includes(q) && !suggestions.some((s) => s.entry === q)) {
-    suggestions.unshift({ entry: q, hint: "as typed" });
-  }
-  const shown = suggestions.slice(0, MAX_SUGGESTIONS);
-
-  function add(entry: string) {
-    onChange([...entries, entry]);
-    setQuery("");
-    setError(null);
-    queryRef.current?.focus(); // a clicked suggestion disappears
-  }
 
   function move(i: number, by: -1 | 1) {
     const next = entries.slice();
     [next[i], next[i + by]] = [next[i + by], next[i]];
     moved(i + by, by);
     onChange(next);
-  }
-
-  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    if (!q) return;
-    if (shown.length > 0) add(shown[0].entry);
-    else if (entries.includes(q)) setError(`${q} is already in the run list.`);
-    else setError("Use role[NAME] or recipe[COOKBOOK], optionally recipe[COOKBOOK::RECIPE@VERSION].");
   }
 
   return (
@@ -169,59 +137,14 @@ export function RunListEditor({
       )}
 
       {!disabled && (
-        <div className="space-y-2">
-          <label htmlFor={`${id}-add`} className="sr-only">
-            Add a role or recipe
-          </label>
-          <Input
-            ref={queryRef}
-            id={`${id}-add`}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setError(null);
-            }}
-            onKeyDown={onKeyDown}
-            placeholder="Add a role or recipe…"
-            autoComplete="off"
-            spellCheck={false}
-            aria-describedby={error ? `${id}-error` : undefined}
-            aria-invalid={error ? true : undefined}
-          />
-          {shown.length > 0 && (
-            <div
-              role="group"
-              aria-label="Suggestions"
-              className="flex flex-col gap-0.5 rounded-md border border-border bg-surface p-1"
-            >
-              {shown.map((s) => (
-                <button
-                  key={s.entry}
-                  type="button"
-                  onClick={() => add(s.entry)}
-                  className="flex min-h-9 items-center gap-2 rounded px-2 text-left hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
-                >
-                  <span className="font-mono text-sm">{s.entry}</span>
-                  <span className="ml-auto text-xs text-muted">{s.hint}</span>
-                </button>
-              ))}
-            </div>
-          )}
-          {q && shown.length === 0 && !error && (
-            <p className="text-xs text-muted">
-              No role or cookbook matches. Type a full entry, like{" "}
-              <code className="font-mono">recipe[COOKBOOK::RECIPE]</code>, and press Enter.
-            </p>
-          )}
-          {error && (
-            <p id={`${id}-error`} role="alert" className="flex items-center gap-2 text-sm text-danger">
-              <span aria-hidden="true">
-                <IconWarning />
-              </span>
-              {error}
-            </p>
-          )}
-        </div>
+        <RunListPicker
+          inputRef={queryRef}
+          exclude={entries}
+          environment={environment}
+          loadChoices={loadChoices}
+          onAdd={(entry) => onChange([...entries, entry])}
+          check={checkEntry}
+        />
       )}
     </div>
   );

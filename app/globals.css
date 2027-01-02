@@ -26,10 +26,14 @@
      --danger stays bright for error text/borders where it sits on --bg. */
   --danger-strong: #c9343a;
   --muted: #8b8a9e;
+  /* Secondary text on --surface-2: labels in chips, badges and toggles. */
+  --muted-strong: #a3a2b4;
   --text: #e9e8ef;
   --success: #3fb950;
   --warn: #d29922;
   --danger: #f85149;
+  /* Danger text on a danger tint, where --danger itself misses 4.5:1. */
+  --danger-soft: #ff8a80;
   /* Soft elevation for cards, popovers, and the sticky header. */
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow-md: 0 4px 16px rgb(0 0 0 / 0.35);
@@ -47,10 +51,12 @@
   --color-link: var(--link);
   --color-danger-strong: var(--danger-strong);
   --color-muted: var(--muted);
+  --color-muted-strong: var(--muted-strong);
   --color-text: var(--text);
   --color-success: var(--success);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }

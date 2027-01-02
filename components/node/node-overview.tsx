@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { relativeAgo } from "@/lib/time";
+import { signsWith } from "@/lib/signing-label";
+import type { NodeActivity, SigningEntry } from "@/lib/cinc/activity";
 import type { ClientLifecycle, ClientStatus } from "@/lib/cinc/fleet";
 import {
   formatKb,
@@ -33,6 +35,8 @@ export function NodeOverview({
   now,
   clientStatus,
   lifecycle,
+  activity = "ok",
+  contact = null,
 }: {
   org: string;
   base: string;
@@ -40,6 +44,9 @@ export function NodeOverview({
   now: number;
   clientStatus: ClientStatus;
   lifecycle: ClientLifecycle;
+  activity?: NodeActivity;
+  /** How its client last signed a request, where the server reports that. */
+  contact?: SigningEntry | null;
 }) {
   const lastMs = facts.ohaiTime !== null ? facts.ohaiTime * 1000 : null;
   const reasons = unconfigured(facts);
@@ -50,26 +57,71 @@ export function NodeOverview({
 
   return (
     <div className="space-y-5">
-      <NodeSection
-        title="Client activity"
-        action={<span className="text-xs text-muted">Missing after 12 h without a check-in</span>}
-      >
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3">
+      {activity === "failing" && contact?.lastSigned && (
+        <div
+          role="note"
+          className="flex gap-3 rounded-lg border border-warn/60 bg-warn/10 px-4 py-3 text-sm"
+        >
+          <span aria-hidden="true" className="mt-0.5 text-warn">
+            <IconWarning />
+          </span>
+          <div className="space-y-1">
+            <h2 className="font-semibold">Runs are probably failing on this node</h2>
+            <p>
+              It contacted the server {relativeAgo(now - contact.lastSigned)}, but{" "}
+              {lastMs === null
+                ? "it has never finished a run"
+                : `its last successful run was ${relativeAgo(now - lastMs)}`}
+              . The server doesn&apos;t store run errors, so check the Cinc Client log on the
+              node.
+            </p>
+          </div>
+        </div>
+      )}
+      <NodeSection title="Client activity">
+        <div
+          className={
+            contact
+              ? "grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
+              : "grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3"
+          }
+        >
           <Stat
             label="Last check-in"
             value={lastMs !== null ? relativeAgo(now - lastMs) : "Never"}
             sub={lastMs !== null ? <time dateTime={new Date(lastMs).toISOString()}>{utc(lastMs)}</time> : "Waiting for the first run"}
           />
+          {contact && (
+            <>
+              <Stat
+                label="Last contact"
+                value={contact.lastSigned === null ? "Not heard from" : relativeAgo(now - contact.lastSigned)}
+                sub={
+                  contact.lastSigned === null
+                    ? "Since the server started"
+                    : "Signed request from this client"
+                }
+              />
+              <Stat
+                label="Request signing"
+                value={signsWith(contact.version) ?? "Unknown"}
+                sub={contact.version && `Protocol ${contact.version}`}
+              />
+            </>
+          )}
           <Stat
             label="Cinc Client"
             value={facts.clientVersion ?? "—"}
             mono={facts.clientVersion !== null}
             sub={clientSub(clientStatus, lifecycle)}
           />
-          <Stat
-            label="Host uptime"
-            value={facts.uptimeSeconds !== null ? formatUptime(facts.uptimeSeconds) : "—"}
-          />
+          {/* Uptime is in the sidebar too; it makes way for the contact tiles. */}
+          {!contact && (
+            <Stat
+              label="Host uptime"
+              value={facts.uptimeSeconds !== null ? formatUptime(facts.uptimeSeconds) : "—"}
+            />
+          )}
         </div>
       </NodeSection>
 

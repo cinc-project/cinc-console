@@ -5,6 +5,10 @@ import { buttonClass } from "@/components/ui/button";
 import { currentUser } from "@/lib/guard";
 import { clients } from "@/lib/cinc/readonly";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
+import { nowMs } from "@/lib/cinc/client";
+import { fetchSigning } from "@/lib/cinc/signing-activity";
+import { signsWith } from "@/lib/signing-label";
+import { ClientsTable } from "@/components/clients-table";
 import { ResourceTable } from "@/components/resource-table";
 import { ClientsIllustration } from "@/components/illustrations";
 
@@ -17,7 +21,11 @@ export default async function ClientsPage({
 }) {
   const { org } = await params;
   const user = await currentUser();
-  const res = await safeGet(() => clients.list(user, org));
+  const now = nowMs();
+  const [res, signing] = await Promise.all([
+    safeGet(() => clients.list(user, org)),
+    fetchSigning(user, org, now),
+  ]);
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
   }
@@ -27,6 +35,23 @@ export default async function ClientsPage({
   // "no clients of your own yet".
   const validator = `${org}-validator`;
   const hasValidator = names.includes(validator);
+  if (signing && names.some((n) => n !== validator)) {
+    return (
+      <ClientsTable
+        basePath={base}
+        since={signing.since}
+        now={now}
+        clients={names.map((name) => {
+          const entry = signing.clients.get(name);
+          return {
+            name,
+            lastContact: entry?.lastSigned ?? null,
+            signsWith: signsWith(entry?.version ?? null),
+          };
+        })}
+      />
+    );
+  }
   return (
     <ResourceTable
       title="Clients"

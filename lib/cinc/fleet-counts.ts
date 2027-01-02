@@ -1,6 +1,7 @@
 import "server-only";
 import { searchTotal } from "./search";
 import { MISSING_AFTER_MS, RECENT_WITHIN_MS } from "./fleet";
+import { fetchSigning } from "./signing-activity";
 
 /**
  * The stat counts that can be answered by a cheap `rows=0` search, used to
@@ -12,11 +13,17 @@ import { MISSING_AFTER_MS, RECENT_WITHIN_MS } from "./fleet";
  */
 export type FleetCounts = {
   recent: number | null;
+  /**
+   * null too when the server reports client contact: then these nodes split
+   * into failing and offline, which takes the sweep.
+   */
   missing: number | null;
   unconfigured: number | null;
+  /** The server reports client contact, so the dashboard has a "failing" tile. */
+  contact: boolean;
 };
 
-const UNAVAILABLE: FleetCounts = { recent: null, missing: null, unconfigured: null };
+const UNAVAILABLE: FleetCounts = { recent: null, missing: null, unconfigured: null, contact: false };
 
 /**
  * Derive the Recent, Missing and Unconfigured counts from four cheap count
@@ -47,7 +54,7 @@ export async function fetchFleetCounts(
   const cutoff = Math.floor((nowMs - MISSING_AFTER_MS) / 1000);
   try {
     const hourAgo = Math.floor((nowMs - RECENT_WITHIN_MS) / 1000);
-    const [total, present, configured, recent] = await Promise.all([
+    const [total, present, configured, recent, signing] = await Promise.all([
       searchTotal(user, org, "node", "*:*"),
       // Strict lower bound ({) so "exactly at the cutoff" counts as missing,
       // matching isMissing's `> threshold`. Keep both brackets matched ({…})
@@ -62,10 +69,12 @@ export async function fetchFleetCounts(
       ),
       // Inclusive ([…]) to match isRecent's `<=`.
       searchTotal(user, org, "node", `ohai_time:[${hourAgo} TO *]`),
+      fetchSigning(user, org, nowMs),
     ]);
     return {
       recent,
-      missing: Math.max(0, total - present),
+      missing: signing ? null : Math.max(0, total - present),
+      contact: signing !== null,
       unconfigured: Math.max(0, total - configured),
     };
   } catch {

@@ -32,7 +32,7 @@ export default async function NodeLayout({
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
   }
-  const { facts, now, clientStatus, lifecycle, os } = res.data;
+  const { facts, now, clientStatus, lifecycle, os, activity } = res.data;
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -42,6 +42,7 @@ export default async function NodeLayout({
         base={base}
         facts={facts}
         now={now}
+        activity={activity}
         clientStatus={clientStatus}
         latestMajor={lifecycle.latestMajor}
         os={os}

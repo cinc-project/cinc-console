@@ -28,6 +28,10 @@ function explain(error: string): string {
  */
 export function ObjectEditor({
   name,
+  title,
+  description,
+  actions,
+  hideBack = false,
   titleIcon,
   initialJson,
   details,
@@ -41,6 +45,13 @@ export function ObjectEditor({
   readOnly = false,
 }: {
   name: string;
+  /** Shown as the heading instead of `name`, e.g. a shortened revision id. */
+  title?: ReactNode;
+  description?: ReactNode;
+  /** The page's own header actions, after the built-in ones. */
+  actions?: ReactNode;
+  /** For pages whose breadcrumb is enough. */
+  hideBack?: boolean;
   /** Optional glyph shown to the left of the name (e.g. a node's platform). */
   titleIcon?: ReactNode;
   initialJson: string;
@@ -153,16 +164,21 @@ export function ObjectEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-1">
-          <Link
-            href={backHref}
-            className="inline-flex items-center gap-1 text-sm text-muted hover:text-link"
-          >
-            <span aria-hidden="true">←</span> Back
-          </Link>
+          {!hideBack && (
+            <Link
+              href={backHref}
+              className="inline-flex items-center gap-1 text-sm text-muted hover:text-link"
+            >
+              <span aria-hidden="true">←</span> Back
+            </Link>
+          )}
           <div className="flex items-center gap-2">
             {titleIcon}
-            <h1 className="font-mono text-2xl font-semibold tracking-tight">{name}</h1>
+            <h1 className="break-all font-mono text-2xl font-semibold tracking-tight">
+              {title ?? name}
+            </h1>
           </div>
+          {description && <p className="text-sm text-muted">{description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           {permissionsHref && (
@@ -200,6 +216,7 @@ export function ObjectEditor({
               Delete
             </Button>
           )}
+          {actions}
           {!readOnly && onSave && showingJson && (
             <Button onClick={requestSave} disabled={pending || !valid}>
               {pending ? "Saving…" : "Save"}

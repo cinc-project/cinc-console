@@ -3,11 +3,14 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { revisionAnchor } from "@/components/revision-id";
+import { Cell, DataTable } from "@/components/ui/data-table";
+import { Section } from "@/components/ui/section";
+import { RevisionId, compareHref, groupHref, revisionHref } from "@/components/revision-id";
+import { PromoteButton, type GroupPin, type PromoteActions } from "@/components/rollout/promote-dialog";
 import { useRemovalFocus } from "@/components/ui/use-removal-focus";
-import { DetailSection, EmptyState } from "./primitives";
+import { EmptyState } from "./primitives";
 import type { ActionResult } from "@/lib/cinc/action";
 
 function explain(error: string): string {
@@ -16,28 +19,36 @@ function explain(error: string): string {
   return error;
 }
 
+export type RevisionRow = {
+  revision: string;
+  /** Groups pinning it. */
+  groups: string[];
+  /** Nodes whose last successful run used it; null when that isn't known. */
+  nodes: number | null;
+};
+
 /**
- * Policy revisions with delete controls: remove a single revision, or the whole
- * policy (all revisions) at once. Both go through a warning dialog since they're
- * irreversible. Deleting the last revision (or the whole policy) returns to the
- * list, where the policy no longer exists.
- *
- * `groups` maps a revision to the policy groups pinning it, so the page answers
- * "which revision is live where"; each row carries an id that group pages link
- * to.
+ * A policy's revisions: where each is pinned, how many nodes last ran it, and
+ * what can be done with it (compare, promote, delete). Deletes go through a
+ * warning dialog since they're irreversible. Deleting the last revision, or the
+ * whole policy, returns to the list, where the policy no longer exists.
  */
 export function PolicyRevisions({
   org,
   name,
   revisions,
-  groups = {},
+  groups,
+  promote,
   onDeleteRevision,
   onDeletePolicy,
 }: {
   org: string;
   name: string;
-  revisions: string[];
-  groups?: Record<string, string[]>;
+  /** In the order to show them. */
+  revisions: RevisionRow[];
+  /** Every group a revision could be promoted to; empty hides Promote. */
+  groups: GroupPin[];
+  promote: PromoteActions;
   onDeleteRevision: (revision: string) => Promise<ActionResult>;
   onDeletePolicy: () => Promise<ActionResult>;
 }) {
@@ -49,7 +60,7 @@ export function PolicyRevisions({
 
   const countRef = useRemovalFocus<HTMLSpanElement>(revisions.length);
 
-  const sorted = [...revisions].sort().reverse();
+  const pinnedIn = revisions.find((r) => r.revision === confirmRevision)?.groups ?? [];
   const listHref = `/orgs/${encodeURIComponent(org)}/policies`;
 
   function removeRevision(revision: string) {
@@ -81,68 +92,106 @@ export function PolicyRevisions({
   }
 
   return (
-    <DetailSection title="Revisions">
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <span ref={countRef} tabIndex={-1} className="text-sm text-muted">
+    <Section
+      title="Revisions"
+      description={
+        <>
+          <span ref={countRef} tabIndex={-1}>
             {revisions.length} revision{revisions.length === 1 ? "" : "s"}
           </span>
-          <Button
-            variant="danger"
-            onClick={() => setConfirmAll(true)}
-            disabled={pending || revisions.length === 0}
-          >
-            Delete policy
-          </Button>
-        </div>
+          . Pinned first, then any that nodes still run. The server keeps no push dates.
+        </>
+      }
+      action={
+        <Button
+          variant="danger"
+          onClick={() => setConfirmAll(true)}
+          disabled={pending || revisions.length === 0}
+        >
+          Delete policy
+        </Button>
+      }
+    >
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
 
-        {error && (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
-
-        {sorted.length === 0 ? (
-          <EmptyState>No revisions.</EmptyState>
-        ) : (
-          <ul className="divide-y divide-border overflow-hidden rounded-md border border-border">
-            {sorted.map((rev) => (
-              <li
-                key={rev}
-                id={revisionAnchor(rev)}
-                className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 target:bg-primary/10"
-              >
-                <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="break-all font-mono text-sm text-text">{rev}</span>
-                  {groups[rev] && groups[rev].length > 0 && (
-                    <span className="flex flex-wrap items-baseline gap-1.5 text-xs text-muted">
-                      Pinned in
-                      {groups[rev].map((g) => (
-                        <Link
-                          key={g}
-                          href={`/orgs/${encodeURIComponent(org)}/policy_groups/${encodeURIComponent(g)}`}
-                          className="rounded bg-success/15 px-1.5 py-0.5 font-mono text-success hover:underline"
-                        >
-                          {g}
-                        </Link>
-                      ))}
-                    </span>
+      {revisions.length === 0 ? (
+        <EmptyState>No revisions.</EmptyState>
+      ) : (
+        <DataTable
+          caption={`Revisions of ${name}`}
+          columns={[
+            { label: "Revision", className: "w-[22%]" },
+            { label: "Pinned in", className: "w-[24%]" },
+            { label: "Nodes that last ran it", className: "w-[22%] whitespace-nowrap" },
+            { label: "Actions" },
+          ]}
+        >
+          {revisions.map(({ revision: rev, groups: pinned, nodes }) => (
+            <tr key={rev}>
+              <Cell header>
+                <Link href={revisionHref(org, name, rev)} className="text-link hover:underline">
+                  <RevisionId revision={rev} />
+                </Link>
+              </Cell>
+              <Cell>
+                {pinned.length === 0 ? (
+                  <span className="text-muted">Not pinned</span>
+                ) : (
+                  <span className="flex flex-wrap gap-1">
+                    {pinned.map((g) => (
+                      <Link
+                        key={g}
+                        href={groupHref(org, g)}
+                        className="rounded bg-success/15 px-1.5 py-0.5 text-xs font-medium text-success hover:underline"
+                      >
+                        {g}
+                      </Link>
+                    ))}
+                  </span>
+                )}
+              </Cell>
+              <Cell className="tabular-nums">{nodes ?? "—"}</Cell>
+              <Cell>
+                <span className="flex items-center justify-end gap-1">
+                  {revisions.length > 1 && (
+                    <Link
+                      href={compareHref(org, name, { to: { revision: rev } })}
+                      aria-label={`Compare revision ${rev}`}
+                      className={buttonClass("link")}
+                    >
+                      Compare
+                    </Link>
                   )}
+                  {groups.length > 0 && (
+                    <PromoteButton
+                      {...promote}
+                      org={org}
+                      policy={name}
+                      groups={groups}
+                      revision={rev}
+                      label="Promote"
+                      ariaLabel={`Promote revision ${rev}`}
+                      variant="link"
+                    />
+                  )}
+                  <Button
+                    variant="danger-ghost"
+                    disabled={pending}
+                    aria-label={`Delete revision ${rev}`}
+                    onClick={() => setConfirmRevision(rev)}
+                  >
+                    Delete
+                  </Button>
                 </span>
-                <Button
-                  variant="ghost"
-                  className="text-danger hover:text-danger"
-                  disabled={pending}
-                  aria-label={`Delete revision ${rev}`}
-                  onClick={() => setConfirmRevision(rev)}
-                >
-                  Delete
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+              </Cell>
+            </tr>
+          ))}
+        </DataTable>
+      )}
 
       <ConfirmDialog
         open={confirmRevision !== null}
@@ -156,15 +205,13 @@ export function PolicyRevisions({
         <span className="font-mono">{confirmRevision}</span> of{" "}
         <span className="font-mono">{name}</span> from the server. This cannot
         be undone.
-        {confirmRevision && groups[confirmRevision]?.length ? (
+        {pinnedIn.length > 0 && (
           <>
             {" "}
-            It is pinned in{" "}
-            <span className="font-mono">{groups[confirmRevision].join(", ")}</span>,
-            and nodes there can&apos;t fetch this policy until another revision
-            is pushed.
+            It is pinned in <span className="font-mono">{pinnedIn.join(", ")}</span>, and nodes
+            there can&apos;t fetch this policy until another revision is promoted or pushed.
           </>
-        ) : null}
+        )}
       </ConfirmDialog>
 
       <ConfirmDialog
@@ -181,6 +228,6 @@ export function PolicyRevisions({
         </strong>{" "}
         of <span className="font-mono">{name}</span>. This cannot be undone.
       </ConfirmDialog>
-    </DetailSection>
+    </Section>
   );
 }

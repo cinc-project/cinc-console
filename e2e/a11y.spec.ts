@@ -34,8 +34,9 @@ test("members page has no WCAG AA violations", async ({ page }) => {
 test("filtered dashboard has no WCAG AA violations", async ({ page }) => {
   await login(page, ADMIN);
   await page.goto(`/orgs/${ORG}`);
-  await page.getByRole("button", { name: /^Missing/ }).click();
-  await expect(page.getByText("Filtering list")).toBeVisible();
+  const missing = page.getByRole("button", { name: /^(Missing|Offline)/ });
+  await missing.click();
+  await expect(missing).toHaveAttribute("aria-pressed", "true");
   await scan(page);
 });
 

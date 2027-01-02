@@ -167,8 +167,8 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
         <span aria-hidden="true" className="sm:hidden">
           <IconSearch />
         </span>
-        <span className="sr-only sm:not-sr-only">Jump to…</span>
-        <span className="sr-only"> (command palette)</span>
+        <span className="sr-only sm:not-sr-only">Jump to…</span>{" "}
+        <span className="sr-only">(command palette)</span>
         <kbd
           aria-hidden="true"
           className="hidden rounded border border-border bg-surface px-1 font-sans sm:inline"

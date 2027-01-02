@@ -73,9 +73,9 @@ export function Stat({
 }) {
   return (
     <div className="flex flex-col gap-1 rounded-md bg-surface-2 px-4 py-3">
-      <span className="text-xs text-muted">{label}</span>
+      <span className="text-xs text-muted-strong">{label}</span>
       <span className={cn("text-lg font-semibold", mono && "font-mono")}>{value}</span>
-      {sub && <span className="text-xs text-muted">{sub}</span>}
+      {sub && <span className="text-xs text-muted-strong">{sub}</span>}
     </div>
   );
 }

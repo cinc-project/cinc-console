@@ -65,6 +65,11 @@ lib/cinc/            server-only Cinc client (NEVER import into a client compone
   resource.ts        makeResource(kind) -> list/get/create/update/remove
   action.ts          runAction() maps CincError -> { ok } | { error } (403 -> "forbidden")
   safe-get.ts        safeGet() for reads; explainRead() for messages
+  activity.ts        ok/failing/offline/missing, from ohai_time + signing-activity.ts
+                     (GET /_cinc/signing: cinc-server-ng only, so null is normal)
+  promote.ts         pins a revision in a group; refuses if the pin has moved
+  cookbook-file.ts   fetches file contents by the manifest's pre-signed URL: never
+                     sign that request or take its URL from the browser
   auth.ts orgs.ts databags.ts members.ts readonly.ts acl.ts
     (auth.ts's authenticate() branches on AUTH_MODE: local /authenticate_user
      vs. lib/ldap/client.ts, below)
@@ -99,11 +104,12 @@ permission" (it never substitutes its own check).
   `lib/bootstrap/__fixtures__`; the console creates only the client);
   permissions (object, container, org and user ACLs) = view + edit per permission;
   clients = create + delete + key management (no edit of the client
-  object itself); user keys on /profile; cookbooks/policies = view + delete
-  (a version/revision or the whole object); policy groups = view + delete
-  (unpin one policy, or the whole group). Editing cookbook/policy content,
-  cookbook uploads, and pinning/promoting a revision into a group (that's
-  `policy push`) are out of scope. `_default` environment is read-only.
+  object itself); user keys on /profile; cookbooks = view (manifest and
+  file contents) + delete; policies = view, compare + delete (a version/revision
+  or the whole object); policy groups = view + delete (unpin one policy, or the
+  whole group) + promote (pin a revision the server already has,
+  `lib/cinc/promote.ts`). Editing cookbook/policy content, cookbook uploads and
+  pushing new revisions (`policy push`) are out of scope. `_default` environment is read-only.
 
 ## Dependency overrides
 

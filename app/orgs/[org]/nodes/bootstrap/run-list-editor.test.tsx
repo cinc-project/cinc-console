@@ -7,16 +7,15 @@ import { RunListEditor } from "./run-list-editor";
 
 function Harness({
   initial = [],
-  roles = ["base", "media-server", "monitoring"],
-  cookbooks = ["apt", "nginx"],
+  choices = ["role[base]", "role[media-server]", "role[monitoring]", "recipe[apt]", "recipe[nginx]"],
   onChange = () => {},
 }: {
   initial?: string[];
-  roles?: string[] | null;
-  cookbooks?: string[] | null;
+  choices?: string[];
   onChange?: (v: string[]) => void;
 }) {
   const [entries, setEntries] = useState(initial);
+  const [load] = useState(() => async () => choices.map((entry) => ({ entry, detail: "Role" })));
   return (
     <RunListEditor
       entries={entries}
@@ -24,8 +23,8 @@ function Harness({
         setEntries(v);
         onChange(v);
       }}
-      roles={roles}
-      cookbooks={cookbooks}
+      environment="_default"
+      loadChoices={load}
     />
   );
 }
@@ -50,41 +49,33 @@ describe("RunListEditor", () => {
     expect(items()).toHaveLength(2);
   });
 
-  it("suggests roles and cookbooks as you type, skipping what's already there", async () => {
+  it("suggests what the org has, skipping what's already there", async () => {
     render(<Harness initial={["role[base]"]} />);
-    await userEvent.type(screen.getByLabelText("Add a role or recipe"), "m");
-    const suggestions = screen.getByRole("group", { name: "Suggestions" });
-    expect(within(suggestions).getByRole("button", { name: /role\[media-server\]/ })).toBeInTheDocument();
-    expect(within(suggestions).getByRole("button", { name: /role\[monitoring\]/ })).toBeInTheDocument();
-    expect(within(suggestions).queryByRole("button", { name: /role\[base\]/ })).toBeNull();
+    await userEvent.type(screen.getByLabelText("Add a recipe or role"), "m");
+    const options = (await screen.findAllByRole("option")).map((o) => o.textContent);
+    expect(options).toEqual(["role[media-server]Role", "role[monitoring]Role"]);
 
-    await userEvent.click(within(suggestions).getByRole("button", { name: /role\[media-server\]/ }));
+    await userEvent.click(screen.getByRole("option", { name: /media-server/ }));
     expect(items()[1]).toContain("media-server");
-    expect(screen.getByLabelText("Add a role or recipe")).toHaveValue("");
-  });
-
-  it("offers cookbooks as their default recipe", async () => {
-    render(<Harness />);
-    await userEvent.type(screen.getByLabelText("Add a role or recipe"), "ngi");
-    expect(screen.getByRole("button", { name: /recipe\[nginx\]/ })).toBeInTheDocument();
+    expect(screen.getByLabelText("Add a recipe or role")).toHaveValue("");
   });
 
   it("adds a typed run-list entry, pins and namespaces included, with Enter", async () => {
     const onChange = vi.fn();
     render(<Harness onChange={onChange} />);
-    await userEvent.type(screen.getByLabelText("Add a role or recipe"), "recipe[[apt::default@1.2.3]{Enter}");
+    await userEvent.type(screen.getByLabelText("Add a recipe or role"), "recipe[[apt::default@1.2.3]{Enter}");
     expect(onChange).toHaveBeenLastCalledWith(["recipe[apt::default@1.2.3]"]);
   });
 
-  it("still takes typed entries when the role and cookbook lists couldn't load", async () => {
-    render(<Harness roles={null} cookbooks={null} />);
-    await userEvent.type(screen.getByLabelText("Add a role or recipe"), "role[[base]{Enter}");
+  it("still takes typed entries when there are no suggestions", async () => {
+    render(<Harness choices={[]} />);
+    await userEvent.type(screen.getByLabelText("Add a recipe or role"), "role[[base]{Enter}");
     expect(items()[0]).toContain("base");
   });
 
   it("explains an entry it can't add", async () => {
-    render(<Harness roles={null} cookbooks={null} />);
-    await userEvent.type(screen.getByLabelText("Add a role or recipe"), "nope{Enter}");
+    render(<Harness choices={[]} />);
+    await userEvent.type(screen.getByLabelText("Add a recipe or role"), "nope{Enter}");
     expect(screen.getByRole("alert")).toHaveTextContent("role[NAME] or recipe[COOKBOOK]");
     expect(screen.queryAllByRole("listitem")).toHaveLength(0);
   });
@@ -96,13 +87,7 @@ describe("RunListEditor", () => {
 
   it("has no axe violations", async () => {
     const { container } = render(<Harness initial={["role[base]", "recipe[apt]"]} />);
-    await userEvent.type(screen.getByLabelText("Add a role or recipe"), "m");
+    await userEvent.type(screen.getByLabelText("Add a recipe or role"), "m");
     expect(await axe(container)).toHaveNoViolations();
-  });
-
-  it("says how to add an entry when nothing matches", async () => {
-    render(<Harness initial={["role[base]"]} />);
-    await userEvent.type(screen.getByLabelText("Add a role or recipe"), "ba");
-    expect(screen.getByText(/No role or cookbook matches/)).toBeInTheDocument();
   });
 });

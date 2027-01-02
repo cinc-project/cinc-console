@@ -1,3 +1,4 @@
+import { loadRunListChoices } from "@/app/orgs/[org]/run-list-choices";
 import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
@@ -37,6 +38,7 @@ export default async function RoleDetail({
           data={res.data}
           onSaveRunList={saveRole.bind(null, org, name)}
           onSaveOverview={saveRole.bind(null, org, name)}
+          loadChoices={loadRunListChoices.bind(null, org)}
         />
       }
       backHref={base}

@@ -28,18 +28,31 @@ gates editing in the UI, exactly as it would for `knife`.
   still impersonates the same Cinc user object - LDAP only replaces the
   password check, it never provisions users.
 
+## Finding problems
+
+The Nodes page searches by name, environment, policy, platform, cookbook version,
+any attribute, or a raw search query, and exports the result as CSV.
+
+With [cinc-server-ng](https://github.com/cinc-project/cinc-server-ng), which
+reports when each client last signed a request, the console also tells nodes
+whose runs are probably failing (they reach the server but don't finish) from
+nodes that are offline, and lists the clients still signing with SHA-1. The server
+keeps those times in memory, so they start over when it restarts. Other servers
+don't report them, and the console shows such nodes as "missing".
+
 ## Object scope
 
 | Objects | Capability |
 | --- | --- |
 | Nodes, Roles, Environments, Data bags (+ items), Members & groups | View + create / edit / delete (ACL-gated) |
 | Clients | View + create + delete (ACL-gated) |
-| Cookbooks, Policies | View + delete a single version/revision or the whole object (ACL-gated) |
-| Policy groups | View each group's pinned policy revisions and nodes + remove a policy from a group or delete the group (ACL-gated) |
+| Cookbooks | View recipes, dependencies, platforms and files + delete a version or the whole cookbook (ACL-gated) |
+| Policies | View and compare revisions, see which nodes ran each + promote a revision to a policy group, delete a revision or the whole policy (ACL-gated) |
+| Policy groups | View each group's pinned revisions and which nodes are behind + change the revision, remove a policy from a group or delete the group (ACL-gated) |
 
-Editing cookbook or policy content, uploading cookbooks, and pinning or
-promoting a policy revision into a group (that stays `policy push` from a
-workstation) remain out of scope for this version. Clients can be created and deleted but not edited (a client's
+Editing cookbook or policy content, uploading cookbooks, and pushing new policy
+revisions (that stays `cinc policy push` from a workstation) remain out of scope
+for this version. Clients can be created and deleted but not edited (a client's
 private key is shown once at creation and is never retrievable again).
 
 ## Configuration
@@ -204,7 +217,7 @@ line:
 - granting or revoking server admin (`/_cinc/server_admins`)
 
 Uploading cookbooks and pushing Policyfiles are workstation tasks too
-(`cinc cookbook upload`, `cinc policy push`); the console views and deletes
+(`cinc cookbook upload`, `cinc policy push`); the console views, promotes and deletes
 them.
 
 ### Bootstrapping nodes

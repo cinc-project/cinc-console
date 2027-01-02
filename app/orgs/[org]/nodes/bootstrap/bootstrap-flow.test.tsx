@@ -28,8 +28,11 @@ beforeEach(() => {
     existingNodes: ["seed-web01", "seed-policy01"],
     existingClients: ["ci"],
     environments: ["production"],
-    roles: ["base", "web"],
-    cookbooks: ["apt"],
+    loadRunListChoices: async () => [
+      { entry: "role[base]", detail: "Role" },
+      { entry: "role[web]", detail: "Role" },
+      { entry: "recipe[apt]", detail: "Recipe · apt 7.5.0" },
+    ],
     policyGroups: [{ name: "production", policies: [{ name: "web-app", revision: "1.0.0" }] }],
     onCreate: vi.fn(async () => ({ ok: true as const, privateKey: "-----BEGIN RSA PRIVATE KEY-----\nKEYDATA\n-----END RSA PRIVATE KEY-----\n" })),
     onDiscard: vi.fn(async () => ({ ok: true as const })),
@@ -73,11 +76,11 @@ describe("BootstrapFlow", () => {
     await pick("I can SSH to it");
     await typeName("web02");
     await userEvent.selectOptions(screen.getByLabelText("Copy from a node"), "seed-web01");
-    expect(screen.getByRole("status")).toHaveTextContent("Copied from seed-web01.");
+    expect(screen.getByText(/^Copied from/)).toHaveTextContent("Copied from seed-web01.");
     const cmd = screen.getByLabelText("Bootstrap command");
     expect(cmd).toHaveTextContent("--environment _default --run-list 'role[base]'");
 
-    await userEvent.type(screen.getByLabelText("Add a role or recipe"), "web{Enter}");
+    await userEvent.type(screen.getByLabelText("Add a recipe or role"), "web{Enter}");
     expect(cmd).toHaveTextContent("--run-list 'role[base],role[web]'");
 
     await userEvent.selectOptions(screen.getByLabelText("Copy from a node"), "seed-policy01");

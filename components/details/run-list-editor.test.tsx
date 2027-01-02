@@ -9,28 +9,30 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 const onSave = vi.fn<(json: string) => Promise<{ ok: true }>>(async () => ({ ok: true }));
 beforeEach(() => onSave.mockClear());
 
+const loadChoices = async () => [];
+
 const data = { name: "web01", run_list: ["recipe[a]", "recipe[b]"] };
 
 const enterEdit = () =>
   userEvent.click(screen.getByRole("button", { name: /edit run list/i }));
 
 test("is view-only until you choose to edit (no controls shown)", () => {
-  render(<RunListEditor data={data} onSave={onSave} />);
+  render(<RunListEditor data={data} onSave={onSave} loadChoices={loadChoices} />);
   expect(
     screen.queryByRole("button", { name: "Save run list" }),
   ).not.toBeInTheDocument();
-  expect(screen.queryByLabelText("New run list entry")).not.toBeInTheDocument();
+  expect(screen.queryByLabelText("Add a recipe or role")).not.toBeInTheDocument();
   expect(
     screen.getByRole("button", { name: /edit run list/i }),
   ).toBeInTheDocument();
 });
 
 test("adds an entry and saves the new run list", async () => {
-  render(<RunListEditor data={data} onSave={onSave} />);
+  render(<RunListEditor data={data} onSave={onSave} loadChoices={loadChoices} />);
   await enterEdit();
-  await userEvent.click(screen.getByLabelText("New run list entry"));
+  await userEvent.click(screen.getByLabelText("Add a recipe or role"));
   await userEvent.paste("role[web]"); // paste: type() treats "[" as special
-  await userEvent.click(screen.getByRole("button", { name: "Add" }));
+  await userEvent.keyboard("{Enter}");
   await userEvent.click(screen.getByRole("button", { name: "Save run list" }));
 
   const saved = JSON.parse(onSave.mock.calls[0][0]);
@@ -39,7 +41,7 @@ test("adds an entry and saves the new run list", async () => {
 });
 
 test("removes an individual entry", async () => {
-  render(<RunListEditor data={data} onSave={onSave} />);
+  render(<RunListEditor data={data} onSave={onSave} loadChoices={loadChoices} />);
   await enterEdit();
   await userEvent.click(screen.getByRole("button", { name: "Remove recipe[a]" }));
   await userEvent.click(screen.getByRole("button", { name: "Save run list" }));
@@ -47,7 +49,7 @@ test("removes an individual entry", async () => {
 });
 
 test("reorders entries with the move controls", async () => {
-  render(<RunListEditor data={data} onSave={onSave} />);
+  render(<RunListEditor data={data} onSave={onSave} loadChoices={loadChoices} />);
   await enterEdit();
   await userEvent.click(screen.getByRole("button", { name: "Move recipe[b] up" }));
   await userEvent.click(screen.getByRole("button", { name: "Save run list" }));
@@ -58,7 +60,7 @@ test("reorders entries with the move controls", async () => {
 });
 
 test("Cancel reverts pending changes and exits edit mode", async () => {
-  render(<RunListEditor data={data} onSave={onSave} />);
+  render(<RunListEditor data={data} onSave={onSave} loadChoices={loadChoices} />);
   await enterEdit();
   await userEvent.click(screen.getByRole("button", { name: "Remove recipe[a]" }));
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -71,13 +73,13 @@ test("Cancel reverts pending changes and exits edit mode", async () => {
 });
 
 test("Save is disabled until there are changes", async () => {
-  render(<RunListEditor data={data} onSave={onSave} />);
+  render(<RunListEditor data={data} onSave={onSave} loadChoices={loadChoices} />);
   await enterEdit();
   expect(screen.getByRole("button", { name: "Save run list" })).toBeDisabled();
 });
 
 test("has no axe violations in edit mode", async () => {
-  const { container } = render(<RunListEditor data={data} onSave={onSave} />);
+  const { container } = render(<RunListEditor data={data} onSave={onSave} loadChoices={loadChoices} />);
   await enterEdit();
   expect(await axe(container)).toHaveNoViolations();
 });

@@ -46,9 +46,9 @@ describe("CreateObjectForm", () => {
 
     await user.type(screen.getByLabelText("Name"), "web");
     await user.type(screen.getByLabelText("Description"), "Frontend tier");
-    await user.click(screen.getByLabelText("New run list entry"));
+    await user.click(screen.getByLabelText("Add a recipe or role"));
     await user.paste("recipe[nginx]");
-    await user.click(screen.getByRole("button", { name: "Add" }));
+    await user.keyboard("{Enter}");
     await user.click(screen.getByRole("button", { name: "Create" }));
 
     expect(onCreate).toHaveBeenCalledTimes(1);

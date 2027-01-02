@@ -17,3 +17,24 @@ test("pages with wide tables reflow at 320px", async ({ page }) => {
     expect(width, path).toBeLessThanOrEqual(320);
   }
 });
+
+test("rollout, search and cookbook pages reflow at 320px", async ({ page }) => {
+  await login(page, ADMIN);
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of [
+    `/orgs/${ORG}`,
+    `/orgs/${ORG}/nodes`,
+    `/orgs/${ORG}/clients`,
+    `/orgs/${ORG}/cookbooks/nginx`,
+    `/orgs/${ORG}/policies/web-app`,
+    `/orgs/${ORG}/policies/web-app/revisions/1.0.0`,
+    `/orgs/${ORG}/policies/web-app/compare`,
+    `/orgs/${ORG}/policy_groups/production`,
+  ]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading").first()).toBeAttached();
+    await page.waitForLoadState("networkidle");
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, path).toBeLessThanOrEqual(320);
+  }
+});

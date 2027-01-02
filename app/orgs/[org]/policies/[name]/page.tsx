@@ -1,16 +1,25 @@
 import { orgTitle } from "@/lib/page-title";
+import Link from "next/link";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import { policies } from "@/lib/cinc/readonly";
+import { nowMs } from "@/lib/cinc/client";
 import { parsePolicyRevisions } from "@/lib/cinc/policies";
-import { groupsByRevision, listPolicyGroups } from "@/lib/cinc/policy-groups";
+import { groupsByRevision, listPolicyGroups, listPolicyNodes } from "@/lib/cinc/policy-groups";
+import { orderRevisions, revisionUse, rolloutOf } from "@/lib/cinc/rollout";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { permissionsDenied } from "@/lib/cinc/acl-access";
 import { ObjectEditor } from "@/components/object-editor";
 import { PolicyRevisions } from "@/components/details/policy-revisions";
-import { DetailSection } from "@/components/details/primitives";
-import { AttributeTree } from "@/components/details/attribute-tree";
-import { deletePolicyAction, deletePolicyRevisionAction } from "../actions";
+import { compareHref } from "@/components/revision-id";
+import { WhereItRuns } from "@/components/rollout/where-it-runs";
+import { buttonClass } from "@/components/ui/button";
+import {
+  deletePolicyAction,
+  deletePolicyRevisionAction,
+  previewPromotionAction,
+  promotePolicyAction,
+} from "../actions";
 
 export const generateMetadata = orgTitle<{ org: string; name: string }>((p) => `${p.name} · Policies`);
 
@@ -22,34 +31,97 @@ export default async function PolicyDetail({
   const { org, name: raw } = await params;
   const name = decodeURIComponent(raw);
   const user = await currentUser();
-  const [res, groups, denied] = await Promise.all([
+  const now = nowMs();
+  const [res, groups, nodes, denied] = await Promise.all([
     safeGet(() => policies.get(user, org, name)),
-    // One list call gives every group's pins; a user who can't list groups
-    // still gets the policy, just without the "pinned in" badges.
+    // Each degrades on its own: a user who can't list groups or search nodes
+    // still gets the policy and its revisions.
     safeGet(() => listPolicyGroups(user, org)),
+    safeGet(() => listPolicyNodes(user, org, name)),
     permissionsDenied(user, org, { kind: "policies", name }),
   ]);
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
   }
-  const revisions = parsePolicyRevisions(res.data);
+  const allGroups = "data" in groups ? groups.data : [];
+  const allNodes = "data" in nodes ? nodes.data : null;
+  const pinnedIn = groupsByRevision(allGroups, name);
+  const use = allNodes && revisionUse(allNodes);
+  const pins = allGroups.map((g) => ({
+    name: g.name,
+    revision: g.policies.find((p) => p.policy === name)?.revision ?? null,
+  }));
+  const rollouts = pins
+    .flatMap((g) =>
+      g.revision === null
+        ? []
+        : [
+            {
+              group: g.name,
+              revision: g.revision,
+              rollout:
+                allNodes &&
+                // Only the counts are shown here, so the reasons (and the
+                // signing read they need) are left to the group's page.
+                rolloutOf(
+                  allNodes.filter((n) => n.policyGroup === g.name),
+                  g.revision,
+                  null,
+                  now,
+                ),
+            },
+          ],
+    )
+    // Smallest first: usually the order a change is promoted in.
+    .sort(
+      (a, b) =>
+        (a.rollout?.total ?? 0) - (b.rollout?.total ?? 0) || a.group.localeCompare(b.group),
+    );
+  const revisions = orderRevisions(parsePolicyRevisions(res.data), pinnedIn, use ?? new Map());
+  const promote = {
+    onPreview: previewPromotionAction.bind(null, org, name),
+    onPromote: promotePolicyAction.bind(null, org, name),
+  };
   return (
     <ObjectEditor
       name={name}
       initialJson={JSON.stringify(res.data, null, 2)}
+      hideBack
+      actions={
+        revisions.length > 1 && (
+          <Link href={compareHref(org, name)} className={buttonClass("secondary")}>
+            Compare revisions
+          </Link>
+        )
+      }
       details={
         <div className="space-y-4">
+          {"error" in groups ? (
+            <p className="text-sm text-muted">
+              Where it runs isn&apos;t shown: {explainRead(groups.error)}
+            </p>
+          ) : (
+            <WhereItRuns
+              org={org}
+              policy={name}
+              items={rollouts}
+              groups={pins}
+              promote={promote}
+            />
+          )}
           <PolicyRevisions
             org={org}
             name={name}
-            revisions={revisions}
-            groups={"data" in groups ? groupsByRevision(groups.data, name) : {}}
+            revisions={revisions.map((revision) => ({
+              revision,
+              groups: pinnedIn.get(revision) ?? [],
+              nodes: use && (use.get(revision) ?? 0),
+            }))}
+            groups={pins}
+            promote={promote}
             onDeleteRevision={deletePolicyRevisionAction.bind(null, org, name)}
             onDeletePolicy={deletePolicyAction.bind(null, org, name)}
           />
-          <DetailSection title="Details">
-            <AttributeTree data={res.data} defaultOpen={false} />
-          </DetailSection>
         </div>
       }
       backHref={`/orgs/${encodeURIComponent(org)}/policies`}

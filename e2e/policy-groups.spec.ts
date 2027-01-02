@@ -23,17 +23,47 @@ test("an admin sees which revision is live where, then unpins and deletes", asyn
     `/orgs/${ORG}/permissions/policy_groups/production`,
   );
 
-  // Reverse view on the policy page.
-  await page.getByRole("link", { name: "web-app revision 1.0.0" }).click();
-  await expect(page).toHaveURL(new RegExp(`/orgs/${ORG}/policies/web-app#revision-1\\.0\\.0$`));
-  await expect(page.locator("#revision-2\\.0\\.0").getByRole("link", { name: "staging" })).toBeVisible();
+  // The pinned revision's own page, then the policy with every revision.
+  await page.locator("#main-content").getByRole("link", { name: "1.0.0", exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/orgs/${ORG}/policies/web-app/revisions/1\\.0\\.0$`));
+  await scan(page);
+  await page.goto(`/orgs/${ORG}/policies/web-app`);
+  const newer = page.getByRole("table").getByRole("row", { name: /2\.0\.0/ });
+  await expect(newer.getByRole("link", { name: "staging" })).toBeVisible();
+  await scan(page);
+
+  // What differs between the two groups.
+  await page.goto(`/orgs/${ORG}/policies/web-app/compare?from=group:production&to=group:staging`);
+  await expect(page.getByText("1 changed, 0 unchanged")).toBeVisible();
+  await scan(page);
+
+  // Promote staging's revision to production, and back again.
+  for (const [revision, was] of [
+    ["2.0.0", "1.0.0"],
+    ["1.0.0", "2.0.0"],
+  ]) {
+    await page.goto(`/orgs/${ORG}/policies/web-app`);
+    await page.getByRole("button", { name: `Promote revision ${revision}` }).click();
+    const dialog = page.getByRole("dialog", { name: "Promote web-app" });
+    await dialog.getByLabel("Policy group").selectOption("production");
+    await expect(dialog.getByText("1 cookbook version change", { exact: false })).toBeVisible();
+    await expect(dialog.getByText(was).first()).toBeVisible();
+    await scan(page);
+    await dialog.getByRole("button", { name: "Promote to production" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(
+      page
+        .getByRole("table")
+        .getByRole("row", { name: new RegExp(revision.replaceAll(".", "\\.")) })
+        .getByRole("link", { name: "production" }),
+    ).toBeVisible();
+  }
 
   // Unpin web-app from staging, then delete the (now empty) group.
   await page.goto(`/orgs/${ORG}/policy_groups/staging`);
   await page.getByRole("button", { name: "Remove web-app from staging" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Remove from group" }).click();
   await expect(page.getByText("No policies are pinned in this group.", { exact: false })).toBeVisible();
-  await expect(page.getByText("0 policies")).toBeFocused();
 
   await page.getByRole("button", { name: "Delete group" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete group" }).click();

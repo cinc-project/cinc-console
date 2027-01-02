@@ -12,7 +12,7 @@ export default async function NodeOverviewPage({
   const { org, name, base } = await nodeParams(params);
   const res = await loadNode(org, name);
   if ("error" in res) return null; // the layout explains the failure
-  const { facts, now, clientStatus, lifecycle } = res.data;
+  const { facts, now, clientStatus, lifecycle, activity, contact } = res.data;
   return (
     <NodeOverview
       org={org}
@@ -21,6 +21,8 @@ export default async function NodeOverviewPage({
       now={now}
       clientStatus={clientStatus}
       lifecycle={lifecycle}
+      activity={activity}
+      contact={contact}
     />
   );
 }

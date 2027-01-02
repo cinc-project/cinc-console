@@ -19,7 +19,8 @@ import { log } from "../log";
 
 let dispatcherReady = false;
 
-function ensureTls() {
+/** Apply CINC_CA_CERT / CINC_SSL_NO_VERIFY to every `fetch` from here on. */
+export function ensureTls() {
   if (dispatcherReady) return;
   const { caCert, sslNoVerify } = getConfig();
   if (sslNoVerify || caCert) {

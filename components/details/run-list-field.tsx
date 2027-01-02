@@ -1,38 +1,34 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { EmptyState } from "./primitives";
+import { RunListPicker, type LoadRunListChoices } from "./run-list-picker";
 import { useReorderFocus } from "./use-reorder-focus";
 
 /**
  * Controlled, ordered run-list editor — add / remove / reorder, with no save
  * chrome. Run lists are ordered (Chef applies them top to bottom), so it's an
  * `<ol>`. Used by RunListEditor (which adds the save lifecycle) and by the
- * create form (which collects it into a draft). The new-entry text is local UI
- * state; structural changes are reported through `onChange`.
+ * create form (which collects it into a draft). Every change is reported
+ * through `onChange`.
  */
 export function RunListField({
   items,
   onChange,
   disabled = false,
+  environment,
+  loadChoices,
 }: {
   items: string[];
   onChange: (items: string[]) => void;
   disabled?: boolean;
+  /** Whose cookbook versions the recipe suggestions come from. */
+  environment?: string;
+  loadChoices: LoadRunListChoices;
 }) {
-  const [entry, setEntry] = useState("");
   const entryRef = useRef<HTMLInputElement>(null);
   const { listRef, moved } = useReorderFocus();
-
-  function add(e: React.FormEvent) {
-    e.preventDefault();
-    const v = entry.trim();
-    if (!v) return;
-    onChange([...items, v]);
-    setEntry("");
-  }
 
   function removeAt(i: number) {
     onChange(items.filter((_, idx) => idx !== i));
@@ -53,19 +49,19 @@ export function RunListField({
       {items.length === 0 ? (
         <EmptyState>Empty run list. Add an entry below.</EmptyState>
       ) : (
-        <ol ref={listRef} className="space-y-1">
+        <ol ref={listRef} className="space-y-1.5">
           {items.map((item, i) => (
             <li
               key={`${item}-${i}`}
-              className="flex items-center gap-2 rounded bg-surface-2 px-2 py-1"
+              className="flex items-center gap-2 rounded bg-surface-2 px-3 py-1.5"
             >
               <span
                 aria-hidden="true"
-                className="w-6 select-none font-mono text-xs tabular-nums text-muted"
+                className="w-6 select-none font-mono text-sm tabular-nums text-muted-strong"
               >
                 {i + 1}.
               </span>
-              <span className="flex-1 font-mono text-xs text-text">{item}</span>
+              <span className="min-w-0 flex-1 break-all font-mono text-sm text-text">{item}</span>
               <Button
                 variant="ghost"
                 className="px-2"
@@ -74,7 +70,7 @@ export function RunListField({
                 aria-label={`Move ${item} up`}
                 onClick={() => move(i, -1)}
               >
-                ↑
+                <span className="text-muted-strong">↑</span>
               </Button>
               <Button
                 variant="ghost"
@@ -84,11 +80,11 @@ export function RunListField({
                 aria-label={`Move ${item} down`}
                 onClick={() => move(i, 1)}
               >
-                ↓
+                <span className="text-muted-strong">↓</span>
               </Button>
               <Button
-                variant="ghost"
-                className="px-2 text-danger hover:text-danger"
+                variant="danger-ghost"
+                className="px-2"
                 disabled={disabled}
                 aria-label={`Remove ${item}`}
                 onClick={() => removeAt(i)}
@@ -100,20 +96,14 @@ export function RunListField({
         </ol>
       )}
 
-      <form onSubmit={add} className="flex gap-2">
-        <Input
-          ref={entryRef}
-          value={entry}
-          onChange={(e) => setEntry(e.target.value)}
-          placeholder="recipe[cookbook::recipe] or role[name]"
-          aria-label="New run list entry"
-          className="flex-1 font-mono text-xs"
-          disabled={disabled}
-        />
-        <Button type="submit" variant="secondary" disabled={disabled || !entry.trim()}>
-          Add
-        </Button>
-      </form>
+      <RunListPicker
+        inputRef={entryRef}
+        exclude={items}
+        environment={environment}
+        loadChoices={loadChoices}
+        onAdd={(entry) => onChange([...items, entry])}
+        disabled={disabled}
+      />
     </>
   );
 }

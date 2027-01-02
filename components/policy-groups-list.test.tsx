@@ -32,7 +32,7 @@ test("lists each group with its pinned policies and revisions", () => {
   const rev = within(prod).getByRole("link", { name: `web-app revision ${SHA}` });
   expect(rev).toHaveAttribute(
     "href",
-    `/orgs/acme/policies/web-app#revision-${SHA}`,
+    `/orgs/acme/policies/web-app/revisions/${SHA}`,
   );
   expect(within(rev).getByText(`${SHA.slice(0, 10)}…`)).toBeInTheDocument();
 

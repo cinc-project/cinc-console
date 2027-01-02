@@ -91,6 +91,21 @@ export async function listCookbookVersions(
   return parseCookbookVersions(data);
 }
 
+/** One version's manifest (`GET /cookbooks/NAME/VERSION`), file URLs included. */
+export async function getCookbookVersion(
+  user: string,
+  org: string,
+  name: string,
+  version: string,
+): Promise<Record<string, unknown>> {
+  return cincRequest<Record<string, unknown>>({
+    user,
+    org,
+    method: "GET",
+    path: cincPath`/cookbooks/${name}/${version}`,
+  });
+}
+
 /** Delete a single cookbook version (`DELETE /cookbooks/NAME/VERSION`). */
 export async function deleteCookbookVersion(
   user: string,

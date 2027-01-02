@@ -2,6 +2,7 @@ import "server-only";
 import { cincRequest } from "./client";
 import { cincPath } from "./path";
 import { escapeSearchTerm, partialSearch } from "./search";
+import type { PolicyNode } from "./rollout";
 
 /** One policy pinned in a group, at the revision nodes in that group run. */
 export type PolicyPin = { policy: string; revision: string };
@@ -44,11 +45,12 @@ export function parsePolicyGroups(data: unknown): PolicyGroupSummary[] {
 export function groupsByRevision(
   groups: PolicyGroupSummary[],
   policy: string,
-): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
+): Map<string, string[]> {
+  const out = new Map<string, string[]>();
   for (const g of groups) {
     for (const pin of g.policies) {
-      if (pin.policy === policy) (out[pin.revision] ??= []).push(g.name);
+      if (pin.policy !== policy) continue;
+      out.set(pin.revision, [...(out.get(pin.revision) ?? []), g.name]);
     }
   }
   return out;
@@ -114,29 +116,53 @@ export async function deletePolicyGroup(
   });
 }
 
-export type PolicyGroupNode = { name: string; policyName: string | null };
+/** The exact node fields a rollout needs. `policy_revision` is automatic data. */
+const POLICY_NODE_KEYS: Record<string, string[]> = {
+  name: ["name"],
+  policy_name: ["policy_name"],
+  policy_group: ["policy_group"],
+  policy_revision: ["policy_revision"],
+  ohai_time: ["ohai_time"],
+};
 
-/**
- * Nodes whose `policy_group` is GROUP, via one partial search that returns only
- * their name and policy name.
- */
-export async function listPolicyGroupNodes(
-  user: string,
-  org: string,
-  group: string,
-): Promise<PolicyGroupNode[]> {
-  const rows = await partialSearch<{ name?: unknown; policy_name?: unknown }>(
+function text(v: unknown): string | null {
+  return typeof v === "string" && v !== "" ? v : null;
+}
+
+async function searchPolicyNodes(user: string, org: string, query: string): Promise<PolicyNode[]> {
+  const rows = await partialSearch<Record<string, unknown>>(
     user,
     org,
     "node",
-    { name: ["name"], policy_name: ["policy_name"] },
-    `policy_group:${escapeSearchTerm(group)}`,
+    POLICY_NODE_KEYS,
+    query,
   );
   return rows
-    .filter((r): r is { name: string; policy_name?: unknown } => typeof r.name === "string")
+    .filter((r) => text(r.name) !== null)
     .map((r) => ({
-      name: r.name,
-      policyName: typeof r.policy_name === "string" ? r.policy_name : null,
+      name: String(r.name),
+      policyName: text(r.policy_name),
+      policyGroup: text(r.policy_group),
+      revision: text(r.policy_revision),
+      ohaiTime: typeof r.ohai_time === "number" ? r.ohai_time : null,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Nodes whose `policy_group` is GROUP, with the revision each last ran. */
+export function listPolicyGroupNodes(
+  user: string,
+  org: string,
+  group: string,
+): Promise<PolicyNode[]> {
+  return searchPolicyNodes(user, org, `policy_group:${escapeSearchTerm(group)}`);
+}
+
+/** Nodes that run POLICY, in any group. */
+export function listPolicyNodes(
+  user: string,
+  org: string,
+  policy: string,
+): Promise<PolicyNode[]> {
+  return searchPolicyNodes(user, org, `policy_name:${escapeSearchTerm(policy)}`);
 }
