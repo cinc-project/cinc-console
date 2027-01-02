@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.20.0 - 2027-01-02
+
+### Merged pull requests
+
+- feat: policy rollouts, failing nodes, node search and cookbook contents (#246)
+
 ## 0.19.2 - 2026-12-25
 
 ### Merged pull requests
