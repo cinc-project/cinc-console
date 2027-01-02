@@ -121,7 +121,7 @@ export function PinnedPolicy({
       <div className="flex flex-wrap items-center justify-between gap-3 max-sm:contents">
         <div className="text-sm">
           <h2 className="text-base font-semibold">
-            <Link href={policyHref(org, policy)} className="break-all text-text hover:text-link">
+            <Link href={policyHref(org, policy)} className="break-all text-link hover:underline">
               {policy}
             </Link>
           </h2>

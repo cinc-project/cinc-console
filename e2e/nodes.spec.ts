@@ -44,7 +44,8 @@ test("an admin creates, edits, and deletes a node", async ({ page }) => {
   expect(saved.normal).toEqual({ e2e: { marker: "edited" } });
 
   // Delete
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: `More actions for ${name}` }).click();
+  await page.getByRole("button", { name: "Delete node" }).click();
   const dialog = page.getByRole("dialog", { name: `Delete ${name}?` });
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Delete" }).click();
@@ -75,7 +76,8 @@ test("deleting a node can also delete its client", async ({ page }) => {
   await page.getByRole("button", { name: "Create" }).click();
   await expect(page).toHaveURL(new RegExp(`/orgs/${ORG}/nodes/${name}$`));
 
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: `More actions for ${name}` }).click();
+  await page.getByRole("button", { name: "Delete node" }).click();
   const dialog = page.getByRole("dialog", { name: `Delete ${name}?` });
   await expect(dialog.getByRole("checkbox", { name: `Also delete client ${name}` })).toBeChecked();
   await dialog.getByRole("button", { name: "Delete" }).click();

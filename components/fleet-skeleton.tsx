@@ -24,11 +24,13 @@ export const TILE_BOX =
 /** What's in a stat tile: a label, a big number and a line about it. */
 export function TileBody({
   label,
+  icon,
   tone,
   value,
   help,
 }: {
   label: string;
+  icon?: React.ReactNode;
   /** Text color class of the number. */
   tone: string;
   value: React.ReactNode;
@@ -36,7 +38,7 @@ export function TileBody({
 }) {
   return (
     <>
-      <span className="text-sm text-muted-strong">{label}</span>
+      <span className="flex w-full items-center justify-between gap-2 text-sm text-muted-strong">{label}{icon}</span>
       <span className={`text-2xl font-semibold tabular-nums sm:text-[2rem] sm:leading-[2.375rem] ${tone}`}>
         {value}
       </span>

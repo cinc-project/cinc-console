@@ -41,11 +41,11 @@ export default async function EnvironmentDetail({
   if (name === "_default") {
     return (
       <ObjectEditor
+      kind="environments"
         name={name}
         initialJson={JSON.stringify(res.data, null, 2)}
         details={<EnvironmentDetails data={res.data} usedBy={usedBy} />}
         backHref={base}
-        hideBack
         compareHref={compareHref}
         permissionsHref={permissionsHref(org, { kind: "environments", name })}
         permissionsDenied={denied}
@@ -57,6 +57,7 @@ export default async function EnvironmentDetail({
   }
   return (
     <ObjectEditor
+      kind="environments"
       name={name}
       initialJson={JSON.stringify(res.data, null, 2)}
       details={
@@ -68,7 +69,6 @@ export default async function EnvironmentDetail({
         />
       }
       backHref={base}
-      hideBack
       compareHref={compareHref}
       inUse={environmentInUse(org, name, usage)}
       permissionsHref={permissionsHref(org, { kind: "environments", name })}

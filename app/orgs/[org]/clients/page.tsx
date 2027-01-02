@@ -54,6 +54,9 @@ export default async function ClientsPage({
   }
   return (
     <ResourceTable
+      kind="clients"
+      description="API identities. Every node signs its requests as one."
+      createLabel="New client"
       title="Clients"
       names={names}
       basePath={base}

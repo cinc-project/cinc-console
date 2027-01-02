@@ -1,5 +1,6 @@
 "use client";
 
+import { PlatformIcon } from "@/components/platform/platform-icon";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Pager } from "@/components/ui/pager";
@@ -177,7 +178,7 @@ export function NodeResults({
         onChange={replaceSort}
         className="sm:hidden"
       />
-      <div className="overflow-hidden rounded-md border border-border">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         {nodes.length === 0 ? (
           <p className="p-4 text-sm text-muted">No nodes match.</p>
         ) : (
@@ -247,7 +248,12 @@ export function NodeResults({
                       </td>
                       <td className="px-4 py-2.5">{where(n) ?? "—"}</td>
                       <td className="px-4 py-2.5 font-mono">{n.ip ?? "—"}</td>
-                      <td className="whitespace-nowrap px-4 py-2.5">{platform(n) ?? "—"}</td>
+                      <td className="whitespace-nowrap px-4 py-2.5">
+                        <span className="inline-flex items-center gap-2">
+                          {n.platform && <span aria-hidden="true" className="text-muted-strong"><PlatformIcon platform={n.platform} /></span>}
+                          {platform(n) ?? "—"}
+                        </span>
+                      </td>
                       <td className="whitespace-nowrap px-4 py-2.5">{checkIn(n)}</td>
                     </tr>
                   ))}

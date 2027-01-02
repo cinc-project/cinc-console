@@ -34,7 +34,7 @@ export function CheckInHistogram({ counts }: { counts: number[] }) {
               >
                 <span className="text-[13px] leading-5 tabular-nums text-muted-strong">{count}</span>
                 <span
-                  className={cn("w-full rounded-t-sm", b.missing ? "bg-danger" : "bg-success")}
+                  className={cn("w-full rounded-t", b.missing ? "bg-danger/80" : "bg-success/80")}
                   // A zero bucket keeps a hairline so the axis stays readable.
                   style={{
                     height: count === 0 ? 1 : Math.max(3, (count / max) * CHART_PX),

@@ -22,6 +22,7 @@ export function PolicyGroupsList({
   const base = `/orgs/${encodeURIComponent(org)}`;
   const header = (
     <PageHeader
+      kind="policy_groups"
       title="Policy Groups"
       description={
         <>
@@ -60,7 +61,7 @@ export function PolicyGroupsList({
   return (
     <div className="space-y-4">
       {header}
-      <div className="relative overflow-x-auto rounded-lg border border-border">
+      <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
         <table className="w-full text-sm">
           <caption className="sr-only">
             Policy groups and the policy revisions pinned in each
@@ -84,7 +85,7 @@ export function PolicyGroupsList({
                 <th scope="row" className="px-4 py-2.5 text-left font-normal">
                   <Link
                     href={`${base}/policy_groups/${encodeURIComponent(g.name)}`}
-                    className="font-mono text-text transition-colors hover:text-link"
+                    className="font-mono text-link transition-colors hover:underline"
                   >
                     {g.name}
                   </Link>
@@ -98,7 +99,7 @@ export function PolicyGroupsList({
                         <li key={p.policy} className="flex flex-wrap gap-x-2">
                           <Link
                             href={`${base}/policies/${encodeURIComponent(p.policy)}`}
-                            className="font-mono text-text transition-colors hover:text-link"
+                            className="font-mono text-link transition-colors hover:underline"
                           >
                             {p.policy}
                           </Link>

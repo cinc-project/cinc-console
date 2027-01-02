@@ -1,3 +1,5 @@
+import { ObjectTile } from "@/components/ui/object-icon";
+import { ChevronRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -33,16 +35,17 @@ export default async function OrgsPage() {
   return (
     <PlainShell displayName={displayName}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-xl font-semibold tracking-tight">Organizations</h1>
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight">Organizations</h1>
           {mayCreate && (
             <Link href="/new-organization" className={buttonClass()}>
+              <Plus aria-hidden="true" className="h-4 w-4" />
               New organization
             </Link>
           )}
         </div>
         {invites.length > 0 && (
           <section className="mb-8">
-            <h2 className="mb-4 text-sm uppercase tracking-wide text-muted">
+            <h2 className="mb-4 text-sm font-medium text-muted">
               Invitations
             </h2>
             <MyInvites
@@ -57,7 +60,7 @@ export default async function OrgsPage() {
 
         <RemovalHeading
           count={invites.length}
-          className="mb-4 text-sm uppercase tracking-wide text-muted"
+          className="mb-4 text-sm font-medium text-muted"
         >
           Your organizations
         </RemovalHeading>
@@ -72,9 +75,13 @@ export default async function OrgsPage() {
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {res.data.map((o) => (
               <Link key={o.name} href={`/orgs/${encodeURIComponent(o.name)}`}>
-                <Card className="transition-colors hover:border-primary">
-                  <div className="font-medium">{o.full_name ?? o.name}</div>
-                  <div className="text-sm text-muted">{o.name}</div>
+                <Card flush className="flex items-center gap-3.5 p-4 transition-colors hover:border-muted">
+                  <ObjectTile kind="organization" />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-medium text-text">{o.full_name ?? o.name}</div>
+                    {o.full_name && o.full_name !== o.name && <div className="truncate font-mono text-xs text-muted">{o.name}</div>}
+                  </div>
+                  <ChevronRight aria-hidden="true" className="h-4 w-4 text-muted" />
                 </Card>
               </Link>
             ))}

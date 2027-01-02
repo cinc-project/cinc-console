@@ -1,6 +1,7 @@
+import { Avatar } from "@/components/ui/avatar";
+import { PageHeader } from "@/components/ui/page-header";
 import { orgTitle } from "@/lib/page-title";
 import { permissionsHref } from "@/lib/acl-kinds";
-import Link from "next/link";
 import { currentUser } from "@/lib/guard";
 import { users } from "@/lib/cinc/users";
 import { members, memberList } from "@/lib/cinc/members";
@@ -59,9 +60,6 @@ export default async function UserDetail({
   if ("error" in recordRes) {
     return (
       <div className="space-y-4">
-        <Link href={base} className="text-sm text-muted hover:text-text">
-          ← back
-        </Link>
         <p className="text-sm text-danger">{explainRead(recordRes.error)}</p>
       </div>
     );
@@ -72,22 +70,19 @@ export default async function UserDetail({
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link href={base} className="text-sm text-muted hover:text-text">
-        ← back
-      </Link>
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h1 className="break-words text-2xl font-semibold tracking-tight">
-            {record.display_name || name}
-          </h1>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+      <PageHeader
+        leading={<Avatar name={record.display_name || name} large />}
+        title={record.display_name || name}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
             <span className="font-mono">{name}</span>
             <CopyButton value={name} label="Copy username" iconOnly />
             {admin !== null && <Badge tone={admin ? "primary" : "muted"}>{admin ? "Admin" : "Member"}</Badge>}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">
+          </span>
+        }
+        actions={
+          <>
           <PermissionsButton href={permissionsHref(org, { kind: "users", name })} denied={denied} />
           <UserActions
             org={org}
@@ -97,8 +92,9 @@ export default async function UserDetail({
             onRemove={removeUser.bind(null, org, name)}
             onDelete={editable && name !== user ? deleteUser.bind(null, org, name) : undefined}
           />
-        </div>
-      </div>
+          </>
+        }
+      />
 
       <DetailSheet>
         {editable ? (

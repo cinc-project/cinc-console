@@ -11,7 +11,7 @@ const TONES = {
 
 export function SearchStatusBadge({ status }: { status: SearchStatus }) {
   return (
-    <Badge tone={TONES[status]}>
+    <Badge status tone={TONES[status]}>
       <span className="whitespace-nowrap">
         {SEARCH_STATUSES.find((s) => s.value === status)?.label}
       </span>

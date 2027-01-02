@@ -322,11 +322,11 @@ export function KeyManager({
       )}
 
       {sorted.length === 0 ? (
-        <div className="overflow-hidden rounded-lg border border-border">
+        <div className="overflow-hidden rounded-lg border border-border bg-surface">
           <p className="p-4 text-sm text-muted">No keys.</p>
         </div>
       ) : (
-        <div className="relative overflow-x-auto rounded-lg border border-border">
+        <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
           <table className="w-full text-sm">
             <caption className="sr-only">Keys</caption>
             <thead>

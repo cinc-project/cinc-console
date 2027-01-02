@@ -14,7 +14,8 @@ test("an admin creates a group and protects the built-in ones", async ({ page })
   await expect(page).toHaveURL(new RegExp(`/orgs/${ORG}/members/groups/ops$`));
 
   await page.goto(`/orgs/${ORG}/members/groups/admins`);
-  await page.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("button", { name: "More actions for admins" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(alert(page, "Every organization needs this group, so it can't be deleted.")).toBeVisible();
 });
@@ -23,8 +24,8 @@ test("an admin grants and revokes create on a container", async ({ page }) => {
   await login(page, ADMIN);
   await page.goto(`/orgs/${ORG}`);
   await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Permissions" }).click();
-  await page.getByRole("link", { name: "nodes", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Permissions: Container nodes" })).toBeVisible();
+  await page.getByRole("link", { name: /^Nodes nodes$/ }).click();
+  await expect(page.getByRole("heading", { name: "nodes", level: 1 })).toBeVisible();
   await scan(page);
 
   // Grant create to ops.
@@ -64,7 +65,8 @@ test("an object's page links to its permissions", async ({ page }) => {
   // Scoped to <main>: until the page has streamed in, the sidebar's Permissions
   // link is the only one there is.
   await page.getByRole("main").getByRole("link", { name: "Permissions" }).click();
-  await expect(page.getByRole("heading", { name: "Permissions: Node seed-web01" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "seed-web01", level: 1 })).toBeVisible();
+  await expect(page.getByText("Permissions for this node")).toBeVisible();
   await expect(row(page, "read")).toContainText("admins");
 });
 

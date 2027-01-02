@@ -18,6 +18,7 @@ export default async function NewNode({
   );
   return (
     <NewObjectForm
+      kind="nodes"
       title="New node"
       backHref={base}
       onCreate={createNode.bind(null, org)}

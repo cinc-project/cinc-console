@@ -1,9 +1,9 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ActionMenu } from "@/components/ui/action-menu";
-import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { InUseWarning } from "@/components/used-by/in-use-warning";
 import type { InUse } from "@/components/used-by/in-use";
@@ -64,15 +64,14 @@ export function CookbookActions({
 
   return (
     <>
-      <Button variant="danger" disabled={pending} onClick={() => setConfirm("version")}>
-        Delete version
-      </Button>
       <ActionMenu
         label="More cookbook actions"
         variant="secondary"
         items={[
+          { label: `Delete version ${version}`, icon: Trash2, danger: true, disabled: pending, onSelect: () => setConfirm("version") },
           {
             label: "Delete cookbook",
+            icon: Trash2,
             hint: `Deletes ${all}.`,
             danger: true,
             disabled: pending,

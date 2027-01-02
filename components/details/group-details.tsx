@@ -18,6 +18,10 @@ export function GroupDetails({
 }) {
   const group = isRecord(data) ? data : {};
 
+  const names = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+  const direct = new Set([...names(group.users), ...names(group.clients)]);
+  const viaGroups = names(group.actors).filter((a) => !direct.has(a));
+
   return (
     <div className="space-y-4">
       {onSaveMembers ? (
@@ -38,9 +42,11 @@ export function GroupDetails({
         </>
       )}
 
-      <DetailSection title="Actors">
-        <Chips items={group.actors} mono empty="No actors." />
-      </DetailSection>
+      {viaGroups.length > 0 && (
+        <DetailSection title="Also members through nested groups">
+          <Chips items={viaGroups} mono />
+        </DetailSection>
+      )}
     </div>
   );
 }

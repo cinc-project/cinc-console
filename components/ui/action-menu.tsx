@@ -1,7 +1,8 @@
 "use client";
 
+import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "./button";
 
@@ -10,8 +11,13 @@ export type MenuItem = {
   /** A short second line, e.g. what the action affects. */
   hint?: string;
   danger?: boolean;
+  icon?: LucideIcon;
   disabled?: boolean;
 } & ({ onSelect: () => void; href?: undefined } | { href: string; onSelect?: undefined });
+
+/** Pixels between the button and its list, and between the list and the window. */
+const GAP = 4;
+const EDGE = 8;
 
 function IconMore() {
   return (
@@ -33,6 +39,9 @@ function IconMore() {
  * dialog the item opens remembers the trigger as its opener and restores focus
  * there (the item itself is gone once the list closes). An item with an `href`
  * is a link.
+ *
+ * The list is `fixed`, and placed by hand, so a table that scrolls inside its
+ * own box doesn't cut it off. It opens upward when there's no room below.
  */
 export function ActionMenu({
   label,
@@ -49,7 +58,32 @@ export function ActionMenu({
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const listId = useId();
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    function place() {
+      const trigger = triggerRef.current;
+      const list = listRef.current;
+      if (!trigger || !list) return;
+      const at = trigger.getBoundingClientRect();
+      const { width, height } = list.getBoundingClientRect();
+      const below = at.bottom + GAP;
+      const fits = below + height + EDGE <= window.innerHeight;
+      const top = fits ? below : Math.max(EDGE, at.top - GAP - height);
+      list.style.top = `${top}px`;
+      list.style.left = `${Math.max(EDGE, at.right - width)}px`;
+    }
+    place();
+    // Capturing, to hear a table's own scrolling too.
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    return () => {
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -99,10 +133,11 @@ export function ActionMenu({
       </button>
       {open && (
         <div
+          ref={listRef}
           id={listId}
           role="group"
           aria-label={label}
-          className="absolute right-0 top-full z-40 mt-1 grid min-w-56 rounded-lg border border-border bg-surface p-1 shadow-[var(--shadow-md)]"
+          className="fixed z-40 grid min-w-56 rounded-lg border border-border bg-surface p-1 shadow-[var(--shadow-md)]"
         >
           {items.map((item, i) => {
             if (item === "separator") return <hr key={`sep-${i}`} className="my-1 border-border" />;
@@ -114,7 +149,10 @@ export function ActionMenu({
             );
             const content = (
               <>
-                {item.label}
+                <span className="flex items-center gap-2.5">
+                  {item.icon && <item.icon aria-hidden="true" className="h-4 w-4" />}
+                  {item.label}
+                </span>
                 {item.hint && <span className="block text-xs text-muted">{item.hint}</span>}
               </>
             );

@@ -1,5 +1,4 @@
 import { orgTitle } from "@/lib/page-title";
-import Link from "next/link";
 import { currentUser } from "@/lib/guard";
 import { getConfig } from "@/lib/config";
 import { safeGet } from "@/lib/cinc/safe-get";
@@ -42,10 +41,8 @@ export default async function BootstrapNodePage({
   return (
     <div className="max-w-5xl space-y-6">
       <div className="space-y-2">
-        <Link href={`/orgs/${encodeURIComponent(org)}/nodes`} className="text-sm text-muted hover:text-text">
-          ← Nodes
-        </Link>
         <PageHeader
+          kind="nodes"
           title="Bootstrap a node"
           description="Bring a machine you already have under Cinc. How will you reach it?"
         />

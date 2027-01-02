@@ -49,6 +49,7 @@ export default async function PolicyRevisionPage({ params }: { params: Promise<P
 
   return (
     <ObjectEditor
+      kind="policies"
       name={revision}
       title={<RevisionId revision={revision} />}
       description={
@@ -61,7 +62,6 @@ export default async function PolicyRevisionPage({ params }: { params: Promise<P
           .{ran !== null && ` Last run by ${ran} node${ran === 1 ? "" : "s"}.`}
         </>
       }
-      hideBack
       initialJson={JSON.stringify(res.data, null, 2)}
       details={<LockDetails lock={parsePolicyLock(res.data)} />}
       actions={

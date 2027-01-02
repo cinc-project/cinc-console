@@ -1,8 +1,8 @@
 "use client";
 
+import { PageHeader } from "@/components/ui/page-header";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
 import { JsonEditor } from "./json-editor";
@@ -142,12 +142,11 @@ export function CreateObjectForm({
 
   return (
     <div className="max-w-2xl space-y-4">
-      <Link href={backHref} className="text-sm text-muted hover:text-text">
-        ← back
-      </Link>
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight">{TITLES[kind]}</h1>
+      <PageHeader
+        kind={`${kind}s`}
+        title={TITLES[kind]}
+        actions={
         <Button
           variant="secondary"
           onClick={mode === "json" ? toForm : toJson}
@@ -155,7 +154,8 @@ export function CreateObjectForm({
         >
           {mode === "json" ? "Edit as form" : "Edit as JSON"}
         </Button>
-      </div>
+        }
+      />
 
       <div className="space-y-1">
         <label htmlFor="name" className="block text-sm text-muted">

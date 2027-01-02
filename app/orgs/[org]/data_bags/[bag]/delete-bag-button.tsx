@@ -2,7 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { ActionResult } from "@/lib/cinc/action";
 
@@ -13,7 +14,7 @@ function explain(error: string): string {
 }
 
 /**
- * Deletes an entire data bag. The warning is explicit that this removes every
+ * The data bag page's menu, which deletes the entire bag. The warning is explicit that this removes every
  * item in the bag, since the server cascades the delete and it can't be undone.
  */
 export function DeleteBagButton({
@@ -53,13 +54,24 @@ export function DeleteBagButton({
           {error}
         </span>
       )}
-      <Button
-        variant="danger"
-        onClick={() => setConfirming(true)}
-        disabled={pending}
-      >
-        {pending ? "Deleting…" : "Delete data bag"}
-      </Button>
+      {pending && (
+        <span role="status" className="text-sm text-muted">
+          Deleting…
+        </span>
+      )}
+      <ActionMenu
+        label={`More actions for ${bag}`}
+        variant="secondary"
+        items={[
+          {
+            label: "Delete data bag",
+            icon: Trash2,
+            danger: true,
+            disabled: pending,
+            onSelect: () => setConfirming(true),
+          },
+        ]}
+      />
       <ConfirmDialog
         open={confirming}
         title={`Delete data bag ${bag}?`}

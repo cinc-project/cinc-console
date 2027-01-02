@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => usePathnameMock() }));
 test("calls the org home Dashboard", () => {
   setPath("/orgs/acme");
   render(<Breadcrumbs />);
-  expect(screen.getByRole("navigation")).toHaveTextContent("acme/Dashboard");
+  expect(screen.getByRole("navigation")).toHaveTextContent("acmeDashboard");
   expect(screen.getByText("Dashboard")).toHaveAttribute("aria-current", "page");
 });
 
@@ -71,7 +71,22 @@ test("does not link the structural 'users' segment under members", () => {
   setPath("/orgs/acme/members/users/bob");
   render(<Breadcrumbs />);
   expect(screen.queryByRole("link", { name: "users" })).not.toBeInTheDocument();
-  expect(screen.getByText("users")).toBeInTheDocument();
+  expect(screen.getByText("Users")).toBeInTheDocument();
+});
+
+test.each([
+  ["/orgs/acme/members/groups/users", "users"],
+  ["/orgs/acme/data_bags/new/groups", "groups"],
+  ["/orgs/acme/permissions/groups/users", "users"],
+  ["/orgs/acme/roles/bootstrap", "bootstrap"],
+  ["/orgs/acme/roles/new", "New"],
+  ["/orgs/acme/nodes/bootstrap", "Bootstrap"],
+])("keeps an object's own name and labels only route words: %s", (path, label) => {
+  setPath(path);
+  render(<Breadcrumbs />);
+  expect(screen.getByRole("navigation").querySelector('[aria-current="page"]')).toHaveTextContent(
+    new RegExp(`^${label}$`),
+  );
 });
 
 test("does not link the kind under permissions, but links the overview", () => {

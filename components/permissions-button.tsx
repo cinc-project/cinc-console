@@ -1,5 +1,6 @@
 "use client";
 
+import { ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { buttonClass } from "./ui/button";
 import { Tooltip } from "./ui/tooltip";
@@ -14,6 +15,7 @@ export function PermissionsButton({ href, denied }: { href: string; denied?: str
     return (
       // nosemgrep: js-open-redirect -- same-origin path
       <Link href={href} className={buttonClass("secondary")}>
+        <ShieldCheck aria-hidden="true" className="h-4 w-4" />
         Permissions
       </Link>
     );
@@ -28,6 +30,7 @@ export function PermissionsButton({ href, denied }: { href: string; denied?: str
           aria-describedby={describedBy}
           className={buttonClass("secondary")}
         >
+          <ShieldCheck aria-hidden="true" className="h-4 w-4" />
           Permissions
         </span>
       )}

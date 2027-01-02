@@ -2,7 +2,8 @@
 
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { Trash2 } from "lucide-react";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { ActionResult } from "@/lib/cinc/action";
 import type { ClientKeptReason } from "@/lib/node-delete";
@@ -87,14 +88,16 @@ export function NodeDeleteButton({
 
   return (
     <>
-      <Button
+      <ActionMenu
+        label={`More actions for ${name}`}
         variant="secondary"
-        className="flex-1 border-danger/40 text-danger hover:border-danger"
-        onClick={() => setOpen(true)}
-        disabled={pending}
-      >
-        {pending ? "Deleting…" : "Delete"}
-      </Button>
+        items={[{ label: "Delete node", icon: Trash2, danger: true, disabled: pending, onSelect: () => setOpen(true) }]}
+      />
+      {pending && (
+        <p role="status" className="basis-full text-sm text-muted">
+          Deleting…
+        </p>
+      )}
       {error && (
         <p role="alert" className="basis-full text-sm text-danger">
           {error}

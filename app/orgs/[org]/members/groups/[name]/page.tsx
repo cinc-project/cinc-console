@@ -28,6 +28,7 @@ export default async function GroupDetail({
   }
   return (
     <ObjectEditor
+      kind="groups"
       name={name}
       initialJson={JSON.stringify(res.data, null, 2)}
       details={

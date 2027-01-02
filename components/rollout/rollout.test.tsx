@@ -5,7 +5,6 @@ import { axe } from "@/test/axe";
 import { rolloutOf, type PolicyNode } from "@/lib/cinc/rollout";
 import { compareLocks, parsePolicyLock } from "@/lib/cinc/policy-lock";
 import type { ActionResult } from "@/lib/cinc/action";
-import { DeleteGroupButton } from "./delete-group-button";
 import { LockComparisonView } from "./lock-comparison";
 import { LockDetails } from "./lock-details";
 import { PinnedPolicy } from "./pinned-policy";
@@ -227,17 +226,6 @@ describe("PinnedPolicy", () => {
     const { container } = renderIt();
     expect(await axe(container)).toHaveNoViolations();
   });
-});
-
-it("deletes a group after confirming and returns to the list", async () => {
-  const onDelete = vi.fn(async () => ({ ok: true as const }));
-  render(<DeleteGroupButton org="acme" group="production" pins={2} onDelete={onDelete} />);
-  await userEvent.click(screen.getByRole("button", { name: "Delete group" }));
-  const dialog = screen.getByRole("dialog", { name: /delete policy group production/i });
-  expect(dialog).toHaveTextContent("unpins all 2 of its policies");
-  await userEvent.click(within(dialog).getByRole("button", { name: "Delete group" }));
-  expect(onDelete).toHaveBeenCalled();
-  expect(push).toHaveBeenCalledWith("/orgs/acme/policy_groups");
 });
 
 describe("locks", () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Copy } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -21,6 +22,7 @@ export function CopyText({ value, label }: { value: string; label: string }) {
           }
         }}
       >
+        {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}
         {copied ? "Copied" : "Copy"}
       </Button>
       <span role="status" className="sr-only">

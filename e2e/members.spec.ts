@@ -14,8 +14,8 @@ test("an admin cancels an invitation", async ({ page }) => {
   await expect(page.getByLabel("Username to invite")).toBeFocused();
   await page.getByRole("button", { name: `Cancel invitation for ${INVITEE.username}` }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Cancel invitation" }).click();
-  await expect(page.getByText("No pending invitations.")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Pending invitations" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Pending invitations" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Users" })).toBeFocused();
 });
 
 test("an admin invites a user, who accepts and joins the org", async ({ page, context }) => {
@@ -57,7 +57,7 @@ test("an admin invites a user, who accepts and joins the org", async ({ page, co
   await page.goto(`/orgs/${ORG}/members`);
   const users = page.getByRole("table", { name: "Users, sortable by username" });
   await expect(users.getByRole("row", { name: new RegExp(`^${INVITEE.username}\\s+Member`) })).toBeVisible();
-  await expect(page.getByText("No pending invitations.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pending invitations" })).toHaveCount(0);
 });
 
 test("removing the org's only admin is refused with an explanation", async ({ page }) => {

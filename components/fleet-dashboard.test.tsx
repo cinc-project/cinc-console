@@ -69,9 +69,9 @@ const rowFor = (name: string) =>
 describe("FleetDashboard", () => {
   it("shows four tiles with their breakdowns", () => {
     renderDashboard();
-    const recent = screen.getByRole("button", { name: /Checked in · last hour/ });
+    const recent = screen.getByRole("button", { name: /^Checked in/ });
     expect(recent).toHaveTextContent("2"); // web01 + k8s-2
-    expect(recent).toHaveTextContent("of 4 nodes");
+    expect(recent).toHaveTextContent("Of 4, in the last hour");
     expect(screen.getByRole("button", { name: /Missing/ })).toHaveTextContent(
       "1 never",
     );
@@ -103,7 +103,7 @@ describe("FleetDashboard", () => {
   it("filters the list by the recent tile", async () => {
     renderDashboard();
     await userEvent.click(
-      screen.getByRole("button", { name: /Checked in · last hour/ }),
+      screen.getByRole("button", { name: /^Checked in/ }),
     );
     expect(screen.getByText("Checked in within the hour")).toBeInTheDocument();
     expect(table().queryByRole("link", { name: "nas01" })).not.toBeInTheDocument();
@@ -168,7 +168,7 @@ describe("FleetDashboard with client contact", () => {
     renderIt();
     expect(screen.getByRole("button", { name: /Runs likely failing/ })).toHaveTextContent("1");
     expect(screen.getByRole("button", { name: /Offline/ })).toHaveTextContent(
-      "No contact and no check-in",
+      "No contact or check‑in",
     );
     expect(within(rowFor("db-02")).getByText("Runs likely failing")).toBeInTheDocument();
     expect(within(rowFor("old-01")).getByText("Offline")).toBeInTheDocument();

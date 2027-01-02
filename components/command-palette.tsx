@@ -1,5 +1,8 @@
 "use client";
 
+import { ObjectIcon } from "@/components/ui/object-icon";
+import { Search } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Org } from "@/lib/cinc/orgs";
@@ -7,7 +10,7 @@ import { NAV } from "@/lib/nav";
 import { IconSearch } from "@/components/ui/icons";
 import { searchOrgObjects, type PaletteObject } from "@/lib/palette-search";
 
-type Command = { id: string; label: string; hint?: string; href: string };
+type Command = { id: string; icon: string; label: string; hint?: string; href: string };
 
 /**
  * ⌘K / Ctrl-K command palette: a keyboard-first jump to any section of the
@@ -39,6 +42,7 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
   const baseCommands = useMemo<Command[]>(() => {
     const sections: Command[] = NAV.map((n) => ({
       id: `nav-${n.slug}`,
+      icon: n.slug,
       label: n.label,
       hint: "Section",
       href: `/orgs/${encodeURIComponent(org)}/${n.slug}`,
@@ -47,12 +51,14 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
       .filter((o) => o.name !== org)
       .map((o) => ({
         id: `org-${o.name}`,
+        icon: "organization",
         label: `Switch to ${o.full_name ?? o.name}`,
         hint: "Organization",
         href: `/orgs/${encodeURIComponent(o.name)}`,
       }));
     const profile: Command = {
       id: "profile",
+      icon: "users",
       label: "Profile",
       hint: "Account",
       href: "/profile",
@@ -65,6 +71,7 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
     () =>
       (objects ?? []).map((o) => ({
         id: `obj-${o.kind}-${o.name}`,
+        icon: o.kind,
         label: o.name,
         hint: o.label,
         href: `/orgs/${encodeURIComponent(org)}/${o.kind}/${encodeURIComponent(o.name)}`,
@@ -159,7 +166,7 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
         type="button"
         onClick={openPalette}
         aria-keyshortcuts="Meta+K Control+K"
-        className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-border bg-bg text-xs text-muted hover:border-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link sm:h-auto sm:w-auto sm:px-2 sm:py-1"
+        className="inline-flex h-10 w-10 items-center justify-center gap-2 rounded-md border border-border bg-bg text-xs text-muted hover:border-muted hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link sm:h-9 sm:w-64 sm:justify-start sm:px-3 sm:text-sm"
       >
         {/* Phones get a search icon; the "Jump to…" text stays in the
             accessible name either way. It must start the name (WCAG 2.5.3
@@ -167,7 +174,8 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
         <span aria-hidden="true" className="sm:hidden">
           <IconSearch />
         </span>
-        <span className="sr-only sm:not-sr-only">Jump to…</span>{" "}
+        <Search aria-hidden="true" className="hidden h-4 w-4 sm:block" />
+        <span className="sr-only sm:not-sr-only sm:flex-1 sm:text-left">Jump to…</span>{" "}
         <span className="sr-only">(command palette)</span>
         <kbd
           aria-hidden="true"
@@ -176,7 +184,8 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
           ⌘K
         </kbd>
       </button>
-      {open && (
+      {/* In <body>: the header's backdrop-filter would confine the overlay to it. */}
+      {open && createPortal(
         <CommandPaletteOverlay
           inputRef={inputRef}
           query={query}
@@ -188,7 +197,8 @@ export function CommandPalette({ org, orgs }: { org: string; orgs: Org[] }) {
           onKeyDown={onKeyDown}
           run={run}
           close={() => setOpen(false)}
-        />
+        />,
+        document.body,
       )}
     </>
   );
@@ -242,6 +252,7 @@ function CommandPaletteOverlay({
         aria-label="Command palette"
         className="relative z-10 w-full max-w-lg overflow-hidden rounded-lg border border-border bg-surface shadow-xl"
       >
+        <Search aria-hidden="true" className="absolute left-4 top-3.5 h-4 w-4 text-muted" />
         <input
           ref={inputRef}
           type="text"
@@ -254,7 +265,7 @@ function CommandPaletteOverlay({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={onKeyDown}
-          className="w-full border-b border-border bg-transparent px-4 py-3 text-sm text-text placeholder:text-muted focus-visible:outline-none"
+          className="w-full border-b border-border bg-transparent py-3 pl-11 pr-4 text-sm text-text placeholder:text-muted focus-visible:outline-none"
         />
         <ul
           id="command-results"
@@ -281,7 +292,10 @@ function CommandPaletteOverlay({
                   : "text-muted")
               }
             >
-              <span>{cmd.label}</span>
+              <span className="flex min-w-0 items-center gap-2.5">
+                <ObjectIcon kind={cmd.icon} />
+                <span className="truncate">{cmd.label}</span>
+              </span>
               {cmd.hint && <span className="text-xs text-muted">{cmd.hint}</span>}
             </li>
           ))}

@@ -80,4 +80,18 @@ describe("empty state", () => {
     expect(screen.queryByRole("region", { name: "empty" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /prod/ })).toBeInTheDocument();
   });
+
+  it("shows extra columns, with a dash where nothing is known", () => {
+    render(
+      <ResourceTable
+        title="Environments"
+        names={["production", "qa"]}
+        basePath="/b"
+        columns={[{ label: "Nodes", cells: { production: 0, qa: null } }]}
+      />,
+    );
+    expect(screen.getByRole("columnheader", { name: "Nodes" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "production" }).closest("tr")).toHaveTextContent("production0");
+    expect(screen.getByRole("link", { name: "qa" }).closest("tr")).toHaveTextContent("qa—");
+  });
 });

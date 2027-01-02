@@ -18,12 +18,14 @@ test("pages with wide tables reflow at 320px", async ({ page }) => {
   }
 });
 
-test("rollout, search and cookbook pages reflow at 320px", async ({ page }) => {
+// 768px is where the sidebar appears, so it's the tightest fit for a wide table.
+for (const size of [320, 768]) test(`rollout, search and cookbook pages reflow at ${size}px`, async ({ page }) => {
   await login(page, ADMIN);
-  await page.setViewportSize({ width: 320, height: 640 });
+  await page.setViewportSize({ width: size, height: 640 });
   for (const path of [
     `/orgs/${ORG}`,
     `/orgs/${ORG}/nodes`,
+    `/orgs/${ORG}/nodes/seed-web01`,
     `/orgs/${ORG}/clients`,
     `/orgs/${ORG}/cookbooks/nginx`,
     `/orgs/${ORG}/policies/web-app`,
@@ -40,6 +42,16 @@ test("rollout, search and cookbook pages reflow at 320px", async ({ page }) => {
     await expect(page.getByRole("heading").first()).toBeAttached();
     await page.waitForLoadState("networkidle");
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(width, path).toBeLessThanOrEqual(320);
+    expect(width, path).toBeLessThanOrEqual(size);
   }
+});
+
+test("a row's menu isn't cut off by the table it is in", async ({ page }) => {
+  await login(page, ADMIN);
+  await page.goto(`/orgs/${ORG}/policies/web-app`);
+  await page.getByRole("button", { name: /^More actions for revision/ }).last().click();
+  // Playwright's trial click fails if anything covers or clips the item.
+  const item = page.getByRole("button", { name: "Delete revision" });
+  await expect(item).toBeInViewport({ ratio: 1 });
+  await item.click({ trial: true });
 });

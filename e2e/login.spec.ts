@@ -28,6 +28,7 @@ test("a wrong password shows an alert and stays on /login", async ({ page }) => 
 
 test("signing out clears the session", async ({ page }) => {
   await login(page, ADMIN);
+  await page.getByRole("button", { name: /account menu/ }).click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login/);
 

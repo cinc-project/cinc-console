@@ -34,7 +34,7 @@ export function DetailRow({
     >
       <h2
         id={id}
-        className="col-span-2 pt-0.5 text-xs font-medium uppercase tracking-wide text-muted sm:col-span-1"
+        className="col-span-2 pt-0.5 text-sm font-medium text-muted-strong sm:col-span-1"
       >
         {label}
       </h2>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,7 @@ export function NewGroupButton({
           setOpen(true);
         }}
       >
+        <Plus aria-hidden="true" className="h-4 w-4" />
         New group
       </Button>
       {open && (

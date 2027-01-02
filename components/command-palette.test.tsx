@@ -44,8 +44,8 @@ test("filters as you type and navigates on Enter", async () => {
 test("arrow keys move the active option and Enter runs it", async () => {
   render(<CommandPalette org="acme" orgs={orgs} />);
   await userEvent.click(screen.getByRole("button", { name: /command palette/i }));
-  await userEvent.keyboard("{ArrowDown}{Enter}"); // first -> second section = Roles
-  expect(push).toHaveBeenCalledWith("/orgs/acme/roles");
+  await userEvent.keyboard("{ArrowDown}{Enter}"); // first -> second section
+  expect(push).toHaveBeenCalledWith("/orgs/acme/environments");
 });
 
 test("jumps to an object by name once you type", async () => {

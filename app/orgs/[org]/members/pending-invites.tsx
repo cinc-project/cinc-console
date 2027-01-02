@@ -67,7 +67,7 @@ function CancelInviteButton({ item }: { item: InviteItem }) {
 export function PendingInvites({ items }: { items: InviteItem[] }) {
   const sorted = [...items].sort((a, b) => a.username.localeCompare(b.username));
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
       <table className="w-full text-sm">
         <caption className="sr-only">Pending invitations</caption>
         <thead>

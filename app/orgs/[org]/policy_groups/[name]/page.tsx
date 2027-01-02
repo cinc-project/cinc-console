@@ -17,7 +17,6 @@ import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { permissionsDenied } from "@/lib/cinc/acl-access";
 import { ObjectEditor } from "@/components/object-editor";
 import { PolicyGroupNodes } from "@/components/details/policy-group-nodes";
-import { DeleteGroupButton } from "@/components/rollout/delete-group-button";
 import { PinnedPolicy } from "@/components/rollout/pinned-policy";
 import { Section } from "@/components/ui/section";
 import { deletePolicyGroupAction, removePolicyFromGroupAction } from "../actions";
@@ -53,17 +52,24 @@ export default async function PolicyGroupDetail({
   const unpinned = allNodes?.filter((n) => n.policyName === null || !pinned.has(n.policyName)) ?? [];
   return (
     <ObjectEditor
+      kind="policy_groups"
       name={name}
       initialJson={JSON.stringify(res.data, null, 2)}
-      hideBack
-      actions={
-        <DeleteGroupButton
-          org={org}
-          group={name}
-          pins={pins.length}
-          onDelete={deletePolicyGroupAction.bind(null, org, name)}
-        />
-      }
+      onDelete={deletePolicyGroupAction.bind(null, org, name)}
+      deletion={{
+        label: "Delete group",
+        title: `Delete policy group ${name}?`,
+        confirmLabel: "Delete group",
+        body: (
+          <>
+            This deletes <span className="font-mono">{name}</span>
+            {pins.length > 0 &&
+              ` and unpins ${pins.length === 1 ? "its policy" : `all ${pins.length} of its policies`}`}
+            . Nodes in the group can&apos;t fetch a policy until one is promoted or pushed to it
+            again. Policies and their revisions are kept.
+          </>
+        ),
+      }}
       details={
         <div className="space-y-4">
           {pins.length === 0 && (

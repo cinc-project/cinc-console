@@ -1,5 +1,8 @@
 "use client";
 
+import { Braces, Copy, GitCompare, Trash2 } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
+import { ActionMenu, type MenuItem } from "@/components/ui/action-menu";
 import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -36,7 +39,7 @@ export function ObjectEditor({
   title,
   description,
   actions,
-  hideBack = false,
+  kind,
   titleIcon,
   initialJson,
   details,
@@ -50,16 +53,17 @@ export function ObjectEditor({
   permissionsDenied,
   readOnly = false,
   inUse,
+  deletion,
   mayBeEncrypted = false,
 }: {
   name: string;
   /** Shown as the heading instead of `name`, e.g. a shortened revision id. */
   title?: ReactNode;
   description?: ReactNode;
-  /** The page's own header actions, after the built-in ones. */
+  /** The page's own header actions. */
   actions?: ReactNode;
-  /** For pages whose breadcrumb is enough. */
-  hideBack?: boolean;
+  /** What sort of object it is, for its icon. */
+  kind?: string;
   /** Optional glyph shown to the left of the name (e.g. a node's platform). */
   titleIcon?: ReactNode;
   initialJson: string;
@@ -73,7 +77,7 @@ export function ObjectEditor({
   onDelete?: () => Promise<ActionResult>;
   /**
    * Create a copy under a new name. Given the new name and the saved object's
-   * JSON; the action injects the name. When set, a Duplicate button appears —
+   * JSON; the action injects the name. When set, the menu offers Duplicate —
    * even in read-only views, since duplicating is a create, not an edit.
    */
   onDuplicate?: (name: string, json: string) => Promise<ActionResult>;
@@ -89,6 +93,8 @@ export function ObjectEditor({
   readOnly?: boolean;
   /** What still uses the object; the delete dialog warns about it. */
   inUse?: InUse;
+  /** What deleting this kind of object does, in place of the plain wording. */
+  deletion?: { label: string; title: string; confirmLabel: string; body: ReactNode };
   /** A data bag item: warn before replacing an encrypted value. */
   mayBeEncrypted?: boolean;
 }) {
@@ -196,75 +202,56 @@ export function ObjectEditor({
     });
   }
 
+  const menu: Array<MenuItem | "separator"> = [];
+  if (onDuplicate) {
+    menu.push({
+      label: "Duplicate",
+      icon: Copy,
+      disabled: pending,
+      onSelect: () => {
+        setDupError(null);
+        setDuplicating(true);
+      },
+    });
+  }
+  if (onDelete) {
+    if (menu.length) menu.push("separator");
+    menu.push({ label: deletion?.label ?? "Delete", icon: Trash2, danger: true, disabled: pending, onSelect: () => setConfirmDelete(true) });
+  }
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="space-y-1">
-          {!hideBack && (
-            <Link
-              href={backHref}
-              className="inline-flex items-center gap-1 text-sm text-muted hover:text-link"
-            >
-              <span aria-hidden="true">←</span> Back
-            </Link>
-          )}
-          <div className="flex items-center gap-2">
-            {titleIcon}
-            <h1 className="break-all font-mono text-2xl font-semibold tracking-tight">
-              {title ?? name}
-            </h1>
-          </div>
-          {description && <p className="text-sm text-muted">{description}</p>}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {compareHref && (
-            <Link href={compareHref} className={buttonClass("secondary")}>
-              Compare
-            </Link>
-          )}
-          {permissionsHref && (
-            <PermissionsButton href={permissionsHref} denied={permissionsDenied} />
-          )}
-          {details && (
-            <Button
-              variant="secondary"
-              onClick={() => setMode(showingJson ? "details" : "json")}
-            >
-              {showingJson ? "View details" : readOnly ? "View JSON" : "Edit JSON"}
-            </Button>
-          )}
-          {/* Duplicate is a create, so it's offered even in read-only views. */}
-          {onDuplicate && (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setDupError(null);
-                setDuplicating(true);
-              }}
-              disabled={pending}
-            >
-              Duplicate
-            </Button>
-          )}
-          {/* Delete is allowed even in read-only views — you can't edit the
-              JSON but you can still remove the object. */}
-          {onDelete && (
-            <Button
-              variant="danger"
-              onClick={() => setConfirmDelete(true)}
-              disabled={pending}
-            >
-              Delete
-            </Button>
-          )}
-          {actions}
-          {!readOnly && onSave && showingJson && (
-            <Button onClick={requestSave} disabled={pending || !valid}>
-              {pending ? "Saving…" : "Save"}
-            </Button>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        kind={kind}
+        leading={titleIcon}
+        title={title ?? name}
+        titleClassName="break-all font-mono"
+        description={description}
+        actions={
+          <>
+            {compareHref && (
+              <Link href={compareHref} className={buttonClass("secondary")}>
+                <GitCompare aria-hidden="true" className="h-4 w-4" />
+                Compare
+              </Link>
+            )}
+            {actions}
+            {permissionsHref && <PermissionsButton href={permissionsHref} denied={permissionsDenied} />}
+            {details && (
+              <Button variant="secondary" onClick={() => setMode(showingJson ? "details" : "json")}>
+                <Braces aria-hidden="true" className="h-4 w-4" />
+                {showingJson ? "View details" : readOnly ? "View JSON" : "Edit JSON"}
+              </Button>
+            )}
+            {!readOnly && onSave && showingJson && (
+              <Button onClick={requestSave} disabled={pending || !valid}>
+                {pending ? "Saving…" : "Save"}
+              </Button>
+            )}
+            {menu.length > 0 && <ActionMenu label={`More actions for ${name}`} variant="secondary" items={menu} />}
+          </>
+        }
+      />
 
       {status && (
         <p
@@ -288,15 +275,19 @@ export function ObjectEditor({
 
       <ConfirmDialog
         open={confirmDelete}
-        title={`Delete ${name}?`}
-        confirmLabel={inUse ? "Delete anyway" : "Delete"}
+        title={deletion?.title ?? `Delete ${name}?`}
+        confirmLabel={deletion?.confirmLabel ?? (inUse ? "Delete anyway" : "Delete")}
         confirmVariant="danger"
         onConfirm={remove}
         onCancel={() => setConfirmDelete(false)}
       >
         {inUse && <InUseWarning inUse={inUse} />}
-        This permanently deletes <span className="font-mono">{name}</span> from
-        the server. This cannot be undone.
+        {deletion?.body ?? (
+          <>
+            This permanently deletes <span className="font-mono">{name}</span> from
+            the server. This cannot be undone.
+          </>
+        )}
       </ConfirmDialog>
 
       {duplicating && (

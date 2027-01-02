@@ -1,5 +1,6 @@
 "use client";
 
+import { Link2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "./button";
 
@@ -19,6 +20,7 @@ export function CopyLinkButton() {
 
   return (
     <Button variant="secondary" onClick={copyLink}>
+      <Link2 aria-hidden="true" className="h-4 w-4" />
       <span role="status">{copied ? "Link copied" : "Copy link"}</span>
     </Button>
   );

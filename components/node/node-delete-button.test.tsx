@@ -23,7 +23,8 @@ async function openDialog(pairedClient: "deletable" | "forbidden" | null, onDele
       onDelete={onDelete}
     />,
   );
-  await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+  await userEvent.click(screen.getByRole("button", { name: "More actions for web01" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete node" }));
   return { ...utils, onDelete };
 }
 

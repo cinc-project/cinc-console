@@ -100,7 +100,7 @@ export function NewOrganizationForm({
       <Link href="/orgs" className="inline-block pb-1 text-sm text-link hover:underline">
         ← Organizations
       </Link>
-      <h1 className="text-xl font-semibold tracking-tight">New organization</h1>
+      <h1 className="text-2xl font-semibold leading-8 tracking-tight">New organization</h1>
       <Section title="Details">
         <div className="space-y-1.5">
           <label htmlFor={`${id}-full`} className="block text-sm text-muted">

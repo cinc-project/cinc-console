@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/ui/page-header";
 import { useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { Button, buttonClass } from "@/components/ui/button";
@@ -148,7 +149,7 @@ export function NewUserForm({
   if (created) {
     return (
       <div className="max-w-2xl space-y-4">
-        <h1 className="text-xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-semibold leading-8 tracking-tight">
           User <span className="font-mono">{created.name}</span> created
         </h1>
         <p role="status" className="text-sm text-text">
@@ -186,10 +187,7 @@ export function NewUserForm({
 
   return (
     <form onSubmit={submit} className="max-w-2xl space-y-4">
-      <Link href={base} className="text-sm text-muted hover:text-text">
-        ← back
-      </Link>
-      <h1 className="text-xl font-semibold tracking-tight">New user</h1>
+      <PageHeader kind="users" title="New user" />
       <p className="text-sm text-muted">
         Users belong to the whole server, not one organization. Only the
         superuser or a server administrator can create them.

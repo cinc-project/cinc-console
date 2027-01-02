@@ -5,7 +5,7 @@ import { scan } from "./axe";
 test("finds nodes by filter and by query, and exports them", async ({ page }) => {
   await login(page, ADMIN);
   await page.goto(`/orgs/${ORG}/nodes`);
-  await page.getByRole("button", { name: "+ Add filter" }).click();
+  await page.getByRole("button", { name: "Add filter" }).click();
   await scan(page);
   await page.getByRole("button", { name: "Policy group", exact: true }).click();
   await page.getByLabel("Policy group", { exact: true }).fill("production");

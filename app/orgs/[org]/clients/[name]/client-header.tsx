@@ -1,5 +1,7 @@
 "use client";
 
+import { Braces, Trash2 } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
 import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { PermissionsButton } from "@/components/permissions-button";
@@ -69,24 +71,28 @@ export function ClientHeader({
 
   return (
     <>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1">
-          <h1 className="break-words font-mono text-2xl font-semibold tracking-tight">{name}</h1>
-          <div className="flex flex-wrap items-center gap-2">
+      <PageHeader
+        kind="clients"
+        title={name}
+        titleClassName="break-all font-mono"
+        description={
+          <span className="flex flex-wrap items-center gap-2">
             <Badge tone={validator ? "warn" : "muted"}>{validator ? "Validator" : "Client"}</Badge>
             {admin && <Badge tone="primary">Admin</Badge>}
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
+          </span>
+        }
+        actions={
+          <>
           <PermissionsButton href={permissionsHref} denied={permissionsDenied} />
           <ActionMenu
             label={`More actions for ${name}`}
             variant="secondary"
             items={[
-              { label: showJson ? "Hide JSON" : "View JSON", onSelect: () => setShowJson((s) => !s) },
+              { icon: Braces, label: showJson ? "Hide JSON" : "View JSON", onSelect: () => setShowJson((s) => !s) },
               "separator",
               {
                 label: "Delete client",
+                icon: Trash2,
                 hint: validator
                   ? "Bootstrapping with its key stops working"
                   : "Anything signing as it stops working",
@@ -96,8 +102,9 @@ export function ClientHeader({
               },
             ]}
           />
-        </div>
-      </div>
+          </>
+        }
+      />
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}

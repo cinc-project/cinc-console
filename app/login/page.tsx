@@ -9,21 +9,12 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col">
-      <main className="flex flex-1 items-center justify-center p-6">
+      <main className="flex flex-1 items-center justify-center bg-[radial-gradient(40rem_24rem_at_50%_22%,rgb(124_39_255/0.16),transparent)] p-6">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex flex-col items-center text-center">
-            <div className="mb-4 rounded-2xl bg-white px-6 py-5 shadow-lg shadow-black/30">
-              <Image
-                src="/cinc/logo.png"
-                alt="Cinc"
-                width={84}
-                height={94}
-                priority
-                unoptimized
-              />
-            </div>
-            <h1 className="text-lg font-medium tracking-tight text-text">console</h1>
-            <p className="mt-1 text-sm text-muted">Sign in to your Cinc Server</p>
+            <Image src="/cinc/logo-icon.png" alt="" width={56} height={56} priority unoptimized className="mb-5" />
+            <h1 className="text-2xl font-semibold tracking-tight text-text">Sign in to Cinc Console</h1>
+            <p className="mt-1.5 text-sm text-muted">Use your Cinc Server username and password.</p>
           </div>
           <Suspense fallback={null}>
             <LoginForm />

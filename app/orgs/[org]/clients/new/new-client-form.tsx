@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/ui/page-header";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
@@ -47,7 +48,7 @@ export function NewClientForm({
   if (created) {
     return (
       <div className="max-w-2xl space-y-4">
-        <h1 className="text-xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-semibold leading-8 tracking-tight">
           Client <span className="font-mono">{created.name}</span> created
         </h1>
 
@@ -71,13 +72,7 @@ export function NewClientForm({
 
   return (
     <form onSubmit={submit} className="max-w-2xl space-y-4">
-      <Link
-        href={`/orgs/${encodeURIComponent(org)}/clients`}
-        className="text-sm text-muted hover:text-text"
-      >
-        ← back
-      </Link>
-      <h1 className="text-xl font-semibold tracking-tight">New client</h1>
+      <PageHeader kind="clients" title="New client" />
 
       <div className="space-y-1">
         <label htmlFor="client-name" className="block text-sm text-muted">

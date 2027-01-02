@@ -1,3 +1,4 @@
+import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Section } from "@/components/ui/section";
@@ -66,21 +67,30 @@ const toneClass: Record<Tone, string> = {
 
 export function Badge({
   tone = "muted",
+  status = false,
   children,
 }: {
   tone?: Tone;
+  /** A health state: adds the tone's icon. */
+  status?: boolean;
   children: ReactNode;
 }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium",
         toneClass[tone],
       )}
     >
+      {status && <StatusGlyph tone={tone} />}
       {children}
     </span>
   );
+}
+
+function StatusGlyph({ tone }: { tone: Tone }) {
+  const Icon = { success: CheckCircle2, warn: AlertTriangle, danger: XCircle, muted: null, primary: null }[tone];
+  return Icon && <Icon aria-hidden="true" className="h-3 w-3" strokeWidth={2.25} />;
 }
 
 /**
@@ -163,7 +173,7 @@ export function RunList({ items }: { items: unknown }) {
           >
             {i + 1}.
           </span>
-          <span className="font-mono text-xs text-text">
+          <span className="min-w-0 font-mono text-xs text-text [overflow-wrap:anywhere]">
             {typeof item === "string" || typeof item === "number"
               ? String(item)
               : JSON.stringify(item)}

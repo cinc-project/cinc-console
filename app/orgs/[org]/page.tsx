@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/ui/page-header";
 import { orgTitle } from "@/lib/page-title";
 import { Suspense } from "react";
 import { FleetDashboard } from "@/components/fleet-dashboard";
@@ -34,8 +35,7 @@ export default async function OrgDashboard({
 
   return (
     <div className="space-y-4">
-      {/* The breadcrumb shows it; the heading is for screen readers. */}
-      <h1 className="sr-only">Dashboard</h1>
+      <PageHeader kind="dashboard" title="Dashboard" description={`The health of every node in ${org}.`} />
       <Suspense
         fallback={
           <Suspense fallback={<DashboardSkeleton />}>

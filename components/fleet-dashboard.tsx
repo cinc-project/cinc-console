@@ -1,5 +1,8 @@
 "use client";
 
+import { NoNodes } from "@/components/node-search/no-nodes";
+import { PlatformBreakdown } from "@/components/platform-breakdown";
+import { Activity, AlertTriangle, CircleSlash, History, Unplug, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -233,13 +236,19 @@ export function FleetDashboard({
   const toggle = (f: Exclude<Filter, null>) =>
     setFilter((cur) => (cur === f ? null : f));
 
+  if (snapshot?.nodes.length === 0 && !error) {
+    const base = `/orgs/${encodeURIComponent(org)}/nodes`;
+    return <NoNodes header={false} createHref={`${base}/new`} bootstrapHref={`${base}/bootstrap`} />;
+  }
+
   return (
     <div className="space-y-4">
       {/* Stat tiles — each filters the node list below */}
       <div className={stats && stats.failing !== null ? TILE_GRID_5 : TILE_GRID}>
         <StatTile
-          label="Checked in · last hour"
-          help={stats ? `of ${stats.total} nodes` : "…"}
+          label="Checked in"
+          icon={Activity}
+          help={stats ? `Of ${stats.total}, in the last hour` : "…"}
           count={stats?.recent}
           tone="success"
           active={filter === "recent"}
@@ -248,6 +257,7 @@ export function FleetDashboard({
         {stats && stats.failing !== null && (
           <StatTile
             label="Runs likely failing"
+            icon={AlertTriangle}
             help="Contacting the server, not finishing"
             count={stats.failing}
             tone="warn"
@@ -257,6 +267,7 @@ export function FleetDashboard({
         )}
         <StatTile
           label={stats?.offline ? "Offline" : "Missing"}
+          icon={Unplug}
           help={<MissingHelp stats={stats} />}
           count={stats?.missing}
           tone="danger"
@@ -265,6 +276,7 @@ export function FleetDashboard({
         />
         <StatTile
           label="Unconfigured"
+          icon={CircleSlash}
           help={<UnconfiguredHelp stats={stats} />}
           count={stats?.unconfigured}
           tone="warn"
@@ -273,6 +285,7 @@ export function FleetDashboard({
         />
         <StatTile
           label="Outdated clients"
+          icon={History}
           help={<OutdatedHelp stats={stats} />}
           count={stats?.outdated}
           tone={outdatedTone(stats)}
@@ -281,7 +294,12 @@ export function FleetDashboard({
         />
       </div>
 
-      {stats && <CheckInHistogram counts={stats.checkIns} />}
+      {stats && (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]">
+          <CheckInHistogram counts={stats.checkIns} />
+          <PlatformBreakdown nodes={nodes} />
+        </div>
+      )}
 
       {/* Live status line + errors */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -541,6 +559,7 @@ function NodeCard({
 
 function StatTile({
   label,
+  icon: Icon,
   help,
   count,
   tone,
@@ -548,6 +567,7 @@ function StatTile({
   onClick,
 }: {
   label: string;
+  icon: LucideIcon;
   help: React.ReactNode;
   count: number | undefined;
   tone: "success" | "danger" | "warn" | "link";
@@ -573,7 +593,14 @@ function StatTile({
         active ? "border-link ring-1 ring-link" : "border-border hover:border-muted",
       )}
     >
-      <TileBody label={label} tone={toneText} value={count ?? "—"} help={help} />
+      <TileBody
+        label={label}
+        icon={<Icon aria-hidden="true" className={cn("h-4 w-4", count === 0 ? "text-muted" : toneText)} />}
+        // Nothing to worry about, so nothing to color.
+        tone={count === 0 ? "text-muted-strong" : toneText}
+        value={count ?? "—"}
+        help={help}
+      />
     </button>
   );
 }
@@ -612,7 +639,7 @@ function OutdatedHelp({ stats }: { stats?: FleetStats }) {
 /** Missing-tile subtext: the threshold, plus how many have never checked in. */
 function MissingHelp({ stats }: { stats?: FleetStats }) {
   if (!stats) return <>…</>;
-  if (stats.offline) return <>No contact and no check-in</>;
+  if (stats.offline) return <>No contact or check‑in</>;
   return (
     <>
       No check-in in 12 hours
@@ -678,7 +705,7 @@ function StatusChips({ node }: { node: NodeSummary }) {
     <ul className="flex flex-wrap gap-1">
       {shown.map((c) => (
         <li key={c.key} className="whitespace-nowrap">
-          <Badge tone={c.tone}>{c.label}</Badge>
+          <Badge status tone={c.tone}>{c.label}</Badge>
         </li>
       ))}
     </ul>

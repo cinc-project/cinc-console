@@ -9,13 +9,17 @@ import { PageHeader } from "@/components/ui/page-header";
 export function NoNodes({
   createHref,
   bootstrapHref,
+  header = true,
 }: {
   createHref: string;
   bootstrapHref: string;
+  header?: boolean;
 }) {
   return (
     <div className="space-y-4">
-      <PageHeader title="Nodes" />
+      {header && (
+        <PageHeader kind="nodes" title="Nodes" description="Every machine Cinc manages in this organization." />
+      )}
       <EmptyState
         illustration={<NodesIllustration />}
         title="No nodes yet"

@@ -2,7 +2,8 @@
 
 import { useState, useMemo, type ReactNode } from "react";
 import Link from "next/link";
-import { Input } from "./ui/input";
+import { Plus } from "lucide-react";
+import { SearchInput } from "./ui/search-input";
 import { Button, buttonClass } from "./ui/button";
 import { PageHeader } from "./ui/page-header";
 import { SortableTh } from "./ui/sortable";
@@ -27,7 +28,12 @@ export function ResourceTable({
   empty,
   builtIn = [],
   actions,
+  menu,
   contents,
+  columns = contents ? [{ label: "Contents", cells: contents }] : [],
+  kind,
+  description,
+  createLabel = "New",
 }: {
   title: string;
   names: string[];
@@ -44,8 +50,15 @@ export function ResourceTable({
   builtIn?: string[];
   /** More header buttons, before New. */
   actions?: ReactNode;
+  /** The "⋯" menu, last in the header. */
+  menu?: ReactNode;
   /** What to show in a Contents column, by name. */
   contents?: Record<string, ReactNode>;
+  /** More columns, each with its cells by object name. */
+  columns?: { label: string; cells: Record<string, ReactNode>; className?: string }[];
+  kind?: string;
+  description?: ReactNode;
+  createLabel?: string;
 }) {
   // An object's own name is set in mono, like every other detail page's.
   const titleClass = contents && "break-all font-mono";
@@ -75,7 +88,20 @@ export function ResourceTable({
   if (empty && names.every((n) => builtIn.includes(n))) {
     return (
       <div className="space-y-4">
-        <PageHeader title={title} titleClassName={titleClass} actions={actions} />
+        <PageHeader
+          kind={kind}
+          description={description}
+          title={title}
+          titleClassName={titleClass}
+          actions={
+            (actions || menu) && (
+              <>
+                {actions}
+                {menu}
+              </>
+            )
+          }
+        />
         {empty}
       </div>
     );
@@ -84,6 +110,8 @@ export function ResourceTable({
   return (
     <div className="space-y-4">
       <PageHeader
+        kind={kind}
+        description={description}
         title={title}
         titleClassName={titleClass}
         actions={
@@ -91,14 +119,16 @@ export function ResourceTable({
             {actions}
             {createHref && (
               <Link href={createHref} className={buttonClass()}>
-                New
+                <Plus aria-hidden="true" className="h-4 w-4" />
+                {createLabel}
               </Link>
             )}
+            {menu}
           </>
         }
       />
 
-      <Input
+      <SearchInput
         aria-label={`Filter ${title.toLowerCase()}`}
         placeholder={`Filter ${title.toLowerCase()}…`}
         value={q}
@@ -106,7 +136,7 @@ export function ResourceTable({
         className="max-w-xs"
       />
 
-      <div className="overflow-hidden rounded-lg border border-border">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         {names.length === 0 ? (
           <div className="p-4 text-sm text-muted">
             <p>No {title.toLowerCase()} in this organization yet.</p>
@@ -133,13 +163,13 @@ export function ResourceTable({
                   sortKey="name"
                   sort={sort}
                   onSort={setSort}
-                  className={contents && "w-1/2"}
+                  className={columns.length === 1 ? "w-1/2" : columns.length ? "w-1/4" : undefined}
                 />
-                {contents && (
-                  <th scope="col" className="px-4 py-2 font-medium">
-                    Contents
+                {columns.map((c) => (
+                  <th key={c.label} scope="col" className={cn("px-4 py-2 font-medium", c.className)}>
+                    {c.label}
                   </th>
-                )}
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -153,18 +183,17 @@ export function ResourceTable({
                       href={`${basePath}/${encodeURIComponent(name)}`}
                       className={cn(
                         "flex items-center justify-between gap-2 px-4 py-2.5 font-mono text-sm transition-colors",
-                        contents ? "text-link hover:underline" : "text-text hover:text-link",
+                        "text-link hover:underline",
                       )}
                     >
                       <span className="truncate">{name}</span>
-                      {!contents && (
-                        <span aria-hidden="true" className="text-muted">
-                          →
-                        </span>
-                      )}
                     </Link>
                   </td>
-                  {contents && <td className="px-4 py-2.5">{contents[name]}</td>}
+                  {columns.map((c) => (
+                    <td key={c.label} className={cn("px-4 py-2.5", c.className)}>
+                      {c.cells[name] ?? <span className="text-muted">—</span>}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

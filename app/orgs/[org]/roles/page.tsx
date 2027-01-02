@@ -1,3 +1,5 @@
+import { roleSummaries } from "@/lib/cinc/list-details";
+import { cellsFrom } from "@/lib/table-cells";
 import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -24,10 +26,30 @@ export default async function RolesPage({
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
   }
+  const names = Object.keys(res.data);
+  const about = await roleSummaries(user, org);
   return (
     <ResourceTable
+      kind="roles"
+      description="Reusable run lists and attributes you give to nodes."
+      createLabel="New role"
+      columns={
+        about
+          ? [
+              { label: "Description", cells: cellsFrom(names, (n) => about.get(n)?.description) },
+              {
+                label: "Run list",
+                className: "w-40 whitespace-nowrap",
+                cells: cellsFrom(names, (n) => {
+                  const entries = about.get(n)?.entries;
+                  return entries === undefined ? null : `${entries} ${entries === 1 ? "entry" : "entries"}`;
+                }),
+              },
+            ]
+          : []
+      }
       title="Roles"
-      names={Object.keys(res.data)}
+      names={names}
       basePath={base}
       createHref={`${base}/new`}
       empty={

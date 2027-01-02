@@ -1,3 +1,5 @@
+import { Avatar } from "@/components/ui/avatar";
+import { PageHeader } from "@/components/ui/page-header";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -47,10 +49,13 @@ export default async function ProfilePage() {
       </header>
 
       <div className="mx-auto max-w-3xl p-6">
-        <h1 className="mb-1 text-xl font-semibold tracking-tight">
-          Your profile
-        </h1>
-        <p className="mb-6 font-mono text-sm text-muted">{username}</p>
+        <div className="mb-5">
+          <PageHeader
+            leading={<Avatar name={displayName} large />}
+            title="Your profile"
+            description={<span className="font-mono">{username}</span>}
+          />
+        </div>
         <DetailSheet>
           {"error" in res ? (
             <DetailRow label="Profile">

@@ -69,6 +69,7 @@ export default async function CookbookDetail({
     <div className="space-y-4">
       <PageHeader
         title={name}
+        kind="cookbooks"
         titleClassName="break-all font-mono"
         description={manifest?.description}
         actions={
