@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.22.0 - 2027-01-02
+
+### Merged pull requests
+
+- fix: promote buttons, node links and hardware facts (#251)
+- feat: a consistent look for every page, with icons (#250)
+
 ## 0.21.0 - 2027-01-02
 
 ### Merged pull requests
