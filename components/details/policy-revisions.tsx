@@ -11,6 +11,7 @@ import { Cell, DataTable } from "@/components/ui/data-table";
 import { Section } from "@/components/ui/section";
 import { RevisionId, compareHref, groupHref, revisionHref } from "@/components/revision-id";
 import { PromoteButton, type GroupPin, type PromoteActions } from "@/components/rollout/promote-dialog";
+import { canPromote } from "@/components/rollout/can-promote";
 import { useRemovalFocus } from "@/components/ui/use-removal-focus";
 import { EmptyState } from "./primitives";
 import type { ActionResult } from "@/lib/cinc/action";
@@ -47,7 +48,7 @@ export function PolicyRevisions({
   name: string;
   /** In the order to show them. */
   revisions: RevisionRow[];
-  /** Every group a revision could be promoted to; empty hides Promote. */
+  /** Every group and its pin; a revision they all pin has no Promote. */
   groups: GroupPin[];
   promote: PromoteActions;
   onDeleteRevision: (revision: string) => Promise<ActionResult>;
@@ -142,7 +143,7 @@ export function PolicyRevisions({
                       Compare
                     </Link>
                   )}
-                  {groups.length > 0 && (
+                  {canPromote(groups, rev) && (
                     <PromoteButton
                       {...promote}
                       org={org}

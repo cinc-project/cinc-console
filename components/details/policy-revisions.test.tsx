@@ -47,6 +47,12 @@ test("warns that deleting a pinned revision affects its groups", async () => {
   expect(screen.getByRole("dialog")).toHaveTextContent("It is pinned in production");
 });
 
+test("offers Promote only for a revision some group doesn't pin yet", () => {
+  renderRevisions();
+  expect(screen.getByRole("button", { name: "Promote revision 2.0.0" })).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Promote revision 1.0.0" })).not.toBeInTheDocument();
+});
+
 test("has no axe violations", async () => {
   const { container } = renderRevisions();
   expect(await axe(container)).toHaveNoViolations();

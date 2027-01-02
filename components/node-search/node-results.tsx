@@ -192,7 +192,7 @@ export function NodeResults({
                     <Link href={href(n)} className="break-all font-mono text-sm text-link">
                       {n.name}
                     </Link>
-                    <SearchStatusBadge status={n.status} />
+                    <SearchStatusBadge status={n.status} emptyRunList={n.emptyRunList} />
                   </div>
                   <p className="text-xs text-muted">
                     {[where(n), n.ip, platform(n), checkIn(n)].filter(Boolean).join(" · ")}
@@ -244,7 +244,7 @@ export function NodeResults({
                         </Link>
                       </td>
                       <td className="px-4 py-2.5">
-                        <SearchStatusBadge status={n.status} />
+                        <SearchStatusBadge status={n.status} emptyRunList={n.emptyRunList} />
                       </td>
                       <td className="px-4 py-2.5">{where(n) ?? "—"}</td>
                       <td className="px-4 py-2.5 font-mono">{n.ip ?? "—"}</td>

@@ -75,7 +75,7 @@ export function NodeHardware({ base, facts }: { base: string; facts: NodeFacts }
         />
       </section>
 
-      <NodeSection title="Filesystems" action={<span className="text-xs text-muted">Virtual filesystems (tmpfs, proc, overlay…) hidden</span>}>
+      <NodeSection title="Filesystems" action={<span className="text-xs text-muted">Virtual and system filesystems hidden</span>}>
         {facts.filesystems.length === 0 ? (
           <EmptyState>No filesystems reported.</EmptyState>
         ) : (

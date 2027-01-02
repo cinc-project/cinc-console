@@ -9,7 +9,21 @@ const TONES = {
   missing: "danger",
 } as const;
 
-export function SearchStatusBadge({ status }: { status: SearchStatus }) {
+/** A node's status. One with nothing to run isn't called healthy, as on the dashboard. */
+export function SearchStatusBadge({
+  status,
+  emptyRunList = false,
+}: {
+  status: SearchStatus;
+  emptyRunList?: boolean;
+}) {
+  if (status === "ok" && emptyRunList) {
+    return (
+      <Badge status tone="warn">
+        <span className="whitespace-nowrap">Empty run list</span>
+      </Badge>
+    );
+  }
   return (
     <Badge status tone={TONES[status]}>
       <span className="whitespace-nowrap">

@@ -26,6 +26,7 @@ test("an admin sees which revision is live where, then unpins and deletes", asyn
   // The pinned revision's own page, then the policy with every revision.
   await page.locator("#main-content").getByRole("link", { name: "1.0.0", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/orgs/${ORG}/policies/web-app/revisions/1\\.0\\.0$`));
+  await expect(page.getByRole("button", { name: "Promote" })).toBeVisible();
   await scan(page);
   await page.goto(`/orgs/${ORG}/policies/web-app`);
   const newer = page.getByRole("table").getByRole("row", { name: /2\.0\.0/ });
@@ -59,6 +60,10 @@ test("an admin sees which revision is live where, then unpins and deletes", asyn
         .getByRole("row", { name: new RegExp(revision.replaceAll(".", "\\.")) })
         .getByRole("link", { name: "production" }),
     ).toBeVisible();
+    // Once every group pins it, there's nowhere left to promote it.
+    await expect(page.getByRole("button", { name: `Promote revision ${revision}` })).toHaveCount(
+      revision === "2.0.0" ? 0 : 1,
+    );
   }
 
   // Unpin web-app from staging, then delete the (now empty) group.

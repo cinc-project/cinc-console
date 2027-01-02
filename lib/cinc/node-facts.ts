@@ -151,6 +151,9 @@ const PSEUDO_FS = new Set([
   "nfsd", "devfs", "fdescfs", "linprocfs",
 ]);
 
+// The volumes macOS keeps for itself. They share the disk with / and Data.
+const MACOS_SYSTEM_VOLUME = /^(\/System\/Volumes\/(?!Data$)|\/Volumes\/Recovery$)/;
+
 function filesystems(fs: Rec): Filesystem[] {
   // Ohai >= 14 reports `filesystem.by_mountpoint`; older Ohai keyed the map by
   // device with a `mount` field on each entry.
@@ -166,6 +169,7 @@ function filesystems(fs: Rec): Filesystem[] {
     const fsType = str(v.fs_type);
     const kbSize = num(v.kb_size);
     if (!kbSize || (fsType && PSEUDO_FS.has(fsType))) continue;
+    if (fsType === "apfs" && MACOS_SYSTEM_VOLUME.test(mount)) continue;
     const kbUsed = num(v.kb_used);
     const pct = typeof v.percent_used === "string" ? num(v.percent_used.replace("%", "")) : num(v.percent_used);
     const devices = strList(v.devices);
@@ -195,8 +199,8 @@ function interfaces(net: Rec): NetInterface[] {
       else if (family === "inet" || family === "inet6")
         addresses.push({ address, family, prefixlen: str(rec(info).prefixlen) });
     }
-    // Container veth pairs carry no addresses and bury the real NICs.
-    if (name.startsWith("veth") && addresses.length === 0) continue;
+    // Container veth pairs have at most a link-local address and bury the real NICs.
+    if (name.startsWith("veth") && addresses.every((a) => /^fe80:/i.test(a.address))) continue;
     out.push({ name, state: str(iface.state), addresses, mac, isDefault: name === def });
   }
   return out.sort((a, b) =>
@@ -211,7 +215,9 @@ function cpu(c: Rec): NodeFacts["cpu"] {
     model: str(c.model_name) ?? str(first.model_name),
     sockets: num(c.real),
     cores: num(c.cores),
-    threads: num(c.total),
+    // On a CPU with two kinds of core, Ohai multiplies every core by the
+    // threads of one, so its `total` is too high. `cpus` is what lscpu counted.
+    threads: num(c.cpus) ?? num(c.total),
     mhz: num(c.mhz) ?? num(first.mhz),
   };
 }
