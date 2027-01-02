@@ -5,4 +5,4 @@ allowBuilds:
 # Force patched versions of transitive packages whose parent pins a
 # vulnerable range — see CLAUDE.md's "Dependency overrides" section.
 overrides:
-  minimatch@>=10.0.0 <11.0.1: ^11.0.1
+  minimatch@>=10.0.0 <11.0.25: ^11.0.25
