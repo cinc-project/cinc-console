@@ -1,0 +1,13 @@
+{
+  "name": "@cinc-console/eslint-config",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": "./index.mjs",
+  "dependencies": {
+    "eslint": "^10.17.0",
+    "eslint-config-next": "16.5.3",
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
+  }
+}

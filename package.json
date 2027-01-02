@@ -23,6 +23,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@cinc-console/eslint-config": "workspace:*",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/jest-dom": "^8.0.0",
@@ -34,10 +35,9 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "eslint": "^10.17.0",
-    "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "vitest-axe": "^0.1.0"
