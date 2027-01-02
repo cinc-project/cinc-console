@@ -44,9 +44,12 @@ don't report them, and the console shows such nodes as "missing".
 
 | Objects | Capability |
 | --- | --- |
-| Nodes, Roles, Environments, Data bags (+ items), Members & groups | View + create / edit / delete (ACL-gated) |
+| Organizations | View + create, for people the server lets create them |
+| Nodes | View + create / edit / delete, compare two + tag, move or delete many at once (ACL-gated) |
+| Roles, Environments, Members & groups | View + create / edit / delete, see which nodes use a role or environment, compare two environments (ACL-gated) |
+| Data bags (+ items) | View + create / edit / delete, see which values are encrypted (ACL-gated). Encrypted values can't be read or encrypted here: the console never has the secret |
 | Clients | View + create + delete (ACL-gated) |
-| Cookbooks | View recipes, dependencies, platforms and files + delete a version or the whole cookbook (ACL-gated) |
+| Cookbooks | View recipes, dependencies, platforms, files and what uses each one + delete a version or the whole cookbook (ACL-gated) |
 | Policies | View and compare revisions, see which nodes ran each + promote a revision to a policy group, delete a revision or the whole policy (ACL-gated) |
 | Policy groups | View each group's pinned revisions and which nodes are behind + change the revision, remove a policy from a group or delete the group (ACL-gated) |
 
@@ -211,7 +214,6 @@ The console signs every request as the logged-in user, and nobody logs in as
 `pivotal`, so anything that only the superuser may do stays on the command
 line:
 
-- creating organizations (`cinc org create`)
 - adding a user to an org directly (the console invites instead; the user
   accepts on the **Organizations** page)
 - granting or revoking server admin (`/_cinc/server_admins`)

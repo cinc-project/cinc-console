@@ -14,9 +14,12 @@ import {
   type NodeFilter,
   type NodeSearch as Search,
 } from "@/lib/node-query";
+import { deletedNames } from "@/lib/bulk-nodes";
 import type { NodeSearchResult } from "@/lib/cinc/search-nodes";
 import { AddFilter } from "./add-filter";
+import { BulkOutcome } from "./bulk-outcome";
 import { NodeResults } from "./node-results";
+import { useBulkRun, type RunBatch } from "./use-bulk-run";
 
 const TYPING_PAUSE_MS = 300;
 type Found = Extract<NodeSearchResult, { nodes: unknown }>;
@@ -58,6 +61,8 @@ export function NodeSearch({
   generatedAt,
   basePath,
   loadChoices,
+  loadClientNames,
+  runBatch,
 }: {
   /** Must be the search the URL asks for; `result` is its answer. */
   search: Search;
@@ -65,12 +70,16 @@ export function NodeSearch({
   generatedAt: number;
   basePath: string;
   loadChoices: (key: string) => Promise<string[]>;
+  loadClientNames: () => Promise<string[] | null>;
+  /** Changes one batch of nodes. */
+  runBatch: RunBatch;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const sort = useSearchParams().get("sort");
   const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
+  const { run, start, dismiss } = useBulkRun(runBatch);
   const queryMode = search.query !== null;
   const invalid = "invalid" in result;
 
@@ -78,7 +87,13 @@ export function NodeSearch({
   // "invalid query".
   const [lastGood, setLastGood] = useState<Found | null>(invalid ? null : result);
   if (!invalid && result !== lastGood) setLastGood(result);
-  const shown = invalid ? lastGood : result;
+  const found = invalid ? lastGood : result;
+  const deleted = run ? deletedNames(run.op, run.results) : null;
+  const left = found?.nodes.filter((n) => !deleted?.has(n.name)) ?? [];
+  const shown = found && {
+    nodes: left,
+    total: found.total === null ? null : found.total - (found.nodes.length - left.length),
+  };
 
   const [box, setBox] = useState(search.query ?? search.text);
   // The filters a query was built from, so going back before editing restores them.
@@ -147,6 +162,16 @@ export function NodeSearch({
   const narrowed = chips.length > 0 || search.text !== "" || Boolean(search.query);
   return (
     <div className="space-y-4">
+      {run && (
+        <BulkOutcome
+          run={run}
+          onRetry={(names) => start(names, run.op)}
+          onDismiss={() => {
+            dismiss();
+            inputRef.current?.focus(); // the button is about to disappear
+          }}
+        />
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <form
           className="min-w-0 flex-1 basis-60"
@@ -263,6 +288,7 @@ export function NodeSearch({
           generatedAt={generatedAt}
           pending={pending}
           showCount={!invalid}
+          bulk={run?.running ? undefined : { loadChoices, loadClientNames, onRun: start }}
         />
       )}
     </div>

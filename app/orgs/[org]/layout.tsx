@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { currentSession } from "@/lib/guard";
-import { listUserOrgs } from "@/lib/cinc/orgs";
+import { canCreateOrgs, listUserOrgs } from "@/lib/cinc/orgs";
 import { AppShell } from "@/components/app-shell";
 import { APP_VERSION } from "@/lib/version";
 
@@ -18,7 +18,10 @@ export default async function OrgLayout({
   // otherwise a bogus org like /orgs/typo would render the whole shell and only
   // fail object-by-object. If the orgs call itself fails (transient), degrade:
   // assume the slug is valid and let the inner pages surface real errors.
-  const orgs = await listUserOrgs(username).catch(() => null);
+  const [orgs, mayCreate] = await Promise.all([
+    listUserOrgs(username).catch(() => null),
+    canCreateOrgs(username),
+  ]);
   if (orgs && !orgs.some((o) => o.name === org)) {
     notFound();
   }
@@ -26,6 +29,7 @@ export default async function OrgLayout({
   return (
     <AppShell org={org} orgs={orgs ?? [{ name: org }]} displayName={displayName}
       version={APP_VERSION}
+      mayCreateOrg={mayCreate}
     >
       {children}
     </AppShell>

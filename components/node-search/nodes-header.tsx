@@ -1,9 +1,7 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
 import { ActionMenu } from "@/components/ui/action-menu";
-import { Button, buttonClass } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
+import { CopyLinkButton } from "@/components/ui/copy-link-button";
 import { PageHeader } from "@/components/ui/page-header";
 
 /** Title and actions of the nodes page. */
@@ -18,18 +16,6 @@ export function NodesHeader({
   /** null while the query is invalid: there's nothing to share or export. */
   exportHref: string | null;
 }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {
-      // Clipboard blocked: the address bar still has the link.
-    }
-  }
-
   return (
     <PageHeader
       title="Nodes"
@@ -37,9 +23,7 @@ export function NodesHeader({
         <span className="flex flex-wrap items-center gap-2">
           {exportHref && (
             <>
-              <Button variant="secondary" onClick={copyLink}>
-                <span role="status">{copied ? "Link copied" : "Copy link"}</span>
-              </Button>
+              <CopyLinkButton />
               {/* A download from a route handler, which Link would try to render. */}
               <a href={exportHref} download className={buttonClass("secondary")}>
                 Export CSV

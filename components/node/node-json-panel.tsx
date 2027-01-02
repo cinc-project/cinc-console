@@ -7,7 +7,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { JsonEditor } from "@/components/json-editor";
 import { JsonDiffView } from "@/components/json-diff-view";
 import { diffJson } from "@/lib/json-diff";
-import type { ActionResult } from "@/lib/cinc/action";
+import type { SaveEdit } from "@/lib/cinc/action";
 
 /**
  * Raw JSON tab: the full node object, read-only until Edit. Saving shows the
@@ -20,11 +20,13 @@ export function NodeJsonPanel({
 }: {
   name: string;
   initialJson: string;
-  onSave: (json: string) => Promise<ActionResult>;
+  onSave: SaveEdit;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [json, setJson] = useState(initialJson);
+  // What the edit started from; `initialJson` can move on while it's open.
+  const [loaded, setLoaded] = useState(initialJson);
   const [valid, setValid] = useState(true);
   const [confirm, setConfirm] = useState(false);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
@@ -32,11 +34,11 @@ export function NodeJsonPanel({
 
   const diff = useMemo(() => {
     try {
-      return diffJson(JSON.parse(initialJson), JSON.parse(json));
+      return diffJson(JSON.parse(loaded), JSON.parse(json));
     } catch {
       return null;
     }
-  }, [initialJson, json]);
+  }, [loaded, json]);
 
   function download() {
     const url = URL.createObjectURL(new Blob([initialJson], { type: "application/json" }));
@@ -60,7 +62,7 @@ export function NodeJsonPanel({
   function save() {
     setConfirm(false);
     startTransition(async () => {
-      const res = await onSave(json);
+      const res = await onSave(json, loaded);
       if ("ok" in res) {
         setStatus({ kind: "ok", text: "Saved." });
         setEditing(false);
@@ -108,6 +110,7 @@ export function NodeJsonPanel({
                 onClick={() => {
                   // Start from the server's current copy (it changes after a save).
                   setJson(initialJson);
+                  setLoaded(initialJson);
                   setValid(true);
                   setStatus(null);
                   setEditing(true);

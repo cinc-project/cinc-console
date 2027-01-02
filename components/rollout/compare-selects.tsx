@@ -1,14 +1,8 @@
-"use client";
-
-import { useRouter } from "next/navigation";
-import { useId, useTransition } from "react";
+import { SideSelects } from "@/components/compare/side-selects";
 import { shortRevision } from "@/components/revision-id";
 import type { GroupPin } from "./promote-dialog";
 
-/**
- * The two sides being compared. Choosing one updates the page in place, and the
- * select keeps focus; the result is announced by the page's status line.
- */
+/** The two sides of a policy comparison: a group's pin, or any revision. */
 export function CompareSelects({
   from,
   to,
@@ -20,18 +14,8 @@ export function CompareSelects({
   pins: GroupPin[];
   revisions: string[];
 }) {
-  const router = useRouter();
-  const id = useId();
-  const [pending, startTransition] = useTransition();
-
-  function go(next: { from: string; to: string }) {
-    startTransition(() => {
-      router.push(`?${new URLSearchParams(next)}`, { scroll: false });
-    });
-  }
-
-  const options = (
-    <>
+  return (
+    <SideSelects from={from} to={to}>
       <optgroup label="Policy groups">
         {pins
           .filter((g) => g.revision !== null)
@@ -48,31 +32,6 @@ export function CompareSelects({
           </option>
         ))}
       </optgroup>
-    </>
-  );
-
-  return (
-    <div className="grid gap-3 sm:grid-cols-2" aria-busy={pending}>
-      {(
-        [
-          ["From", from, (v: string) => go({ from: v, to })],
-          ["To", to, (v: string) => go({ from, to: v })],
-        ] as const
-      ).map(([label, value, onChange]) => (
-        <div key={label} className="space-y-1.5">
-          <label htmlFor={`${id}-${label}`} className="block text-sm text-muted">
-            {label}
-          </label>
-          <select
-            id={`${id}-${label}`}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            className="w-full rounded-md border border-control bg-bg px-3 py-2.5 font-mono text-sm text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
-          >
-            {options}
-          </select>
-        </div>
-      ))}
-    </div>
+    </SideSelects>
   );
 }

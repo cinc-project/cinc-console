@@ -1,6 +1,7 @@
 "use server";
 
 import { requireUser } from "@/lib/session";
+import { saveEdit } from "@/lib/cinc/save-edit";
 import { makeResource } from "@/lib/cinc/resource";
 import { runAction, parseJsonObject, type ActionResult } from "@/lib/cinc/action";
 
@@ -10,11 +11,12 @@ export async function saveEnvironment(
   org: string,
   name: string,
   json: string,
+  loadedJson: string,
 ): Promise<ActionResult> {
   const user = await requireUser();
-  const parsed = parseJsonObject(json);
-  if (!parsed.ok) return { error: "invalid JSON" };
-  return runAction(() => environments.update(user, org, name, parsed.value), {
+  return saveEdit(json, loadedJson, {
+    read: () => environments.get(user, org, name),
+    write: (value) => environments.update(user, org, name, value),
     revalidate: `/orgs/${encodeURIComponent(org)}/environments`,
   });
 }

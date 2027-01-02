@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { InUseWarning } from "@/components/used-by/in-use-warning";
+import type { InUse } from "@/components/used-by/in-use";
 import type { ActionResult } from "@/lib/cinc/action";
 
 /**
@@ -16,6 +18,8 @@ export function CookbookActions({
   name,
   version,
   versions,
+  versionInUse,
+  cookbookInUse,
   onDeleteVersion,
   onDeleteCookbook,
 }: {
@@ -24,6 +28,9 @@ export function CookbookActions({
   version: string;
   /** How many versions exist. */
   versions: number;
+  /** What still uses this version, or the cookbook. */
+  versionInUse?: InUse;
+  cookbookInUse?: InUse;
   onDeleteVersion: (version: string) => Promise<ActionResult>;
   onDeleteCookbook: () => Promise<ActionResult>;
 }) {
@@ -81,22 +88,24 @@ export function CookbookActions({
       <ConfirmDialog
         open={confirm === "version"}
         title={`Delete version ${version}?`}
-        confirmLabel="Delete version"
+        confirmLabel={versionInUse ? "Delete anyway" : "Delete version"}
         confirmVariant="danger"
         onConfirm={remove}
         onCancel={() => setConfirm(null)}
       >
+        {versionInUse && <InUseWarning inUse={versionInUse} />}
         This permanently removes version <span className="font-mono">{version}</span> of{" "}
         <span className="font-mono">{name}</span> from the server. This cannot be undone.
       </ConfirmDialog>
       <ConfirmDialog
         open={confirm === "cookbook"}
         title={`Delete cookbook ${name}?`}
-        confirmLabel={`Delete ${all}`}
+        confirmLabel={cookbookInUse ? "Delete anyway" : `Delete ${all}`}
         confirmVariant="danger"
         onConfirm={remove}
         onCancel={() => setConfirm(null)}
       >
+        {cookbookInUse && <InUseWarning inUse={cookbookInUse} />}
         This permanently deletes <strong>{all}</strong> of{" "}
         <span className="font-mono">{name}</span>. This cannot be undone.
       </ConfirmDialog>

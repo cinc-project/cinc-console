@@ -14,6 +14,9 @@ test("pages have their own titles", async ({ page }) => {
     [`/orgs/${ORG}/nodes`, `Nodes · ${ORG}`],
     [`/orgs/${ORG}/nodes/seed-web01`, `seed-web01 · Nodes · ${ORG}`],
     [`/orgs/${ORG}/nodes/seed-web01/hardware`, `Hardware · seed-web01 · ${ORG}`],
+    [`/orgs/${ORG}/nodes/compare`, `Compare nodes · ${ORG}`],
+    [`/orgs/${ORG}/environments/compare`, `Compare environments · ${ORG}`],
+    ["/new-organization", "New organization"],
     ["/no-such-page", "Page not found"],
   ];
   for (const [path, title] of titles) {

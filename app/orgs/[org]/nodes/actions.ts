@@ -1,13 +1,12 @@
 "use server";
 
 import { requireUser } from "@/lib/session";
+import { saveEdit } from "@/lib/cinc/save-edit";
 import { makeResource } from "@/lib/cinc/resource";
 import { runAction, parseJsonObject, type ActionResult } from "@/lib/cinc/action";
-import { nameError } from "@/lib/cinc/names";
+import { isEnvironmentName } from "@/lib/cinc/bulk-nodes";
+import { deletePairedClient } from "@/lib/cinc/paired-client";
 import { revalidatePath } from "next/cache";
-import { clients } from "@/lib/cinc/readonly";
-import { deleteClient } from "@/lib/cinc/clients";
-import { isCincError } from "@/lib/cinc/errors";
 import { clientKeptMessage, type ClientKeptReason } from "@/lib/node-delete";
 
 const nodes = makeResource("nodes");
@@ -16,11 +15,12 @@ export async function saveNode(
   org: string,
   name: string,
   json: string,
+  loadedJson: string,
 ): Promise<ActionResult> {
   const user = await requireUser();
-  const parsed = parseJsonObject(json);
-  if (!parsed.ok) return { error: "invalid JSON" };
-  return runAction(() => nodes.update(user, org, name, parsed.value), {
+  return saveEdit(json, loadedJson, {
+    read: () => nodes.get(user, org, name),
+    write: (value) => nodes.update(user, org, name, value),
     revalidate: `/orgs/${encodeURIComponent(org)}/nodes`,
   });
 }
@@ -64,32 +64,6 @@ export async function deleteNode(
 }
 
 /**
- * Delete client `name` unless it's the org's validator, which this path never
- * removes (the UI doesn't offer it; this guards a hand-made request). A client
- * that is already gone counts as deleted.
- */
-async function deletePairedClient(
-  user: string,
-  org: string,
-  name: string,
-): Promise<ClientKeptReason | null> {
-  try {
-    const client = await clients.get(user, org, name);
-    if (isValidator(client)) return "validator";
-    await deleteClient(user, org, name);
-    return null;
-  } catch (e) {
-    if (!isCincError(e)) throw e;
-    if (e.notFound) return null;
-    return e.forbidden ? "forbidden" : "error";
-  }
-}
-
-function isValidator(client: unknown): boolean {
-  return typeof client === "object" && client !== null && (client as { validator?: unknown }).validator === true;
-}
-
-/**
  * Move a node to another environment. Re-reads the node and changes only
  * `chef_environment`, so a stale page can't clobber attributes saved since it
  * loaded. `environment` arrives from the client, so it's validated here.
@@ -100,7 +74,7 @@ export async function setNodeEnvironment(
   environment: unknown,
 ): Promise<ActionResult> {
   const user = await requireUser();
-  if (typeof environment !== "string" || environment === "" || nameError("environment", environment)) {
+  if (!isEnvironmentName(environment)) {
     return { error: "invalid environment" };
   }
   return runAction(

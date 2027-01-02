@@ -3,6 +3,8 @@ import { currentUser } from "@/lib/guard";
 import { permissionsDenied } from "@/lib/cinc/acl-access";
 import { PermissionsButton } from "@/components/permissions-button";
 import type { ReactNode } from "react";
+import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
 import { explainRead } from "@/lib/cinc/safe-get";
 import { NodeSidebar } from "@/components/node/node-sidebar";
 import { NodeTabs } from "@/components/node/node-tabs";
@@ -49,6 +51,12 @@ export default async function NodeLayout({
         deleteButton={
           <div className="flex flex-wrap gap-2">
             <PermissionsButton href={permissionsHref(org, { kind: "nodes", name })} denied={denied} />
+            <Link
+              href={`/orgs/${encodeURIComponent(org)}/nodes/compare?${new URLSearchParams({ from: name })}`}
+              className={buttonClass("secondary")}
+            >
+              Compare
+            </Link>
             <NodeDeleteButton
               name={name}
               listHref={`/orgs/${encodeURIComponent(org)}/nodes`}

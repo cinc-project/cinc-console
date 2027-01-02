@@ -172,3 +172,74 @@ it("has no axe violations in the details, JSON and duplicate-dialog states", asy
   await user.click(screen.getByRole("button", { name: "Duplicate" }));
   expect(await axe(baseElement)).toHaveNoViolations();
 });
+
+describe("ObjectEditor and the object it started from", () => {
+  const ok = async () => ({ ok: true as const });
+  async function editJson(value: unknown) {
+    await userEvent.click(screen.getByRole("button", { name: "Edit JSON" }));
+    const box = screen.getByRole("textbox");
+    await userEvent.clear(box);
+    await userEvent.click(box);
+    await userEvent.paste(JSON.stringify(value));
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  }
+  const props = { name: "x", backHref: "/back", details: <p>Curated</p> };
+
+  it("sends the object as it was when the edit began, even after a refresh", async () => {
+    const onSave = vi.fn(ok);
+    const loaded = JSON.stringify({ a: 1 });
+    const { rerender } = render(<ObjectEditor {...props} initialJson={loaded} onSave={onSave} />);
+    await userEvent.click(screen.getByRole("button", { name: "Edit JSON" }));
+    const box = screen.getByRole("textbox");
+    await userEvent.clear(box);
+    await userEvent.click(box);
+    await userEvent.paste(JSON.stringify({ a: 2 }));
+    rerender(<ObjectEditor {...props} initialJson={JSON.stringify({ a: 1, b: 1 })} onSave={onSave} />);
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onSave).toHaveBeenCalledWith(JSON.stringify({ a: 2 }), loaded);
+  });
+
+  it("shows the refreshed object when nothing was being edited", async () => {
+    const { rerender } = render(<ObjectEditor {...props} initialJson="1" onSave={ok} />);
+    rerender(<ObjectEditor {...props} initialJson="2" onSave={ok} />);
+    await userEvent.click(screen.getByRole("button", { name: "Edit JSON" }));
+    expect(screen.getByRole("textbox")).toHaveValue("2");
+  });
+
+  it("asks before replacing an encrypted value, and lists the other changes", async () => {
+    const secret = { encrypted_data: "YQ==", cipher: "aes-256-gcm", iv: "eA==", version: 3 };
+    const onSave = vi.fn(ok);
+    render(
+      <ObjectEditor
+        {...props}
+        mayBeEncrypted
+        initialJson={JSON.stringify({ id: "db", host: "a", password: secret })}
+        onSave={onSave}
+      />,
+    );
+    await editJson({ id: "db", host: "b", password: "hunter2" });
+    const dialog = screen.getByRole("dialog", { name: "Save a changed encrypted value?" });
+    expect(dialog).toHaveTextContent("You changed password, which is encrypted");
+    expect(dialog).toHaveTextContent("host");
+    expect(dialog).not.toHaveTextContent("hunter2");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Keep editing" }));
+    expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("warns when deleting something in use", async () => {
+    render(
+      <ObjectEditor
+        {...props}
+        initialJson="{}"
+        onDelete={ok}
+        inUse={{ title: "x is still in use", detail: "2 nodes use it.", links: [{ label: "See the 2 nodes", href: "/n" }] }}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("x is still in use");
+    expect(within(dialog).getByRole("link", { name: "See the 2 nodes" })).toHaveAttribute("href", "/n");
+    expect(within(dialog).getByRole("button", { name: "Delete anyway" })).toBeInTheDocument();
+  });
+});

@@ -73,6 +73,8 @@ export type CincRequestOptions = {
   query?: Record<string, string | number>;
   /** Aborts the request, for a caller that needs a deadline. */
   signal?: AbortSignal;
+  /** The caller is asking whether this is allowed, so a 403 isn't logged. */
+  expectForbidden?: boolean;
 };
 
 export async function cincRequest<T>(opts: CincRequestOptions): Promise<T> {
@@ -142,14 +144,16 @@ export async function cincRequest<T>(opts: CincRequestOptions): Promise<T> {
     // body (data bag items hold secrets) or headers (they carry the signature).
     // `actor` signed the request; `user` is who it was for. They differ only
     // when signing as CINC_AUTH_ACTOR (login).
-    log[res.status >= 500 ? "error" : "warn"]("cinc.request_failed", {
-      actor: opts.user,
-      user: opts.onBehalfOf ?? opts.user,
-      org: opts.org,
-      method: opts.method,
-      path: fullPath,
-      status: res.status,
-    });
+    if (!(opts.expectForbidden && res.status === 403)) {
+      log[res.status >= 500 ? "error" : "warn"]("cinc.request_failed", {
+        actor: opts.user,
+        user: opts.onBehalfOf ?? opts.user,
+        org: opts.org,
+        method: opts.method,
+        path: fullPath,
+        status: res.status,
+      });
+    }
     throw new CincError(res.status, parsed ?? text);
   }
   return parsed as T;

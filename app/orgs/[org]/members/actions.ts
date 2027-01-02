@@ -1,8 +1,9 @@
 "use server";
 
 import { requireUser } from "@/lib/session";
+import { saveEdit } from "@/lib/cinc/save-edit";
 import { members, groupUpdateBody, memberList, missingMembers } from "@/lib/cinc/members";
-import { runAction, parseJsonObject, type ActionResult } from "@/lib/cinc/action";
+import { runAction, type ActionResult } from "@/lib/cinc/action";
 import { isCincError } from "@/lib/cinc/errors";
 import { nameError } from "@/lib/cinc/names";
 
@@ -91,19 +92,19 @@ export async function saveGroup(
   org: string,
   group: string,
   json: string,
+  loadedJson: string,
 ): Promise<ActionResult> {
   const user = await requireUser();
-  const parsed = parseJsonObject(json);
-  if (!parsed.ok) return { error: "invalid JSON" };
-  const body = groupUpdateBody(group, parsed.value);
   let missing: string[] = [];
-  const result = await runAction(
-    async () => {
+  const result = await saveEdit(json, loadedJson, {
+    read: () => members.getGroup(user, org, group),
+    write: async (value) => {
+      const body = groupUpdateBody(group, value);
       await members.updateGroup(user, org, group, body);
       missing = missingMembers(body.actors, await members.getGroup(user, org, group));
     },
-    { revalidate: `/orgs/${encodeURIComponent(org)}/members` },
-  );
+    revalidate: `/orgs/${encodeURIComponent(org)}/members`,
+  });
   if ("ok" in result && missing.length > 0) {
     return {
       error: `Saved, but the server didn't add ${missing.join(", ")}. Check that a user, client, or group by that name exists.`,

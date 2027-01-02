@@ -4,32 +4,13 @@ import { cincPath } from "./path";
 import { makeResource } from "./resource";
 import { safeGet } from "./safe-get";
 import { partialSearch } from "./search";
-import { compareVersions } from "./fleet";
+import { environmentCookbooks } from "./cookbooks";
 
 export type RunListChoice = {
   entry: string;
   /** "Role · Reverse proxy" or "Recipe · nginx 12.4.1". */
   detail: string;
 };
-
-function isRecord(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v);
-}
-
-/** Cookbook name → the newest version in an `/environments/E/cookbooks` body. */
-function newest(data: unknown): Map<string, string> {
-  const out = new Map<string, string>();
-  if (!isRecord(data)) return out;
-  for (const [name, body] of Object.entries(data)) {
-    const versions = isRecord(body) && Array.isArray(body.versions) ? body.versions : [];
-    for (const v of versions) {
-      const version = isRecord(v) && typeof v.version === "string" ? v.version : null;
-      const best = out.get(name);
-      if (version && (!best || compareVersions(version, best) > 0)) out.set(name, version);
-    }
-  }
-  return out;
-}
 
 async function recipes(user: string, org: string, environment: string): Promise<RunListChoice[]> {
   const [names, books] = await Promise.all([
@@ -40,16 +21,9 @@ async function recipes(user: string, org: string, environment: string): Promise<
       path: cincPath`/environments/${environment}/recipes`,
     }),
     // Only for the version shown beside each recipe.
-    safeGet(() =>
-      cincRequest<unknown>({
-        user,
-        org,
-        method: "GET",
-        path: cincPath`/environments/${environment}/cookbooks`,
-      }),
-    ),
+    safeGet(() => environmentCookbooks(user, org, environment)),
   ]);
-  const versions = newest("data" in books ? books.data : null);
+  const versions = "data" in books ? books.data : new Map<string, string>();
   return (Array.isArray(names) ? names : [])
     .filter((r): r is string => typeof r === "string" && r !== "")
     .map((recipe) => {

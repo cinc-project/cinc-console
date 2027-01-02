@@ -4,13 +4,18 @@ import { useMemo, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { JsonEditor } from "./json-editor";
-import { Button } from "./ui/button";
+import { Button, buttonClass } from "./ui/button";
 import { ConfirmDialog } from "./ui/confirm-dialog";
 import { PromptDialog } from "./ui/prompt-dialog";
 import { PermissionsButton } from "./permissions-button";
 import { JsonDiffView } from "./json-diff-view";
 import { diffJson } from "@/lib/json-diff";
-import type { ActionResult } from "@/lib/cinc/action";
+import { changedEncrypted, plainKeys } from "@/lib/encrypted";
+import { list } from "@/lib/wording";
+import { InUseWarning } from "./used-by/in-use-warning";
+import type { InUse } from "./used-by/in-use";
+import { WarningBox } from "./ui/warning-box";
+import type { ActionResult, SaveEdit } from "@/lib/cinc/action";
 import type { NameKind } from "@/lib/cinc/names";
 
 function explain(error: string): string {
@@ -40,9 +45,12 @@ export function ObjectEditor({
   onDuplicate,
   nameKind,
   backHref,
+  compareHref,
   permissionsHref,
   permissionsDenied,
   readOnly = false,
+  inUse,
+  mayBeEncrypted = false,
 }: {
   name: string;
   /** Shown as the heading instead of `name`, e.g. a shortened revision id. */
@@ -61,7 +69,7 @@ export function ObjectEditor({
    * editor falls back to JSON-only.
    */
   details?: ReactNode;
-  onSave?: (json: string) => Promise<ActionResult>;
+  onSave?: SaveEdit;
   onDelete?: () => Promise<ActionResult>;
   /**
    * Create a copy under a new name. Given the new name and the saved object's
@@ -72,14 +80,32 @@ export function ObjectEditor({
   /** Validates the new name in the Duplicate dialog against Chef's rules. */
   nameKind?: NameKind;
   backHref: string;
+  /** Link to a page comparing this object with another, shown first. */
+  compareHref?: string;
   /** Link to this object's permissions page, shown in the header. */
   permissionsHref?: string;
   /** Why the viewer can't open the permissions page; disables the button. */
   permissionsDenied?: string;
   readOnly?: boolean;
+  /** What still uses the object; the delete dialog warns about it. */
+  inUse?: InUse;
+  /** A data bag item: warn before replacing an encrypted value. */
+  mayBeEncrypted?: boolean;
 }) {
   const router = useRouter();
   const [json, setJson] = useState(initialJson);
+  // The object the edit started from. A refresh moves it along, except under
+  // unsaved edits: those still have to be compared with what they changed.
+  const [loaded, setLoaded] = useState(initialJson);
+  const [seen, setSeen] = useState(initialJson);
+  const [saved, setSaved] = useState<string | null>(null);
+  if (seen !== initialJson) {
+    setSeen(initialJson);
+    if (json === loaded || json === saved) {
+      setJson(initialJson);
+      setLoaded(initialJson);
+    }
+  }
   const [valid, setValid] = useState(true);
   const [status, setStatus] = useState<{ kind: "ok" | "err"; text: string } | null>(
     null,
@@ -97,17 +123,26 @@ export function ObjectEditor({
 
   // What the current edit would change relative to the value on the server.
   // null when the edited JSON doesn't parse (Save is disabled in that case).
-  const diff = useMemo(() => {
+  const { diff, replaced, plain } = useMemo(() => {
     try {
-      return diffJson(JSON.parse(initialJson), JSON.parse(json));
+      const [before, after] = [JSON.parse(loaded), JSON.parse(json)];
+      const replaced = mayBeEncrypted ? changedEncrypted(before, after) : [];
+      return {
+        // Ciphertext says nothing to a reader, so replaced values are named instead.
+        diff: diffJson(before, after).filter(
+          (l) => !replaced.some((key) => l.path === key || l.path.startsWith(`${key}.`)),
+        ),
+        replaced,
+        plain: plainKeys(before)[0],
+      };
     } catch {
-      return null;
+      return { diff: null, replaced: [], plain: undefined };
     }
-  }, [initialJson, json]);
+  }, [loaded, json, mayBeEncrypted]);
 
   function requestSave() {
     if (!onSave || !valid) return;
-    if (!diff || diff.length === 0) {
+    if (!diff || diff.length + replaced.length === 0) {
       setStatus({ kind: "ok", text: "No changes to save." });
       return;
     }
@@ -119,8 +154,9 @@ export function ObjectEditor({
     setConfirmSave(false);
     if (!onSave) return;
     startTransition(async () => {
-      const res = await onSave(json);
+      const res = await onSave(json, loaded);
       if ("ok" in res) {
+        setSaved(json);
         setStatus({ kind: "ok", text: "Saved." });
         router.refresh();
       } else {
@@ -181,6 +217,11 @@ export function ObjectEditor({
           {description && <p className="text-sm text-muted">{description}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
+          {compareHref && (
+            <Link href={compareHref} className={buttonClass("secondary")}>
+              Compare
+            </Link>
+          )}
           {permissionsHref && (
             <PermissionsButton href={permissionsHref} denied={permissionsDenied} />
           )}
@@ -248,11 +289,12 @@ export function ObjectEditor({
       <ConfirmDialog
         open={confirmDelete}
         title={`Delete ${name}?`}
-        confirmLabel="Delete"
+        confirmLabel={inUse ? "Delete anyway" : "Delete"}
         confirmVariant="danger"
         onConfirm={remove}
         onCancel={() => setConfirmDelete(false)}
       >
+        {inUse && <InUseWarning inUse={inUse} />}
         This permanently deletes <span className="font-mono">{name}</span> from
         the server. This cannot be undone.
       </ConfirmDialog>
@@ -273,15 +315,37 @@ export function ObjectEditor({
 
       <ConfirmDialog
         open={confirmSave}
-        title="Apply changes?"
-        confirmLabel="Apply"
+        title={replaced.length ? "Save a changed encrypted value?" : "Apply changes?"}
+        confirmLabel={replaced.length ? "Save anyway" : "Apply"}
+        confirmVariant={replaced.length ? "danger" : "primary"}
+        cancelLabel={replaced.length ? "Keep editing" : undefined}
         onConfirm={save}
         onCancel={() => setConfirmSave(false)}
       >
-        <p className="mb-2">
-          Review what will change on the server before saving:
-        </p>
-        {diff && <JsonDiffView lines={diff} />}
+        {replaced.length > 0 && (
+          <div className="mb-4">
+            <WarningBox
+              title={`You changed ${list(replaced)}, which ${replaced.length === 1 ? "is" : "are"} encrypted`}
+            >
+              <p>
+                Recipes can&apos;t decrypt {replaced.length === 1 ? "it" : "them"} unless you pasted{" "}
+                {replaced.length === 1 ? "a value" : "values"} encrypted with the same secret.
+              </p>
+            </WarningBox>
+          </div>
+        )}
+        {diff && diff.length > 0 ? (
+          <>
+            <p className="mb-2">
+              {replaced.length > 0
+                ? "These other changes will be saved too:"
+                : "Review what will change on the server before saving:"}
+            </p>
+            <JsonDiffView lines={diff} />
+          </>
+        ) : (
+          <p>Changes to plain values{plain && `, like ${plain},`} save without this question.</p>
+        )}
       </ConfirmDialog>
     </div>
   );

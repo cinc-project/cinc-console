@@ -8,7 +8,7 @@ import { EmptyState } from "./primitives";
 import type { LoadRunListChoices } from "./run-list-picker";
 import { RunListField } from "./run-list-field";
 import { useEditFocus } from "./use-edit-focus";
-import type { ActionResult } from "@/lib/cinc/action";
+import type { SaveEdit } from "@/lib/cinc/action";
 
 function toItems(data: Record<string, unknown>): string[] {
   return Array.isArray(data.run_list) ? data.run_list.map(String) : [];
@@ -41,7 +41,7 @@ export function RunListEditor({
   loadChoices,
 }: {
   data: Record<string, unknown>;
-  onSave: (json: string) => Promise<ActionResult>;
+  onSave: SaveEdit;
   /** The node's environment; a role has none. */
   environment?: string;
   loadChoices: LoadRunListChoices;
@@ -67,7 +67,7 @@ export function RunListEditor({
     setStatus(null);
     startTransition(async () => {
       const json = JSON.stringify({ ...data, run_list: items }, null, 2);
-      const res = await onSave(json);
+      const res = await onSave(json, JSON.stringify(data));
       if ("ok" in res) {
         setStatus({ kind: "ok", text: "Run list saved." });
         setEditing(false);

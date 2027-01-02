@@ -68,7 +68,7 @@ export function describeSource(lock: Record<string, unknown>): string {
  * Every leaf of an attribute tree with its dotted path. Arrays and empty
  * objects are leaves: an attribute is replaced whole, never by index.
  */
-function flatten(tree: unknown, level: AttributeLevel): LockedAttribute[] {
+export function flattenAttributes(tree: unknown, level: AttributeLevel): LockedAttribute[] {
   const out: LockedAttribute[] = [];
   function walk(value: unknown, path: string) {
     if (isRecord(value) && Object.keys(value).length > 0) {
@@ -105,8 +105,8 @@ export function parsePolicyLock(data: unknown): PolicyLock {
         };
       }),
     attributes: [
-      ...flatten(lock.default_attributes, "default"),
-      ...flatten(lock.override_attributes, "override"),
+      ...flattenAttributes(lock.default_attributes, "default"),
+      ...flattenAttributes(lock.override_attributes, "override"),
     ],
   };
 }
@@ -202,6 +202,27 @@ function union(a: Iterable<string>, b: Iterable<string>): string[] {
   return [...new Set([...a, ...b])];
 }
 
+/** What differs between two flattened attribute trees. */
+export function compareAttributes(
+  from: LockedAttribute[],
+  to: LockedAttribute[],
+): AttributeChange[] {
+  const key = (a: LockedAttribute) => `${a.path}\n${a.level}`;
+  const fromAttrs = new Map(from.map((a) => [key(a), a]));
+  const toAttrs = new Map(to.map((a) => [key(a), a]));
+  const attributes: AttributeChange[] = [];
+  for (const k of union(fromAttrs.keys(), toAttrs.keys())) {
+    const a = fromAttrs.get(k);
+    const b = toAttrs.get(k);
+    const { path, level } = (a ?? b) as LockedAttribute;
+    if (!a) attributes.push({ path, level, kind: "added", from: undefined, to: b?.value });
+    else if (!b) attributes.push({ path, level, kind: "removed", from: a.value, to: undefined });
+    else if (canonical(a.value) !== canonical(b.value))
+      attributes.push({ path, level, kind: "changed", from: a.value, to: b.value });
+  }
+  return attributes;
+}
+
 export function compareLocks(from: PolicyLock, to: PolicyLock): LockComparison {
   const fromBooks = new Map(from.cookbooks.map((c) => [c.name, c]));
   const toBooks = new Map(to.cookbooks.map((c) => [c.name, c]));
@@ -220,19 +241,7 @@ export function compareLocks(from: PolicyLock, to: PolicyLock): LockComparison {
     })),
   ].filter((r) => r.lines.some((l) => l.change !== "same"));
 
-  const key = (a: LockedAttribute) => `${a.path}\n${a.level}`;
-  const fromAttrs = new Map(from.attributes.map((a) => [key(a), a]));
-  const toAttrs = new Map(to.attributes.map((a) => [key(a), a]));
-  const attributes: AttributeChange[] = [];
-  for (const k of union(fromAttrs.keys(), toAttrs.keys())) {
-    const a = fromAttrs.get(k);
-    const b = toAttrs.get(k);
-    const { path, level } = (a ?? b) as LockedAttribute;
-    if (!a) attributes.push({ path, level, kind: "added", from: undefined, to: b?.value });
-    else if (!b) attributes.push({ path, level, kind: "removed", from: a.value, to: undefined });
-    else if (canonical(a.value) !== canonical(b.value))
-      attributes.push({ path, level, kind: "changed", from: a.value, to: b.value });
-  }
+  const attributes = compareAttributes(from.attributes, to.attributes);
 
   return {
     cookbooks,

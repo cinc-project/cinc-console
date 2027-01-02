@@ -7,10 +7,15 @@ import type { NodeSearch as Search } from "@/lib/node-query";
 import { NoNodes } from "./no-nodes";
 import { NodeSearch } from "./node-search";
 import { NodesHeader } from "./nodes-header";
+import type { RunBatch } from "./use-bulk-run";
 
-const { push, replace } = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+const { push, replace, refresh } = vi.hoisted(() => ({
+  push: vi.fn(),
+  replace: vi.fn(),
+  refresh: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push, replace }),
+  useRouter: () => ({ push, replace, refresh }),
   usePathname: () => "/orgs/acme/nodes",
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -18,6 +23,8 @@ vi.mock("next/navigation", () => ({
 beforeEach(() => {
   push.mockClear();
   replace.mockClear();
+  refresh.mockClear();
+  runBatch.mockReset();
 });
 
 const NOW = 1_800_000_000_000;
@@ -38,6 +45,7 @@ const node = (name: string, over: Partial<FoundNode> = {}): FoundNode => ({
 });
 const all: Search = { text: "", filters: [], query: null };
 const found = (nodes: FoundNode[], total = 128) => ({ nodes, total });
+const runBatch = vi.fn<RunBatch>();
 const element = (search: Search, result: Parameters<typeof NodeSearch>[0]["result"]) => (
   <NodeSearch
     search={search}
@@ -45,6 +53,8 @@ const element = (search: Search, result: Parameters<typeof NodeSearch>[0]["resul
     generatedAt={NOW}
     basePath="/orgs/acme/nodes"
     loadChoices={async () => ["production", "staging"]}
+    loadClientNames={async () => ["web-01", "web-02"]}
+    runBatch={runBatch}
   />
 );
 const table = () => within(screen.getByRole("table"));
@@ -167,5 +177,96 @@ describe("NodesHeader", () => {
       "/new",
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("bulk actions", () => {
+  const three = found([
+    node("web-01"),
+    node("web-02", { policyName: "web" }),
+    node("web-03", { environment: "staging" }),
+  ]);
+  const pick = (name: string) => userEvent.click(table().getByRole("checkbox", { name: `Select ${name}` }));
+
+  it("offers Compare for exactly two nodes", async () => {
+    render(element(all, three));
+    await pick("web-01");
+    expect(screen.queryByRole("link", { name: "Compare" })).not.toBeInTheDocument();
+    await pick("web-02");
+    expect(screen.getByRole("link", { name: "Compare" })).toHaveAttribute(
+      "href",
+      "/orgs/acme/nodes/compare?from=web-01&to=web-02",
+    );
+  });
+
+  it("deletes after the count is typed, and says which ones failed", async () => {
+    runBatch.mockResolvedValueOnce({
+      results: [
+        { name: "web-01", done: true },
+        { name: "web-02", error: "forbidden" },
+      ],
+    });
+    const { container } = render(element(all, three));
+    await pick("web-01");
+    await pick("web-02");
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Delete 2 nodes?" }));
+    expect(await dialog.findByRole("checkbox", { name: "Also delete their 2 clients" })).toBeChecked();
+    const submit = dialog.getByRole("button", { name: "Delete 2 nodes" });
+    expect(submit).toBeDisabled();
+    await userEvent.type(dialog.getByLabelText("Type 2 to confirm"), "2");
+    expect(await axe(container)).toHaveNoViolations();
+    await userEvent.click(submit);
+    const op = { kind: "delete", alsoClients: true };
+    expect(runBatch).toHaveBeenCalledWith(["web-01", "web-02"], op);
+    const result = await screen.findByRole("alert");
+    expect(result).toHaveTextContent("Deleted 1 of 2 nodes");
+    expect(result).toHaveTextContent("web-02 wasn't deleted: you don't have permission.");
+    expect(screen.getByRole("group", { name: "Result of the last action" })).toHaveFocus();
+    expect(refresh).toHaveBeenCalledTimes(1);
+    // The search may still find it for a moment.
+    expect(table().queryByRole("link", { name: "web-01" })).not.toBeInTheDocument();
+    expect(screen.getByText("2 of 127 nodes")).toBeInTheDocument();
+
+    runBatch.mockResolvedValueOnce({ results: [{ name: "web-02", done: true }] });
+    await userEvent.click(screen.getByRole("button", { name: "Try web-02 again" }));
+    expect(runBatch).toHaveBeenLastCalledWith(["web-02"], op);
+    expect(await screen.findByText("Deleted 1 node")).toBeInTheDocument();
+  });
+
+  it("moves only the nodes an environment applies to", async () => {
+    runBatch.mockResolvedValueOnce({ results: [{ name: "web-01", done: true }] });
+    render(element(all, three));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select every node on this page" }));
+    await userEvent.click(screen.getByRole("button", { name: "Move to environment" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("1 node will be skipped")).toBeInTheDocument();
+    await dialog.findByRole("option", { name: "staging" });
+    await userEvent.selectOptions(dialog.getByLabelText("Environment"), "staging");
+    expect(dialog.getByText("production → staging")).toBeInTheDocument();
+    expect(dialog.getByText("Already there")).toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("button", { name: "Move 1 node" }));
+    expect(runBatch).toHaveBeenCalledWith(["web-01"], { kind: "move", environment: "staging" });
+  });
+
+  it("sends large selections in batches and stops when a request fails", async () => {
+    const many = Array.from({ length: 60 }, (_, i) => node(`n-${String(i).padStart(2, "0")}`));
+    runBatch
+      .mockImplementationOnce(async (names) => ({
+        results: names.map((name) => ({ name, done: true as const })),
+      }))
+      .mockRejectedValueOnce(new Error("offline"));
+    render(element(all, found(many, 60)));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select every node on this page" }));
+    expect(screen.getByText("50 selected")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Select all 60" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add tag" }));
+    const dialog = within(screen.getByRole("dialog"));
+    await userEvent.type(dialog.getByLabelText("Tag"), "canary");
+    await userEvent.click(dialog.getByRole("button", { name: "Add tag" }));
+    const result = await screen.findByRole("alert");
+    expect(result).toHaveTextContent("Tagged 25 of 60 nodes with canary");
+    expect(runBatch.mock.calls.map(([names]) => names.length)).toEqual([25, 25]);
+    expect(screen.getByRole("button", { name: "Try 35 nodes again" })).toBeInTheDocument();
   });
 });

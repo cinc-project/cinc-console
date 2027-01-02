@@ -44,7 +44,8 @@ export function Breadcrumbs() {
     const nodeTab = rest[0] === "nodes" && i === 2 ? NODE_TAB_LABELS[seg] : undefined;
     const label = isSection
       ? (NAV.find((n) => n.slug === seg)?.label ?? decodeURIComponent(seg))
-      : rest[0] === "policies" && i === 2 && seg === "compare"
+      : (rest[0] === "policies" && i === 2 && seg === "compare") ||
+          ((rest[0] === "environments" || rest[0] === "nodes") && i === 1 && seg === "compare")
         ? "Compare"
         : rest[0] === "policies" && i === 3
           ? shortRevision(decodeURIComponent(seg))

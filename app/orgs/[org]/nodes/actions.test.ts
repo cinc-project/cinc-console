@@ -28,6 +28,7 @@ beforeEach(() => {
   getClient.mockReset();
   deleteClient.mockReset();
   get.mockReset();
+  get.mockResolvedValue({ name: "web01" });
   update.mockReset();
   create.mockReset();
   remove.mockReset();
@@ -35,13 +36,13 @@ beforeEach(() => {
 
 test("saveNode translates 403 into a forbidden result", async () => {
   update.mockRejectedValueOnce(new CincError(403, "denied"));
-  await expect(saveNode("acme", "web01", '{"name":"web01"}')).resolves.toEqual({
+  await expect(saveNode("acme", "web01", '{"name":"web01","description":"new"}', '{"name":"web01"}')).resolves.toEqual({
     error: "forbidden",
   });
 });
 
 test("saveNode rejects invalid JSON without calling the server", async () => {
-  await expect(saveNode("acme", "web01", "{not json")).resolves.toEqual({
+  await expect(saveNode("acme", "web01", "{not json", "{}")).resolves.toEqual({
     error: "invalid JSON",
   });
   expect(update).not.toHaveBeenCalled();
@@ -49,10 +50,24 @@ test("saveNode rejects invalid JSON without calling the server", async () => {
 
 test("saveNode saves valid JSON", async () => {
   update.mockResolvedValueOnce({});
-  await expect(saveNode("acme", "web01", '{"name":"web01"}')).resolves.toEqual({
+  await expect(saveNode("acme", "web01", '{"name":"web01","description":"new"}', '{"name":"web01"}')).resolves.toEqual({
     ok: true,
   });
-  expect(update).toHaveBeenCalledWith("alice", "acme", "web01", { name: "web01" });
+  expect(update).toHaveBeenCalledWith("alice", "acme", "web01", {
+    name: "web01",
+    description: "new",
+  });
+});
+
+test("saveNode keeps what changed on the server since the page loaded", async () => {
+  get.mockResolvedValueOnce({ name: "web01", other: "theirs" });
+  update.mockResolvedValueOnce({});
+  await saveNode("acme", "web01", '{"name":"web01","description":"new"}', '{"name":"web01"}');
+  expect(update).toHaveBeenCalledWith("alice", "acme", "web01", {
+    name: "web01",
+    description: "new",
+    other: "theirs",
+  });
 });
 
 test("createNode injects the name", async () => {
@@ -92,6 +107,11 @@ test("setNodeEnvironment changes only chef_environment on the fresh node", async
     chef_environment: "production",
     normal: { a: 1 },
   });
+});
+
+test("setNodeEnvironment can move a node back to _default", async () => {
+  await expect(setNodeEnvironment("acme", "web01", "_default")).resolves.toEqual({ ok: true });
+  expect(update.mock.calls[0][3]).toMatchObject({ chef_environment: "_default" });
 });
 
 test.each([["prod.v2"], [""], [42], [{ name: "x" }]])(

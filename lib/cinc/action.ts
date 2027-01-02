@@ -6,6 +6,12 @@ import { isUnsafePathError } from "./path";
 export type ActionResult = { ok: true } | { error: string };
 
 /**
+ * Saves an edited object, given as JSON with the object the edit started from,
+ * so changes made on the server in between are kept (see save-edit.ts).
+ */
+export type SaveEdit = (json: string, loadedJson: string) => Promise<ActionResult>;
+
+/**
  * Run a cinc mutation and translate server errors into a UI-friendly result.
  * 403 (the server's ACL gate) becomes "forbidden" so the UI can explain it
  * rather than crashing.

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DetailSection, EmptyState } from "./primitives";
 import { useEditFocus } from "./use-edit-focus";
-import type { ActionResult } from "@/lib/cinc/action";
+import type { SaveEdit } from "@/lib/cinc/action";
 
 const CATEGORIES = [
   { key: "users", label: "Users", placeholder: "username" },
@@ -117,7 +117,7 @@ export function GroupMembersEditor({
   onSave,
 }: {
   data: Record<string, unknown>;
-  onSave: (json: string) => Promise<ActionResult>;
+  onSave: SaveEdit;
 }) {
   const router = useRouter();
   const initial: Members = {
@@ -148,7 +148,7 @@ export function GroupMembersEditor({
         null,
         2,
       );
-      const res = await onSave(json);
+      const res = await onSave(json, JSON.stringify(data));
       if ("ok" in res) {
         setStatus({ kind: "ok", text: "Members saved." });
         setEditing(false);

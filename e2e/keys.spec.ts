@@ -87,7 +87,7 @@ test("an admin adds and regenerates a client's keys", async ({ page }) => {
   // A pasted public key returns no private key.
   await addKey(page, "spare", PUBLIC_KEY);
   await expect(keyRow(page, "spare")).toContainText("Active");
-  await expect(page.getByText("Save this private key now.")).toHaveCount(0);
+  await expect(page.getByText("Save this private key now")).toHaveCount(0);
 
   // Re-registering is regenerating default.
   await keyAction(page, "default", "Regenerate");

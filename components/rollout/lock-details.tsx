@@ -1,12 +1,8 @@
+import { attributeText } from "@/components/compare/attribute-changes";
 import { Cell, DataTable } from "@/components/ui/data-table";
 import { Section } from "@/components/ui/section";
 import { RevisionId } from "@/components/revision-id";
 import type { PolicyLock } from "@/lib/cinc/policy-lock";
-
-/** An attribute as it would be written, so "2" and 2 look different. */
-export function attributeText(value: unknown): string {
-  return JSON.stringify(value) ?? "";
-}
 
 /** What one policy revision locks: run lists, cookbooks and attributes. */
 export function LockDetails({ lock }: { lock: PolicyLock }) {

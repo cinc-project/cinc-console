@@ -4,8 +4,9 @@ import { CincError } from "@/lib/cinc/errors";
 
 vi.mock("@/lib/session", () => ({ requireUser: async () => "alice" }));
 
-const { putItem, createItem, removeItem, createBag, removeBag } = vi.hoisted(
+const { getItem, putItem, createItem, removeItem, createBag, removeBag } = vi.hoisted(
   () => ({
+    getItem: vi.fn(),
     putItem: vi.fn(),
     createItem: vi.fn(),
     removeItem: vi.fn(),
@@ -14,7 +15,7 @@ const { putItem, createItem, removeItem, createBag, removeBag } = vi.hoisted(
   }),
 );
 vi.mock("@/lib/cinc/databags", () => ({
-  dataBags: { putItem, createItem, removeItem, createBag, removeBag },
+  dataBags: { getItem, putItem, createItem, removeItem, createBag, removeBag },
 }));
 
 import {
@@ -25,6 +26,8 @@ import {
 } from "./actions";
 
 beforeEach(() => {
+  getItem.mockReset();
+  getItem.mockResolvedValue({ id: "alice" });
   putItem.mockReset();
   createItem.mockReset();
   removeItem.mockReset();
@@ -35,13 +38,13 @@ beforeEach(() => {
 test("saveItem translates 403 into a forbidden result", async () => {
   putItem.mockRejectedValueOnce(new CincError(403, "denied"));
   await expect(
-    saveItem("acme", "users", "alice", '{"id":"alice"}'),
+    saveItem("acme", "users", "alice", '{"id":"alice","uid":2}', '{"id":"alice"}'),
   ).resolves.toEqual({ error: "forbidden" });
 });
 
 test("saveItem rejects invalid JSON without calling the server", async () => {
   await expect(
-    saveItem("acme", "users", "alice", "{not json"),
+    saveItem("acme", "users", "alice", "{not json", "{}"),
   ).resolves.toEqual({ error: "invalid JSON" });
   expect(putItem).not.toHaveBeenCalled();
 });
@@ -49,10 +52,11 @@ test("saveItem rejects invalid JSON without calling the server", async () => {
 test("saveItem saves valid JSON", async () => {
   putItem.mockResolvedValueOnce({});
   await expect(
-    saveItem("acme", "users", "alice", '{"id":"alice"}'),
+    saveItem("acme", "users", "alice", '{"id":"alice","uid":2}', '{"id":"alice"}'),
   ).resolves.toEqual({ ok: true });
   expect(putItem).toHaveBeenCalledWith("alice", "acme", "users", "alice", {
     id: "alice",
+    uid: 2,
   });
 });
 

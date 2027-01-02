@@ -17,12 +17,14 @@ export function AppShell({
   orgs,
   displayName,
   version,
+  mayCreateOrg = false,
   children,
 }: {
   org: string;
   orgs: Org[];
   displayName: string;
   version: string;
+  mayCreateOrg?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -52,7 +54,7 @@ export function AppShell({
             />
             <span className="hidden text-text min-[400px]:inline">console</span>
           </Link>
-          <OrgSwitcher orgs={orgs} />
+          <OrgSwitcher orgs={orgs} mayCreate={mayCreateOrg} />
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <CommandPalette org={org} orgs={orgs} />

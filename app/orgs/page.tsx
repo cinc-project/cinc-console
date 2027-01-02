@@ -1,26 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
 import { redirect } from "next/navigation";
 import { currentSession } from "@/lib/guard";
-import { listUserOrgs } from "@/lib/cinc/orgs";
+import { canCreateOrgs, listUserOrgs } from "@/lib/cinc/orgs";
 import { listMyInvites } from "@/lib/cinc/invitations";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { RemovalHeading } from "@/components/ui/removal-heading";
 import { MyInvites } from "./my-invites";
 import { acceptInvite, declineInvite } from "./actions";
 import { Card } from "@/components/ui/card";
-import { UserMenu } from "@/components/user-menu";
-import { SiteFooter } from "@/components/site-footer";
-import { APP_VERSION } from "@/lib/version";
+import { PlainShell } from "@/components/plain-shell";
+import { buttonClass } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Organizations" };
 
 export default async function OrgsPage() {
   const { username, displayName } = await currentSession();
-  const [res, invitesRes] = await Promise.all([
+  const [res, invitesRes, mayCreate] = await Promise.all([
     safeGet(() => listUserOrgs(username)),
     safeGet(() => listMyInvites(username)),
+    canCreateOrgs(username),
   ]);
   // An invitation is only answerable here, so a failed read just hides them.
   const invites = "data" in invitesRes ? invitesRes.data : [];
@@ -32,25 +31,15 @@ export default async function OrgsPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-    <main className="flex-1">
-      <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
-        <div className="flex items-center gap-2 text-lg font-semibold tracking-tight">
-          <Image
-            src="/cinc/logo-icon.png"
-            alt="Cinc"
-            width={22}
-            height={22}
-            priority
-            unoptimized
-          />
-          <span className="text-text">console</span>
+    <PlainShell displayName={displayName}>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-xl font-semibold tracking-tight">Organizations</h1>
+          {mayCreate && (
+            <Link href="/new-organization" className={buttonClass()}>
+              New organization
+            </Link>
+          )}
         </div>
-        <UserMenu name={displayName} />
-      </header>
-
-      <div className="mx-auto max-w-3xl p-6">
-        <h1 className="mb-6 text-xl font-semibold tracking-tight">Organizations</h1>
         {invites.length > 0 && (
           <section className="mb-8">
             <h2 className="mb-4 text-sm uppercase tracking-wide text-muted">
@@ -91,9 +80,6 @@ export default async function OrgsPage() {
             ))}
           </div>
         )}
-      </div>
-    </main>
-    <SiteFooter version={APP_VERSION} />
-    </div>
+    </PlainShell>
   );
 }

@@ -9,6 +9,9 @@ import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { permissionsDenied } from "@/lib/cinc/acl-access";
 import { CookbookActions } from "@/components/cookbook/cookbook-actions";
 import { CookbookContents } from "@/components/cookbook/cookbook-contents";
+import { CookbookUsedBy } from "@/components/used-by/cookbook-used-by";
+import { cookbookInUse, cookbookVersionInUse } from "@/components/used-by/in-use";
+import { cookbookUsage, versionStanding } from "@/lib/cinc/used-by";
 import { VersionSelect } from "@/components/cookbook/version-select";
 import { PermissionsButton } from "@/components/permissions-button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -44,7 +47,11 @@ export default async function CookbookDetail({
   const asked = one(query.version);
   // A version that's gone (or never was) falls back to the newest.
   const version = asked && versions.includes(asked) ? asked : versions[0];
-  const body = await safeGet(() => getCookbookVersion(user, org, name, version));
+  const [body, usage] = await Promise.all([
+    safeGet(() => getCookbookVersion(user, org, name, version)),
+    cookbookUsage(user, org, name, version),
+  ]);
+  const standing = versionStanding(version, versions, usage);
   const manifest = "error" in body ? null : parseManifest(name, body.data);
   const wanted = one(query.file);
   // The browser names a file by its path; only the manifest's own URL for it is
@@ -75,6 +82,8 @@ export default async function CookbookDetail({
               name={name}
               version={version}
               versions={versions.length}
+              versionInUse={cookbookVersionInUse(org, name, version, usage, standing)}
+              cookbookInUse={cookbookInUse(org, name, usage, standing)}
               onDeleteVersion={deleteCookbookVersionAction.bind(null, org, name)}
               onDeleteCookbook={deleteCookbookAction.bind(null, org, name)}
             />
@@ -91,6 +100,15 @@ export default async function CookbookDetail({
           manifest={manifest}
           file={file}
           contents={contents}
+          usedBy={
+            <CookbookUsedBy
+              org={org}
+              name={name}
+              version={version}
+              usage={usage}
+              standing={standing}
+            />
+          }
           fileHref={(p) => `${path}?${new URLSearchParams({ version, file: p })}`}
         />
       )}

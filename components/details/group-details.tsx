@@ -1,6 +1,6 @@
 import { DetailSection, Chips, isRecord } from "./primitives";
 import { GroupMembersEditor } from "./group-members-editor";
-import type { ActionResult } from "@/lib/cinc/action";
+import type { SaveEdit } from "@/lib/cinc/action";
 
 /**
  * Curated view of a group: its member users, clients, and nested groups, plus
@@ -14,7 +14,7 @@ export function GroupDetails({
 }: {
   data: unknown;
   /** When provided, group membership becomes editable and saves via this action. */
-  onSaveMembers?: (json: string) => Promise<ActionResult>;
+  onSaveMembers?: SaveEdit;
 }) {
   const group = isRecord(data) ? data : {};
 
