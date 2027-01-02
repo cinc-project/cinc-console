@@ -1,13 +1,14 @@
 import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
-import { getPolicyRevision } from "@/lib/cinc/policies";
+import { getPolicyRevision, listPolicyRevisions } from "@/lib/cinc/policies";
 import { groupsByRevision, listPolicyGroups, listPolicyNodes } from "@/lib/cinc/policy-groups";
 import { parsePolicyLock } from "@/lib/cinc/policy-lock";
 import { revisionUse } from "@/lib/cinc/rollout";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { ObjectEditor } from "@/components/object-editor";
 import { LockDetails } from "@/components/rollout/lock-details";
+import { canPromote } from "@/components/rollout/can-promote";
 import { PromoteButton } from "@/components/rollout/promote-dialog";
 import { RevisionId, compareHref, policyHref, shortRevision } from "@/components/revision-id";
 import { buttonClass } from "@/components/ui/button";
@@ -31,10 +32,11 @@ export default async function PolicyRevisionPage({ params }: { params: Promise<P
   const name = decodeURIComponent(p.name);
   const revision = decodeURIComponent(p.revision);
   const user = await currentUser();
-  const [res, groups, nodes] = await Promise.all([
+  const [res, groups, nodes, revisions] = await Promise.all([
     safeGet(() => getPolicyRevision(user, org, name, revision)),
     safeGet(() => listPolicyGroups(user, org)),
     safeGet(() => listPolicyNodes(user, org, name)),
+    safeGet(() => listPolicyRevisions(user, org, name)),
   ]);
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
@@ -66,13 +68,15 @@ export default async function PolicyRevisionPage({ params }: { params: Promise<P
       details={<LockDetails lock={parsePolicyLock(res.data)} />}
       actions={
         <>
-          <Link
-            href={compareHref(org, name, { to: { revision } })}
-            className={buttonClass("secondary")}
-          >
-            Compare
-          </Link>
-          {pins.length > 0 && (
+          {"data" in revisions && revisions.data.length > 1 && (
+            <Link
+              href={compareHref(org, name, { to: { revision } })}
+              className={buttonClass("secondary")}
+            >
+              Compare
+            </Link>
+          )}
+          {canPromote(pins, revision) && (
             <PromoteButton
               org={org}
               policy={name}

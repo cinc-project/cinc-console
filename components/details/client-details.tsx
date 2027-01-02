@@ -9,8 +9,9 @@ export function clientFlags(data: unknown): { validator: boolean; admin: boolean
 }
 
 /**
- * The Type and Public key rows of a client page. Its keys are a separate row
- * (KeyManager); the name is already the page title.
+ * The Type and Public key rows of a client page. Current servers leave the key
+ * out of the client and list it under its keys, so then there's no row for it.
+ * Its keys are a separate row (KeyManager); the name is already the page title.
  */
 export function ClientDetails({ data }: { data: unknown }) {
   const client = isRecord(data) ? data : {};
@@ -51,11 +52,7 @@ export function ClientDetails({ data }: { data: unknown }) {
             </pre>
           </details>
         </DetailRow>
-      ) : (
-        <DetailRow label="Public key">
-          <p className="text-muted">No public key.</p>
-        </DetailRow>
-      )}
+      ) : null}
     </>
   );
 }

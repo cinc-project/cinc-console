@@ -53,6 +53,7 @@ const LINUX = {
             "A8:C1:04:2E:91:B0": { family: "lladdr" },
           },
         },
+        veth34cd: { state: "forwarding", addresses: { "fe80::1": { family: "inet6", prefixlen: "64" } } },
         veth12ab: { state: "up", addresses: { "AA:AA:AA:AA:AA:AA": { family: "lladdr" } } },
       },
     },
@@ -79,6 +80,20 @@ describe("nodeFacts", () => {
     expect(f.memory).toEqual({ totalKb: 16303424, usedKb: 16303424 - 9381232 });
     expect(f.swap).toEqual({ totalKb: 4194300, usedKb: 0 });
     expect(f.hardware).toEqual({ manufacturer: "ASRock", product: "N100DC-ITX", biosVersion: "1.30" });
+  });
+
+  it("trusts lscpu's thread count over Ohai's total on a hybrid CPU", () => {
+    const cpu = { model_name: "i5-13500", real: 1, cores: 14, total: 28, cpus: 20 };
+    expect(nodeFacts({ automatic: { cpu } }).cpu).toMatchObject({ cores: 14, threads: 20 });
+  });
+
+  it("leaves out the volumes macOS keeps for itself", () => {
+    const apfs = { kb_size: "1000", kb_used: "100", fs_type: "apfs" };
+    const mounts = ["/", "/System/Volumes/Data", "/System/Volumes/Preboot", "/System/Volumes/VM", "/Volumes/Recovery", "/Volumes/Backup"];
+    const by_mountpoint = Object.fromEntries(mounts.map((m) => [m, apfs]));
+    expect(
+      nodeFacts({ automatic: { filesystem: { by_mountpoint } } }).filesystems.map((f) => f.mount),
+    ).toEqual(["/", "/System/Volumes/Data", "/Volumes/Backup"]);
   });
 
   it("keeps real filesystems and drops pseudo ones", () => {

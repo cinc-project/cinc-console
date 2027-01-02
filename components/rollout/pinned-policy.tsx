@@ -84,6 +84,7 @@ export function PinnedPolicy({
   onRemove: () => Promise<ActionResult>;
 }) {
   const router = useRouter();
+  const showTotal = rollout?.total === 1 ? "Show the node" : `Show all ${rollout?.total} nodes`;
   const [showAll, setShowAll] = useState(false);
   // A phone starts with the first few of the nodes behind.
   const [allBehind, setAllBehind] = useState(false);
@@ -307,7 +308,7 @@ export function PinnedPolicy({
                     onClick={() => setShowAll(!showAll)}
                     className="rounded text-link underline hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link max-sm:hidden"
                   >
-                    {showAll ? "Show only nodes behind" : `Show all ${rollout.total} nodes`}
+                    {showAll ? "Show only nodes behind" : showTotal}
                   </button>
                 )}
                 {(showAll || moreBehind || rollout.total > rows.length) && (
@@ -326,7 +327,7 @@ export function PinnedPolicy({
                       ? `Show all ${rows.length}`
                       : showAll
                         ? "Show fewer"
-                        : `Show all ${rollout.total} nodes`}
+                        : showTotal}
                   </button>
                 )}
               </p>

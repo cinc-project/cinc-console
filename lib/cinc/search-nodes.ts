@@ -15,6 +15,8 @@ export type FoundNode = {
   policyGroup: string | null;
   policyName: string | null;
   revision: string | null;
+  /** No run list and no policy, so its runs do nothing. */
+  emptyRunList: boolean;
   ip: string | null;
   platform: string | null;
   platformVersion: string | null;
@@ -31,6 +33,7 @@ const KEYS: Record<string, string[]> = {
   policy_group: ["policy_group"],
   policy_name: ["policy_name"],
   policy_revision: ["policy_revision"],
+  run_list: ["run_list"],
   ip: ["ipaddress"],
   platform: ["platform"],
   platform_version: ["platform_version"],
@@ -104,6 +107,7 @@ export async function searchNodes(
         policyGroup,
         policyName,
         revision,
+        emptyRunList: !policyName && Array.isArray(r.run_list) && r.run_list.length === 0,
         ip: text(r.ip),
         platform: text(r.platform),
         platformVersion: text(r.platform_version),

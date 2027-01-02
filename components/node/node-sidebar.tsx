@@ -71,7 +71,11 @@ export function NodeSidebar({
       <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 px-6 py-5 text-sm">
         <dt className="text-muted">Environment</dt>
         <dd>
-          {facts.environment ? (
+          {facts.environment && facts.policyName ? (
+            // The client sets a policy node's environment to its policy group,
+            // so there's usually no such environment to open.
+            <span className="font-mono">{facts.environment}</span>
+          ) : facts.environment ? (
             <Link
               href={`/orgs/${encodeURIComponent(org)}/environments/${encodeURIComponent(facts.environment)}`}
               className="font-mono hover:underline"

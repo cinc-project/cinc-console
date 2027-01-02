@@ -4,6 +4,7 @@ import { Section } from "@/components/ui/section";
 import { RevisionId, groupHref, revisionHref } from "@/components/revision-id";
 import type { Rollout } from "@/lib/cinc/rollout";
 import { PromoteButton, type GroupPin, type PromoteActions } from "./promote-dialog";
+import { canPromote } from "./can-promote";
 import { RolloutBar, rolloutNote } from "./rollout-bar";
 
 export type GroupRollout = {
@@ -83,7 +84,7 @@ export function WhereItRuns({
                   <span className="sr-only">in {group}</span>
                 </Link>
               ) : (
-                groups.some((g) => g.revision !== revision) && (
+                canPromote(groups, revision) && (
                   <PromoteButton
                     {...promote}
                     org={org}

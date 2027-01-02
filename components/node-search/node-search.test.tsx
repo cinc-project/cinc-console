@@ -35,6 +35,7 @@ const node = (name: string, over: Partial<FoundNode> = {}): FoundNode => ({
   policyGroup: null,
   policyName: null,
   revision: null,
+  emptyRunList: false,
   ip: "10.0.0.1",
   platform: "ubuntu",
   platformVersion: "22.04",

@@ -42,6 +42,17 @@ test("works out each node's status", async () => {
   expect(searchTotal).not.toHaveBeenCalled();
 });
 
+test("marks nodes with nothing to run, but not Policyfile nodes", async () => {
+  partialSearch.mockResolvedValue([
+    { name: "bare", run_list: [] },
+    { name: "listed", run_list: ["recipe[ntp]"] },
+    { ...row, name: "policy", run_list: [] },
+    { name: "unknown" },
+  ]);
+  const res = await searchNodes("alice", "acme", all, NOW);
+  expect("nodes" in res && res.nodes.filter((n) => n.emptyRunList).map((n) => n.name)).toEqual(["bare"]);
+});
+
 test("filters by status after the search, and counts the whole org", async () => {
   const res = await searchNodes(
     "alice",
@@ -68,6 +79,7 @@ test("quotes CSV fields and defuses formulas", () => {
     policyGroup: "a,b",
     policyName: null,
     revision: null,
+    emptyRunList: false,
     ip: null,
     platform: null,
     platformVersion: null,
