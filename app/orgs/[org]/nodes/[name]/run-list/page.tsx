@@ -9,6 +9,7 @@ import { AppliedRunList } from "@/components/node/applied-run-list";
 import { NodeSection } from "@/components/node/parts";
 import { saveNode, setNodeEnvironment } from "../../actions";
 import { loadNode, nodeParams } from "../data";
+import { loadRunListChoices } from "../../../run-list-choices";
 
 const environments = makeResource("environments");
 
@@ -53,7 +54,12 @@ export default async function NodeRunListPage({
               onSave={setNodeEnvironment.bind(null, org, name)}
             />
           </NodeSection>
-          <RunListEditor data={node} onSave={save} />
+          <RunListEditor
+            data={node}
+            onSave={save}
+            environment={facts.environment ?? undefined}
+            loadChoices={loadRunListChoices.bind(null, org)}
+          />
         </>
       )}
       <AppliedRunList facts={facts} />

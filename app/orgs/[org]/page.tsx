@@ -1,6 +1,5 @@
 import { orgTitle } from "@/lib/page-title";
 import { Suspense } from "react";
-import { PageHeader } from "@/components/ui/page-header";
 import { FleetDashboard } from "@/components/fleet-dashboard";
 import { LeadingPreview } from "@/components/fleet-leading-preview";
 import { DashboardSkeleton } from "@/components/fleet-skeleton";
@@ -26,7 +25,7 @@ export default async function OrgDashboard({
   //    Unconfigured tiles fast.
   //  - `loadFleetSnapshot` is the heavy field-by-field sweep that feeds the node
   //    list and the Outdated tile.
-  // The header renders instantly; the Suspense boundary streams the leading
+  // The Suspense boundary streams the leading
   // preview (fast counts) and then swaps in the full interactive dashboard when
   // the sweep resolves. Under load the page is responsive immediately instead of
   // blocking on one slow request.
@@ -34,8 +33,9 @@ export default async function OrgDashboard({
   const snapshotPromise = loadFleetSnapshot(user, org, now);
 
   return (
-    <div className="space-y-6">
-      <PageHeader title={org} description="Fleet overview" />
+    <div className="space-y-4">
+      {/* The breadcrumb shows it; the heading is for screen readers. */}
+      <h1 className="sr-only">Dashboard</h1>
       <Suspense
         fallback={
           <Suspense fallback={<DashboardSkeleton />}>

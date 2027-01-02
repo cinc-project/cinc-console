@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Button } from "./button";
 import { trapTab } from "./focus-trap";
+import { cn } from "@/lib/utils";
 
 /**
  * Accessible modal holding a small form (a password, a new key). Like
@@ -22,6 +23,7 @@ export function FormDialog({
   onSubmit,
   onCancel,
   children,
+  wide = false,
 }: {
   title: string;
   description?: ReactNode;
@@ -34,6 +36,8 @@ export function FormDialog({
   onSubmit: () => void;
   onCancel: () => void;
   children: ReactNode;
+  /** A roomier dialog, for one that explains more than it asks. */
+  wide?: boolean;
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
@@ -66,7 +70,10 @@ export function FormDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className="relative z-10 max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-5 shadow-xl"
+        className={cn(
+          "relative z-10 max-h-[calc(100vh-2rem)] w-full overflow-y-auto rounded-lg border border-border bg-surface shadow-xl",
+          wide ? "max-w-[37.5rem] p-6" : "max-w-lg p-5",
+        )}
       >
         <form
           className="space-y-4"
@@ -75,7 +82,7 @@ export function FormDialog({
             if (canSubmit && !pending) onSubmit();
           }}
         >
-          <h2 id={titleId} className="text-base font-semibold">
+          <h2 id={titleId} className={cn("font-semibold", wide ? "text-xl" : "text-base")}>
             {title}
           </h2>
           {description && (

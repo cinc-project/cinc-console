@@ -77,7 +77,7 @@ describe("FleetDashboard", () => {
     );
     expect(
       screen.getByRole("button", { name: /Unconfigured/ }),
-    ).toHaveTextContent("1 empty run list · 2 in _default");
+    ).toHaveTextContent("1 no run list, 2 in _default");
   });
 
   it("lists every problem a node has as a Status chip", () => {
@@ -119,13 +119,12 @@ describe("FleetDashboard", () => {
       screen.getByText("2 nodes last checked in under 30 minutes ago"),
     ).toBeInTheDocument();
     expect(screen.getByText("1 node never checked in")).toBeInTheDocument();
-    expect(screen.getByText("Missing · over 12h")).toBeInTheDocument();
   });
 
   it("renders a phone card per node with chips and details", () => {
     renderDashboard();
     const card = cards().getByRole("link", { name: "nas01" }).closest("li") as HTMLElement;
-    expect(card).toHaveTextContent("3d ago");
+    expect(card).toHaveTextContent("3 days ago");
     expect(within(card).getByText("Missing")).toBeInTheDocument();
     expect(within(card).getByText("EOL client")).toBeInTheDocument();
     expect(card).toHaveTextContent("production · Ubuntu 24.04 · 17.10.0");
@@ -139,6 +138,54 @@ describe("FleetDashboard", () => {
 
   it("has no axe violations", async () => {
     const { container } = renderDashboard();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("FleetDashboard with client contact", () => {
+  const signing = {
+    since: NOW - 8 * 24 * HOUR,
+    clients: new Map([
+      ["web01", { version: "1.3", lastSigned: NOW }],
+      ["db-02", { version: "1.3", lastSigned: NOW - 3 * 60_000 }],
+      ["old-01", { version: "1.3", lastSigned: NOW - 5 * 24 * HOUR }],
+    ]),
+  };
+  const withContact = buildSnapshot(
+    [
+      node({ name: "web01" }),
+      node({ name: "db-02", ohaiTime: (NOW - 96 * HOUR) / 1000 }),
+      node({ name: "old-01", ohaiTime: (NOW - 120 * HOUR) / 1000 }),
+    ],
+    NOW,
+    LIFECYCLE,
+    signing,
+  );
+  const renderIt = () =>
+    render(<FleetDashboard org="acme" initial={withContact} initialError={null} />);
+
+  it("splits missing nodes into failing and offline", () => {
+    renderIt();
+    expect(screen.getByRole("button", { name: /Runs likely failing/ })).toHaveTextContent("1");
+    expect(screen.getByRole("button", { name: /Offline/ })).toHaveTextContent(
+      "No contact and no check-in",
+    );
+    expect(within(rowFor("db-02")).getByText("Runs likely failing")).toBeInTheDocument();
+    expect(within(rowFor("old-01")).getByText("Offline")).toBeInTheDocument();
+  });
+
+  it("shows last contact once filtered to failing nodes", async () => {
+    renderIt();
+    await userEvent.click(screen.getByRole("button", { name: /Runs likely failing/ }));
+    expect(screen.getByRole("columnheader", { name: /Last contact/ })).toBeInTheDocument();
+    expect(rowFor("db-02")).toHaveTextContent("4 days ago");
+    expect(rowFor("db-02")).toHaveTextContent("3 min ago");
+    expect(table().queryByRole("link", { name: "web01" })).not.toBeInTheDocument();
+  });
+
+  it("has no axe violations", async () => {
+    const { container } = renderIt();
+    await userEvent.click(screen.getByRole("button", { name: /Runs likely failing/ }));
     expect(await axe(container)).toHaveNoViolations();
   });
 });

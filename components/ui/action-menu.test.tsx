@@ -47,6 +47,16 @@ describe("ActionMenu", () => {
     expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
   });
 
+  it("renders an item with an href as a link, and closes when it's followed", async () => {
+    render(<ActionMenu label="More" items={[{ label: "New", href: "#new" }]} />);
+    await userEvent.click(screen.getByRole("button", { name: "More" }));
+    const link = screen.getByRole("link", { name: "New" });
+    expect(link).toHaveAttribute("href", "#new");
+    expect(link).toHaveFocus();
+    await userEvent.click(link);
+    expect(screen.queryByRole("link", { name: "New" })).not.toBeInTheDocument();
+  });
+
   it("closes when focus tabs out of it", async () => {
     const trigger = setup();
     await userEvent.click(trigger);

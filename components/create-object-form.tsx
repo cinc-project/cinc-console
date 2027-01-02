@@ -9,6 +9,7 @@ import { JsonEditor } from "./json-editor";
 import { DetailSection } from "./details/primitives";
 import { DescriptionField } from "./details/description-field";
 import { RunListField } from "./details/run-list-field";
+import type { LoadRunListChoices } from "./details/run-list-picker";
 import { CookbookConstraintsField } from "./details/cookbook-constraints-field";
 import { nameError, type NameKind } from "@/lib/cinc/names";
 import type { ActionResult } from "@/lib/cinc/action";
@@ -35,6 +36,8 @@ const SKELETONS: Record<Kind, Record<string, unknown>> = {
     cookbook_versions: {},
   },
 };
+
+const NO_CHOICES: LoadRunListChoices = async () => [];
 
 const TITLES: Record<Kind, string> = {
   role: "New role",
@@ -66,10 +69,13 @@ export function CreateObjectForm({
   kind,
   onCreate,
   backHref,
+  loadChoices = NO_CHOICES,
 }: {
   kind: Kind;
   onCreate: (name: string, json: string) => Promise<ActionResult>;
   backHref: string;
+  /** Suggestions for a role's run list. */
+  loadChoices?: LoadRunListChoices;
 }) {
   const router = useRouter();
   const nameKind: NameKind = kind;
@@ -194,6 +200,7 @@ export function CreateObjectForm({
                 items={asStringArray(draft.run_list)}
                 onChange={(items) => patch({ run_list: items })}
                 disabled={pending}
+                loadChoices={loadChoices}
               />
             </DetailSection>
           ) : (

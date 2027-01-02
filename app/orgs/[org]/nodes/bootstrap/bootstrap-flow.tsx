@@ -1,5 +1,6 @@
 "use client";
 
+import type { LoadRunListChoices } from "@/components/details/run-list-picker";
 import { useCallback, useMemo, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -22,9 +23,8 @@ export type BootstrapFlowProps = {
   existingClients: string[];
   /** null when the list couldn't be read: the field becomes free text. */
   environments: string[] | null;
-  roles: string[] | null;
-  /** Cookbook names, offered as their default recipe. */
-  cookbooks: string[] | null;
+  /** Suggestions for the run list. */
+  loadRunListChoices: LoadRunListChoices;
   policyGroups: PolicyGroupOption[] | null;
   onCreate: (name: string) => Promise<CreateBootstrapClientResult>;
   onDiscard: (name: string) => Promise<{ ok: true } | { error: string }>;
@@ -337,8 +337,7 @@ export function BootstrapFlow(props: BootstrapFlowProps) {
             summary={summarize(settings)}
             settingsError={settingsProblem}
             environments={props.environments}
-            roles={props.roles}
-            cookbooks={props.cookbooks}
+            loadRunListChoices={props.loadRunListChoices}
             policyGroups={props.policyGroups}
           />
 

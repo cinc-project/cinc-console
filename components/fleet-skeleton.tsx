@@ -9,11 +9,41 @@ import { Card } from "@/components/ui/card";
  */
 
 /** Stat-tile grid shared by the dashboard, its fast preview, and this skeleton. */
-export const TILE_GRID = "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4";
+export const TILE_GRID = "grid grid-cols-2 gap-3 lg:grid-cols-4";
 
-/** A stat tile's box: tighter on phones, where tiles sit two to a row. */
+/** The same with a fifth tile, when nodes split into failing and offline. */
+export const TILE_GRID_5 = "grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5";
+
+/**
+ * A stat tile's box, minus its border color: tighter on phones, where tiles sit
+ * two to a row. A column, since a button would center its content vertically.
+ */
 export const TILE_BOX =
-  "rounded-lg border border-border bg-surface p-3 shadow-[var(--shadow-sm)] sm:p-5";
+  "flex flex-col items-start rounded-lg border bg-surface p-3 text-left shadow-[var(--shadow-sm)] sm:p-4";
+
+/** What's in a stat tile: a label, a big number and a line about it. */
+export function TileBody({
+  label,
+  tone,
+  value,
+  help,
+}: {
+  label: string;
+  /** Text color class of the number. */
+  tone: string;
+  value: React.ReactNode;
+  help: React.ReactNode;
+}) {
+  return (
+    <>
+      <span className="text-sm text-muted-strong">{label}</span>
+      <span className={`text-2xl font-semibold tabular-nums sm:text-[2rem] sm:leading-[2.375rem] ${tone}`}>
+        {value}
+      </span>
+      <span className="mt-1 text-[13px] leading-[1.125rem] text-muted-strong">{help}</span>
+    </>
+  );
+}
 
 /** Soft pulsing bar used to stand in for a not-yet-loaded value. */
 function Bar({
@@ -39,17 +69,14 @@ function Bar({
  */
 export function TileSkeleton({ label }: { label?: string }) {
   return (
-    <div className={TILE_BOX}>
-      <div className="flex items-center justify-between">
-        {label ? (
-          <span className="text-sm font-medium text-text">{label}</span>
-        ) : (
-          <Bar className="h-4 w-24" />
-        )}
-        <Bar className="h-4 w-4" />
-      </div>
-      <Bar className="mt-2 h-9 w-12" />
-      <Bar className="mt-2 h-3 w-28" />
+    <div className={`${TILE_BOX} border-border`}>
+      {label ? (
+        <span className="text-sm text-muted-strong">{label}</span>
+      ) : (
+        <Bar className="h-5 w-24" />
+      )}
+      <Bar className="mt-1 h-8 w-12" />
+      <Bar className="mt-2 h-3.5 w-28 max-w-full" />
     </div>
   );
 }
@@ -69,9 +96,9 @@ export function TilesSkeleton() {
 /** The last-check-in histogram card as a skeleton, same height as the real one. */
 export function HistogramSkeleton() {
   return (
-    <Card>
-      <span className="text-sm font-medium text-text">Last check-in</span>
-      <div aria-hidden="true" className="mt-3 flex h-[110px] items-end gap-1.5">
+    <Card flush className="p-4">
+      <span className="text-base font-semibold text-text">Last check-in</span>
+      <div aria-hidden="true" className="mt-5 flex h-[7.75rem] items-end gap-1.5">
         {[70, 45, 20, 12, 15, 10, 8].map((h, i) => (
           <Bar key={i} className="flex-1" style={{ height: `${h}%` }} />
         ))}
@@ -106,7 +133,7 @@ export function ListSkeleton() {
 /** Full-dashboard skeleton: the instant first paint before any data lands. */
 export function DashboardSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <p role="status" className="sr-only">
         Loading fleet…
       </p>

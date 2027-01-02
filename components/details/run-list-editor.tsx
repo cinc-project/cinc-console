@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { DetailSection, EmptyState } from "./primitives";
+import { Section } from "@/components/ui/section";
+import { EmptyState } from "./primitives";
+import type { LoadRunListChoices } from "./run-list-picker";
 import { RunListField } from "./run-list-field";
 import { useEditFocus } from "./use-edit-focus";
 import type { ActionResult } from "@/lib/cinc/action";
@@ -35,9 +37,14 @@ function PencilIcon() {
 export function RunListEditor({
   data,
   onSave,
+  environment,
+  loadChoices,
 }: {
   data: Record<string, unknown>;
   onSave: (json: string) => Promise<ActionResult>;
+  /** The node's environment; a role has none. */
+  environment?: string;
+  loadChoices: LoadRunListChoices;
 }) {
   const router = useRouter();
   const initial = toItems(data);
@@ -80,7 +87,7 @@ export function RunListEditor({
   // Read-only: ordered list with a small Edit control tucked in the corner.
   if (!editing) {
     return (
-      <DetailSection
+      <Section
         title="Run list"
         action={
           <button
@@ -123,15 +130,28 @@ export function RunListEditor({
             {status.text}
           </p>
         )}
-      </DetailSection>
+      </Section>
     );
   }
 
   // Edit: add / remove / reorder, then Save or Cancel.
   return (
-    <DetailSection title="Run list">
+    <Section
+      title="Run list"
+      description={
+        environment && environment !== "_default"
+          ? `Recipes come from the cookbook versions the ${environment} environment allows.`
+          : "Recipes come from the newest version of each cookbook."
+      }
+    >
       <div ref={formRef} className="space-y-3">
-        <RunListField items={items} onChange={setItems} disabled={pending} />
+        <RunListField
+          items={items}
+          onChange={setItems}
+          disabled={pending}
+          environment={environment}
+          loadChoices={loadChoices}
+        />
 
         {status?.kind === "err" && (
           <p role="alert" className="text-sm text-danger">
@@ -139,16 +159,16 @@ export function RunListEditor({
           </p>
         )}
 
-        <div className="flex items-center gap-2">
-          <Button onClick={save} disabled={pending || !dirty}>
-            {pending ? "Saving…" : "Save run list"}
-          </Button>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {dirty && <span className="mr-auto text-xs text-muted">Unsaved changes</span>}
           <Button variant="secondary" onClick={cancel} disabled={pending}>
             Cancel
           </Button>
-          {dirty && <span className="text-xs text-muted">Unsaved changes</span>}
+          <Button onClick={save} disabled={pending || !dirty}>
+            {pending ? "Saving…" : "Save run list"}
+          </Button>
         </div>
       </div>
-    </DetailSection>
+    </Section>
   );
 }

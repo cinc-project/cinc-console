@@ -4,12 +4,18 @@ import { expect, test, vi, beforeEach } from "vitest";
 const searchTotal = vi.fn();
 vi.mock("./search", () => ({ searchTotal: (...a: unknown[]) => searchTotal(...a) }));
 
+const fetchSigning = vi.fn();
+vi.mock("./signing-activity", () => ({ fetchSigning: (...a: unknown[]) => fetchSigning(...a) }));
+
 import { fetchFleetCounts } from "./fleet-counts";
 import { MISSING_AFTER_MS, RECENT_WITHIN_MS } from "./fleet";
 
 const NOW = 1_700_000_000_000; // fixed "now" in ms
 
-beforeEach(() => searchTotal.mockReset());
+beforeEach(() => {
+  searchTotal.mockReset();
+  fetchSigning.mockReset().mockResolvedValue(null);
+});
 
 test("derives recent, missing and unconfigured from cheap totals", async () => {
   // total 10, within 12h 7 -> missing 3 ; configured 8 -> unconfigured 2
@@ -23,6 +29,7 @@ test("derives recent, missing and unconfigured from cheap totals", async () => {
     recent: 5,
     missing: 3,
     unconfigured: 2,
+    contact: false,
   });
 
   const cutoff = Math.floor((NOW - MISSING_AFTER_MS) / 1000);
@@ -61,6 +68,7 @@ test("never reports negative counts", async () => {
     recent: 2,
     missing: 0,
     unconfigured: 0,
+    contact: false,
   });
 });
 
@@ -73,5 +81,16 @@ test("degrades to null counts when a search fails", async () => {
     recent: null,
     missing: null,
     unconfigured: null,
+    contact: false,
+  });
+});
+
+test("leaves missing for the sweep to split when the server reports contact", async () => {
+  fetchSigning.mockResolvedValue({ since: 0, clients: new Map() });
+  searchTotal.mockResolvedValue(4);
+  expect(await fetchFleetCounts("alice", "acme", NOW)).toMatchObject({
+    missing: null,
+    contact: true,
+    recent: 4,
   });
 });

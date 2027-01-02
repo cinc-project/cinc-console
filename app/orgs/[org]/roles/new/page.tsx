@@ -1,3 +1,4 @@
+import { loadRunListChoices } from "@/app/orgs/[org]/run-list-choices";
 import { orgTitle } from "@/lib/page-title";
 import { CreateObjectForm } from "@/components/create-object-form";
 import { createRole } from "../actions";
@@ -16,6 +17,7 @@ export default async function NewRole({
       kind="role"
       backHref={base}
       onCreate={createRole.bind(null, org)}
+      loadChoices={loadRunListChoices.bind(null, org)}
     />
   );
 }

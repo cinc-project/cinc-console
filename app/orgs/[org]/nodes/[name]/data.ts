@@ -9,6 +9,8 @@ import { getOsSupport, type OsSupport } from "@/lib/cinc/os-lifecycle";
 import { versionStatus, type ClientLifecycle, type ClientStatus } from "@/lib/cinc/fleet";
 import { nodeFacts, type NodeFacts } from "@/lib/cinc/node-facts";
 import { nowMs } from "@/lib/cinc/client";
+import { fetchSigning } from "@/lib/cinc/signing-activity";
+import { contactOf, nodeActivity, type NodeActivity, type SigningEntry } from "@/lib/cinc/activity";
 
 const nodes = makeResource("nodes");
 
@@ -20,6 +22,9 @@ export type NodeContext = {
   clientStatus: ClientStatus;
   lifecycle: ClientLifecycle;
   os: OsSupport;
+  activity: NodeActivity;
+  /** How the node's client last signed; null when the server can't tell us. */
+  contact: SigningEntry | null;
 };
 
 /**
@@ -31,10 +36,13 @@ export type NodeContext = {
 export const loadNode = cache(
   async (org: string, name: string): Promise<Fetched<NodeContext>> => {
     const user = await currentUser();
-    const res = await safeGet(() => nodes.get(user, org, name));
+    const now = nowMs();
+    const [res, signing] = await Promise.all([
+      safeGet(() => nodes.get(user, org, name)),
+      fetchSigning(user, org, now),
+    ]);
     if ("error" in res) return res;
     const facts = nodeFacts(res.data);
-    const now = nowMs();
     const [lifecycle, os] = await Promise.all([
       getClientLifecycle(now),
       getOsSupport(facts.platform, facts.platformVersion, now),
@@ -49,6 +57,8 @@ export const loadNode = cache(
         clientStatus: versionStatus(facts.clientVersion, lifecycle, null),
         lifecycle,
         os,
+        activity: nodeActivity({ name, ohaiTime: facts.ohaiTime }, signing, now),
+        contact: contactOf(signing, name) ?? null,
       },
     };
   },

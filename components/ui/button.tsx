@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import type { ButtonHTMLAttributes, Ref } from "react";
 
-type Variant = "primary" | "secondary" | "danger" | "ghost";
+type Variant = "primary" | "secondary" | "danger" | "ghost" | "link" | "danger-ghost";
 
 const variants: Record<Variant, string> = {
   primary:
@@ -10,6 +10,10 @@ const variants: Record<Variant, string> = {
     "bg-surface-2 text-text border border-border hover:border-muted",
   danger: "bg-danger-strong text-white hover:brightness-110 font-medium",
   ghost: "text-muted hover:text-text hover:bg-surface-2",
+  // Colored text without a box. Variants, not a className on "ghost": two
+  // text colors on one element leave the winner to stylesheet order.
+  link: "text-link hover:bg-surface-2 font-medium",
+  "danger-ghost": "text-danger hover:bg-surface-2 font-medium",
 };
 
 /**

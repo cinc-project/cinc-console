@@ -9,13 +9,22 @@ describe("checkInLine", () => {
   it("says how long ago, and flags missing / never", () => {
     expect(checkInLine(facts({ automatic: { ohai_time: NOW / 1000 - 840 } }), NOW)).toEqual({
       tone: "success",
-      text: "Checked in 14m ago",
+      text: "Checked in 14 min ago",
     });
     expect(checkInLine(facts({ automatic: { ohai_time: NOW / 1000 - 3 * 86400 } }), NOW)).toEqual({
       tone: "danger",
-      text: "Missing: last check-in 3d ago",
+      text: "Missing: last check-in 3 days ago",
     });
     expect(checkInLine(facts({}), NOW)).toEqual({ tone: "warn", text: "Never checked in" });
+  });
+});
+
+describe("checkInLine with client contact", () => {
+  const old = facts({ automatic: { ohai_time: NOW / 1000 - 4 * 86400 } });
+  it("tells failing runs from an offline machine", () => {
+    expect(checkInLine(old, NOW, "failing")).toEqual({ tone: "warn", text: "Runs likely failing" });
+    expect(checkInLine(old, NOW, "offline").text).toBe("Offline: last check-in 4 days ago");
+    expect(checkInLine(facts({}), NOW, "offline").text).toBe("Offline: never checked in");
   });
 });
 

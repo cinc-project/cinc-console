@@ -23,17 +23,16 @@ import { relativeAgo } from "@/lib/time";
 import { PlatformIcon } from "@/components/platform/platform-icon";
 import { platformLabel } from "@/lib/platform-name";
 import { CheckInHistogram } from "@/components/fleet-histogram";
-import { TILE_GRID } from "@/components/fleet-skeleton";
+import { TILE_BOX, TILE_GRID, TILE_GRID_5, TileBody } from "@/components/fleet-skeleton";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/details/primitives";
 import { SortSelect, type SortOption } from "@/components/ui/sort-select";
 import {
-  IconArrowDown,
-  IconCheck,
-  IconQuestion,
   IconWarning,
 } from "@/components/ui/icons";
 
 /** Which stat tile is the active filter for the node list, if any. */
-type Filter = "recent" | "missing" | "unconfigured" | "outdated" | null;
+type Filter = "recent" | "failing" | "missing" | "unconfigured" | "outdated" | null;
 
 // The node list refreshes every 10s so it stays live. The boom-stat tiles up
 // top refresh on a calmer 60s cadence — the counts move slowly and the constant
@@ -51,6 +50,7 @@ const SORT_KEYS = [
   "node",
   "status",
   "lastSeen",
+  "contact",
   "env",
   "platform",
   "client",
@@ -77,7 +77,7 @@ const isOutdated = (n: NodeSummary) =>
  * healthy. Within a tier, a node with more problems sorts first.
  */
 function statusRank(n: NodeSummary): number {
-  const tier = n.missing ? 0 : n.unconfigured ? 1 : isOutdated(n) ? 2 : 3;
+  const tier = n.missing || n.failing ? 0 : n.unconfigured ? 1 : isOutdated(n) ? 2 : 3;
   const problems = statusChips(n).length;
   return tier * 10 - problems;
 }
@@ -95,6 +95,11 @@ function sortNodes(nodes: NodeSummary[], sort: SortState): NodeSummary[] {
         return nullsLast<number>((x, y) => applyDir(byNumber(x, y), dir))(
           a.lastCheckIn,
           b.lastCheckIn,
+        );
+      case "contact":
+        return nullsLast<number>((x, y) => applyDir(byNumber(x, y), dir))(
+          a.lastContact,
+          b.lastContact,
         );
       case "env":
         return nullsLast<string>((x, y) => applyDir(byString(x, y), dir))(
@@ -219,28 +224,42 @@ export function FleetDashboard({
   const shown = sortNodes(filterNodes(nodes, filter), sort);
   const capped = shown.slice(0, MAX_ROWS);
 
+  // The nodes list, not the tiles, decides the columns: it's the fresher of the
+  // two. Once filtered to nodes that need someone, contact matters more than
+  // what they run.
+  const contact = snapshot !== null && snapshot.stats.failing !== null;
+  const showContact = contact && (filter === "failing" || filter === "missing");
+
   const toggle = (f: Exclude<Filter, null>) =>
     setFilter((cur) => (cur === f ? null : f));
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Stat tiles — each filters the node list below */}
-      <div className={TILE_GRID}>
+      <div className={stats && stats.failing !== null ? TILE_GRID_5 : TILE_GRID}>
         <StatTile
           label="Checked in · last hour"
           help={stats ? `of ${stats.total} nodes` : "…"}
           count={stats?.recent}
           tone="success"
-          icon={<IconCheck />}
           active={filter === "recent"}
           onClick={() => toggle("recent")}
         />
+        {stats && stats.failing !== null && (
+          <StatTile
+            label="Runs likely failing"
+            help="Contacting the server, not finishing"
+            count={stats.failing}
+            tone="warn"
+            active={filter === "failing"}
+            onClick={() => toggle("failing")}
+          />
+        )}
         <StatTile
-          label="Missing"
+          label={stats?.offline ? "Offline" : "Missing"}
           help={<MissingHelp stats={stats} />}
           count={stats?.missing}
           tone="danger"
-          icon={<IconWarning />}
           active={filter === "missing"}
           onClick={() => toggle("missing")}
         />
@@ -249,7 +268,6 @@ export function FleetDashboard({
           help={<UnconfiguredHelp stats={stats} />}
           count={stats?.unconfigured}
           tone="warn"
-          icon={<IconQuestion />}
           active={filter === "unconfigured"}
           onClick={() => toggle("unconfigured")}
         />
@@ -258,7 +276,6 @@ export function FleetDashboard({
           help={<OutdatedHelp stats={stats} />}
           count={stats?.outdated}
           tone={outdatedTone(stats)}
-          icon={<IconArrowDown />}
           active={filter === "outdated"}
           onClick={() => toggle("outdated")}
         />
@@ -275,7 +292,7 @@ export function FleetDashboard({
             {stats ? `${stats.total} nodes total` : "Loading fleet…"}
             {filter && (
               <span className="sr-only">
-                {`, ${shown.length} in ${filterHeading(filter)}`}
+                {`, ${shown.length} in ${filterHeading(filter, stats?.offline)}`}
               </span>
             )}
           </span>
@@ -306,20 +323,23 @@ export function FleetDashboard({
       </div>
 
       {/* Node list */}
-      <Card flush>
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-          <h2 className="text-sm font-medium text-text">
-            {filter ? filterHeading(filter) : "Nodes"}
-            <span className="ml-2 text-muted">{shown.length}</span>
-          </h2>
+      <Card flush className="space-y-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-0.5">
+            <h2 className="text-base font-semibold text-text">
+              {filter ? filterHeading(filter, stats?.offline) : "Nodes"}
+              <span className="ml-1.5 text-muted">{shown.length}</span>
+            </h2>
+            {filter === "failing" && (
+              <p className="text-sm text-muted">
+                These nodes reached the server well after their last successful run.
+              </p>
+            )}
+          </div>
           {filter && (
-            <button
-              type="button"
-              onClick={() => setFilter(null)}
-              className="rounded text-sm text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
-            >
+            <Button variant="link" onClick={() => setFilter(null)}>
               Clear filter
-            </button>
+            </Button>
           )}
           <SortSelect
             options={MOBILE_SORTS}
@@ -334,7 +354,7 @@ export function FleetDashboard({
             {snapshot ? "No nodes match." : "Loading…"}
           </p>
         ) : (
-          <>
+          <div className="overflow-hidden rounded-md border border-border">
             {/* Phones: one card per node. From sm up: the sortable table. Both
                 render; CSS shows one, so there's no layout flash on hydration. */}
             <ul aria-label="Fleet nodes" className="divide-y divide-border sm:hidden">
@@ -367,38 +387,50 @@ export function FleetDashboard({
                       sort={sort}
                       onSort={setSort}
                     />
+                    {showContact && (
+                      <SortableTh
+                        label="Last contact"
+                        sortKey="contact"
+                        sort={sort}
+                        onSort={setSort}
+                      />
+                    )}
                     <SortableTh
                       label="Environment"
                       sortKey="env"
                       sort={sort}
                       onSort={setSort}
                     />
-                    <SortableTh
-                      label="Platform"
-                      sortKey="platform"
-                      sort={sort}
-                      onSort={setSort}
-                    />
-                    <SortableTh
-                      label="Client"
-                      sortKey="client"
-                      sort={sort}
-                      onSort={setSort}
-                    />
+                    {!showContact && (
+                      <>
+                        <SortableTh
+                          label="Platform"
+                          sortKey="platform"
+                          sort={sort}
+                          onSort={setSort}
+                        />
+                        <SortableTh
+                          label="Client"
+                          sortKey="client"
+                          sort={sort}
+                          onSort={setSort}
+                        />
+                      </>
+                    )}
                   </tr>
                 </thead>
                 <tbody>
                   {capped.map((n) => (
-                    <NodeRow key={n.name} org={org} node={n} now={now} />
+                    <NodeRow key={n.name} org={org} node={n} now={now} showContact={showContact} />
                   ))}
                 </tbody>
               </table>
             </div>
-          </>
+          </div>
         )}
 
         {shown.length > MAX_ROWS && (
-          <p className="border-t border-border px-4 py-2 text-xs text-muted">
+          <p className="text-xs text-muted">
             Showing the first {MAX_ROWS} of {shown.length}. Use a stat tile to
             narrow the list.
           </p>
@@ -412,14 +444,16 @@ function NodeRow({
   org,
   node,
   now,
+  showContact,
 }: {
   org: string;
   node: NodeSummary;
   now: number;
+  showContact: boolean;
 }) {
   return (
     <tr className="border-b border-border last:border-0 hover:bg-surface-2">
-      <td className="px-4 py-2">
+      <td className="px-4 py-2.5">
         <a
           href={`/orgs/${encodeURIComponent(org)}/nodes/${encodeURIComponent(node.name)}`}
           className="font-mono text-link hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link"
@@ -427,32 +461,46 @@ function NodeRow({
           {node.name}
         </a>
       </td>
-      <td className="px-4 py-2">
+      <td className="px-4 py-2.5">
         <StatusChips node={node} />
       </td>
-      <td className="whitespace-nowrap px-4 py-2 text-muted">
+      <td className="whitespace-nowrap px-4 py-2.5">
         {node.lastCheckIn === null
-          ? "never"
+          ? "Never"
           : relativeAgo(now - node.lastCheckIn * 1000)}
       </td>
-      <td className="px-4 py-2 font-mono text-muted">
+      {showContact && (
+        <td
+          className={cn(
+            "whitespace-nowrap px-4 py-2.5",
+            node.failing ? "text-success" : "text-muted",
+          )}
+        >
+          {node.lastContact === null ? "Not heard from" : relativeAgo(now - node.lastContact)}
+        </td>
+      )}
+      <td className="px-4 py-2.5">
         {node.environment ?? "—"}
       </td>
-      <td className="px-4 py-2 text-muted">
-        {node.platform === null ? (
-          "—"
-        ) : (
-          <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span aria-hidden="true">
-              <PlatformIcon platform={node.platform} />
-            </span>
-            {platformText(node)}
-          </span>
-        )}
-      </td>
-      <td className="px-4 py-2 tabular-nums text-muted">
-        {node.chefVersion ?? "—"}
-      </td>
+      {!showContact && (
+        <>
+          <td className="px-4 py-2.5">
+            {node.platform === null ? (
+              "—"
+            ) : (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span aria-hidden="true">
+                  <PlatformIcon platform={node.platform} />
+                </span>
+                {platformText(node)}
+              </span>
+            )}
+          </td>
+          <td className="px-4 py-2.5 tabular-nums text-muted">
+            {node.chefVersion ?? "—"}
+          </td>
+        </>
+      )}
     </tr>
   );
 }
@@ -481,7 +529,7 @@ function NodeCard({
         </a>
         <span className="shrink-0 whitespace-nowrap text-xs text-muted">
           {node.lastCheckIn === null
-            ? "never"
+            ? "Never"
             : relativeAgo(now - node.lastCheckIn * 1000)}
         </span>
       </div>
@@ -496,7 +544,6 @@ function StatTile({
   help,
   count,
   tone,
-  icon,
   active,
   onClick,
 }: {
@@ -504,7 +551,6 @@ function StatTile({
   help: React.ReactNode;
   count: number | undefined;
   tone: "success" | "danger" | "warn" | "link";
-  icon: React.ReactNode;
   active: boolean;
   onClick: () => void;
 }) {
@@ -521,28 +567,13 @@ function StatTile({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "rounded-lg border bg-surface p-3 text-left shadow-[var(--shadow-sm)] transition-colors sm:p-5",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link",
-        active
-          ? "border-link bg-surface-2"
-          : "border-border hover:border-muted",
+        TILE_BOX,
+        "transition-colors",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link",
+        active ? "border-link ring-1 ring-link" : "border-border hover:border-muted",
       )}
     >
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-sm font-medium text-text">{label}</span>
-        <span className={cn("mt-0.5 shrink-0", toneText)} aria-hidden="true">
-          {icon}
-        </span>
-      </div>
-      <div className={cn("mt-1 text-2xl font-semibold tabular-nums sm:mt-2 sm:text-3xl", toneText)}>
-        {count === undefined ? "—" : count}
-      </div>
-      <div className="mt-1 text-xs text-muted">{help}</div>
-      {active && (
-        <div className="mt-2 text-xs font-medium text-link">
-          Filtering list ↓
-        </div>
-      )}
+      <TileBody label={label} tone={toneText} value={count ?? "—"} help={help} />
     </button>
   );
 }
@@ -567,25 +598,21 @@ function OutdatedHelp({ stats }: { stats?: FleetStats }) {
     );
   }
   return (
-    <span className="inline-flex flex-wrap items-center gap-x-1.5">
-      {stats.eol > 0 && (
-        <span className="font-medium text-danger">{stats.eol} EOL</span>
-      )}
-      {stats.eol > 0 && stats.majorBehind > 0 && (
-        <span aria-hidden="true">·</span>
-      )}
-      {stats.majorBehind > 0 && (
-        <span className="font-medium text-warn">
-          {stats.majorBehind} major release behind
-        </span>
-      )}
-    </span>
+    <>
+      {[
+        stats.eol > 0 && `${stats.eol} end-of-life`,
+        stats.majorBehind > 0 && `${stats.majorBehind} a major behind`,
+      ]
+        .filter(Boolean)
+        .join(", ")}
+    </>
   );
 }
 
 /** Missing-tile subtext: the threshold, plus how many have never checked in. */
 function MissingHelp({ stats }: { stats?: FleetStats }) {
   if (!stats) return <>…</>;
+  if (stats.offline) return <>No contact and no check-in</>;
   return (
     <>
       No check-in in 12 hours
@@ -599,17 +626,16 @@ function UnconfiguredHelp({ stats }: { stats?: FleetStats }) {
   if (!stats) return <>…</>;
   if (stats.unconfigured === 0) return <>Every node has a run list or policy</>;
   const parts = [
-    stats.emptyRunList > 0 && `${stats.emptyRunList} empty run list`,
+    stats.emptyRunList > 0 && `${stats.emptyRunList} no run list`,
     stats.defaultEnv > 0 && `${stats.defaultEnv} in _default`,
   ].filter(Boolean);
-  return <>{parts.join(" · ")}</>;
+  return <>{parts.join(", ")}</>;
 }
 
 type Chip = {
   key: string;
   label: string;
   tone: "success" | "danger" | "warn";
-  icon: React.ReactNode;
 };
 
 /**
@@ -618,53 +644,41 @@ type Chip = {
  */
 function statusChips(n: NodeSummary): Chip[] {
   const chips: Chip[] = [];
-  if (n.missing) {
+  if (n.failing) {
+    chips.push({ key: "failing", label: "Runs likely failing", tone: "warn" });
+  } else if (n.activity === "offline") {
+    chips.push({ key: "offline", label: "Offline", tone: "danger" });
+  } else if (n.missing) {
     chips.push({
       key: "missing",
       label: n.lastCheckIn === null ? "Never checked in" : "Missing",
       tone: "danger",
-      icon: <IconWarning />,
     });
   }
   if (n.emptyRunList) {
-    chips.push({ key: "runlist", label: "Empty run list", tone: "warn", icon: <IconQuestion /> });
+    chips.push({ key: "runlist", label: "Empty run list", tone: "warn" });
   }
   if (n.defaultEnv) {
-    chips.push({ key: "env", label: "_default env", tone: "warn", icon: <IconQuestion /> });
+    chips.push({ key: "env", label: "_default env", tone: "warn" });
   }
   if (n.clientStatus === "eol") {
-    chips.push({ key: "client", label: "EOL client", tone: "danger", icon: <IconWarning /> });
+    chips.push({ key: "client", label: "EOL client", tone: "danger" });
   } else if (n.clientStatus === "major-behind") {
-    chips.push({ key: "client", label: "Client behind", tone: "warn", icon: <IconArrowDown /> });
+    chips.push({ key: "client", label: "Client behind", tone: "warn" });
   }
   return chips;
 }
 
-const CHIP_TONE = {
-  success: "border-success text-success",
-  danger: "border-danger text-danger",
-  warn: "border-warn text-warn",
-} as const;
-
-/** Icon + text + border on each chip: severity is never carried by color alone. */
+/** The words carry the severity; the color only repeats it. */
 function StatusChips({ node }: { node: NodeSummary }) {
   const chips = statusChips(node);
   const shown: Chip[] =
-    chips.length > 0
-      ? chips
-      : [{ key: "ok", label: "Healthy", tone: "success", icon: <IconCheck /> }];
+    chips.length > 0 ? chips : [{ key: "ok", label: "Healthy", tone: "success" }];
   return (
     <ul className="flex flex-wrap gap-1">
       {shown.map((c) => (
-        <li
-          key={c.key}
-          className={cn(
-            "inline-flex h-5 items-center gap-1 whitespace-nowrap rounded border px-1.5 text-xs leading-none",
-            CHIP_TONE[c.tone],
-          )}
-        >
-          <span aria-hidden="true">{c.icon}</span>
-          {c.label}
+        <li key={c.key} className="whitespace-nowrap">
+          <Badge tone={c.tone}>{c.label}</Badge>
         </li>
       ))}
     </ul>
@@ -683,15 +697,17 @@ function platformText(n: NodeSummary): string | null {
 function filterNodes(nodes: NodeSummary[], filter: Filter): NodeSummary[] {
   if (filter === null) return nodes;
   if (filter === "recent") return nodes.filter((n) => n.recent);
+  if (filter === "failing") return nodes.filter((n) => n.failing);
   if (filter === "missing") return nodes.filter((n) => n.missing);
   if (filter === "unconfigured") return nodes.filter((n) => n.unconfigured);
   return nodes.filter(isOutdated);
 }
 
-function filterHeading(filter: Exclude<Filter, null>): string {
+function filterHeading(filter: Exclude<Filter, null>, offline = false): string {
   return {
     recent: "Checked in within the hour",
-    missing: "Missing nodes",
+    failing: "Runs likely failing",
+    missing: offline ? "Offline" : "Missing nodes",
     unconfigured: "Unconfigured nodes",
     outdated: "Nodes with outdated clients",
   }[filter];

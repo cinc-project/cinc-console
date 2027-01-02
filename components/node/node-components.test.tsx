@@ -76,7 +76,7 @@ describe("NodeSidebar", () => {
   it("answers the four health questions in text", () => {
     render(sidebar());
     const health = within(screen.getByRole("list", { name: "Health" }));
-    expect(health.getByText("Checked in 14m ago")).toBeInTheDocument();
+    expect(health.getByText("Checked in 14 min ago")).toBeInTheDocument();
     expect(health.getByText("Client 18.8.54, one major behind")).toBeInTheDocument();
     expect(health.getByText("No run list, in _default")).toBeInTheDocument();
     expect(health.getByText("OS supported until Jun 2030")).toBeInTheDocument();

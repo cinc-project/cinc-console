@@ -1,10 +1,10 @@
-import { cn } from "@/lib/utils";
-import { IconCheck, IconWarning, IconQuestion } from "@/components/ui/icons";
 import {
   HistogramSkeleton,
   ListSkeleton,
   TILE_BOX,
   TILE_GRID,
+  TILE_GRID_5,
+  TileBody,
   TileSkeleton,
 } from "@/components/fleet-skeleton";
 import type { FleetCounts } from "@/lib/cinc/fleet-counts";
@@ -27,31 +27,35 @@ export async function LeadingPreview({
 }) {
   const counts = await countsPromise;
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <p role="status" className="sr-only">
         Loaded the fleet summary; loading the node list…
       </p>
-      <div className={TILE_GRID}>
+      <div className={counts.contact ? TILE_GRID_5 : TILE_GRID}>
         <PreviewTile
           label="Checked in · last hour"
           help="Reported within the hour"
           count={counts.recent}
           tone="success"
-          icon={<IconCheck />}
         />
-        <PreviewTile
-          label="Missing"
-          help="No check-in in 12 hours"
-          count={counts.missing}
-          tone="danger"
-          icon={<IconWarning />}
-        />
+        {counts.contact ? (
+          <>
+            <TileSkeleton label="Runs likely failing" />
+            <TileSkeleton label="Offline" />
+          </>
+        ) : (
+          <PreviewTile
+            label="Missing"
+            help="No check-in in 12 hours"
+            count={counts.missing}
+            tone="danger"
+          />
+        )}
         <PreviewTile
           label="Unconfigured"
           help="Empty run list or left in _default"
           count={counts.unconfigured}
           tone="warn"
-          icon={<IconQuestion />}
         />
         {/* Outdated classification needs the full sweep + lifecycle data. */}
         <TileSkeleton label="Outdated clients" />
@@ -67,13 +71,11 @@ function PreviewTile({
   help,
   count,
   tone,
-  icon,
 }: {
   label: string;
   help: string;
   count: number | null;
   tone: "success" | "danger" | "warn";
-  icon: React.ReactNode;
 }) {
   const toneText = {
     success: "text-success",
@@ -81,17 +83,8 @@ function PreviewTile({
     warn: "text-warn",
   }[tone];
   return (
-    <div className={TILE_BOX}>
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-sm font-medium text-text">{label}</span>
-        <span className={cn("mt-0.5 shrink-0", toneText)} aria-hidden="true">
-          {icon}
-        </span>
-      </div>
-      <div className={cn("mt-1 text-2xl font-semibold tabular-nums sm:mt-2 sm:text-3xl", toneText)}>
-        {count === null ? "—" : count}
-      </div>
-      <div className="mt-1 text-xs text-muted">{help}</div>
+    <div className={`${TILE_BOX} border-border`}>
+      <TileBody label={label} tone={toneText} value={count ?? "—"} help={help} />
     </div>
   );
 }

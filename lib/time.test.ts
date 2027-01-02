@@ -13,9 +13,10 @@ describe("relativeAgo", () => {
   });
 
   it("reports seconds, minutes, hours, and days", () => {
-    expect(relativeAgo(10_000)).toBe("10s ago");
-    expect(relativeAgo(90_000)).toBe("1m ago");
-    expect(relativeAgo(2 * 60 * 60 * 1000)).toBe("2h ago");
-    expect(relativeAgo(3 * 24 * 60 * 60 * 1000)).toBe("3d ago");
+    expect(relativeAgo(10_000)).toBe("10 s ago");
+    expect(relativeAgo(90_000)).toBe("1 min ago");
+    expect(relativeAgo(2 * 60 * 60 * 1000)).toBe("2 h ago");
+    expect(relativeAgo(24 * 60 * 60 * 1000)).toBe("1 day ago");
+    expect(relativeAgo(3 * 24 * 60 * 60 * 1000)).toBe("3 days ago");
   });
 });

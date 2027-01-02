@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PlatformIcon } from "@/components/platform/platform-icon";
 import { buttonClass } from "@/components/ui/button";
 import { formatUptime, osName, type NodeFacts } from "@/lib/cinc/node-facts";
+import type { NodeActivity } from "@/lib/cinc/activity";
 import type { ClientStatus } from "@/lib/cinc/fleet";
 import type { OsSupport } from "@/lib/cinc/os-lifecycle";
 import { checkInLine, clientLine, configLine, osLine, type StatusLine } from "./node-status";
@@ -19,6 +20,7 @@ export function NodeSidebar({
   base,
   facts,
   now,
+  activity = "ok",
   clientStatus,
   latestMajor,
   os,
@@ -29,6 +31,7 @@ export function NodeSidebar({
   base: string;
   facts: NodeFacts;
   now: number;
+  activity?: NodeActivity;
   clientStatus: ClientStatus;
   latestMajor: number | null;
   os: OsSupport;
@@ -36,7 +39,7 @@ export function NodeSidebar({
   deleteButton: ReactNode;
 }) {
   const lines = [
-    checkInLine(facts, now),
+    checkInLine(facts, now, activity),
     clientLine(facts, clientStatus, latestMajor),
     configLine(facts),
     osLine(os),

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV } from "@/lib/nav";
+import { shortRevision } from "@/components/revision-id";
 
 type Crumb = { label: string; href: string; link: boolean };
 
@@ -19,28 +20,35 @@ const NODE_TAB_LABELS: Record<string, string> = {
  * Path-derived breadcrumb for org pages, e.g. `acme / Data Bags / secrets /
  * api_key`. The org and section/object segments link to their pages; segments
  * with no page of their own ("groups" and "users" under members, the kind
- * under permissions) are shown as plain text. The last crumb is the current page. Nothing renders on
- * the org home or outside /orgs.
+ * under permissions) are shown as plain text. The last crumb is the current page. The org
+ * home is "Dashboard". Nothing renders outside /orgs/ORG.
  */
 export function Breadcrumbs() {
   const pathname = usePathname();
   const parts = pathname.split("/").filter(Boolean);
-  if (parts[0] !== "orgs" || parts.length < 3) return null; // need org + at least a section
+  if (parts[0] !== "orgs" || parts.length < 2) return null;
 
   const org = parts[1];
   const rest = parts.slice(2);
 
   const crumbs: Crumb[] = [
-    { label: decodeURIComponent(org), href: `/orgs/${org}`, link: true },
+    { label: decodeURIComponent(org), href: `/orgs/${org}`, link: rest.length > 0 },
   ];
+  if (rest.length === 0) crumbs.push({ label: "Dashboard", href: "#dashboard", link: false });
   let acc = `/orgs/${org}`;
   rest.forEach((seg, i) => {
     acc += `/${seg}`;
+    // /policies/NAME/revisions/REV: "revisions" has no page and says nothing.
+    if (rest[0] === "policies" && i === 2 && seg === "revisions") return;
     const isSection = i === 0;
     const nodeTab = rest[0] === "nodes" && i === 2 ? NODE_TAB_LABELS[seg] : undefined;
     const label = isSection
       ? (NAV.find((n) => n.slug === seg)?.label ?? decodeURIComponent(seg))
-      : (nodeTab ?? decodeURIComponent(seg));
+      : rest[0] === "policies" && i === 2 && seg === "compare"
+        ? "Compare"
+        : rest[0] === "policies" && i === 3
+          ? shortRevision(decodeURIComponent(seg))
+          : (nodeTab ?? decodeURIComponent(seg));
     // Path segments with no page of their own: "groups" and "users" under
     // /members, and the object kind under /permissions (…/permissions/nodes/web01).
     const structural =

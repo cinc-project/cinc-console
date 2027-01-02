@@ -59,13 +59,15 @@ export function EmptyState({ children }: { children: ReactNode }) {
   return <p className="text-sm text-muted">{children}</p>;
 }
 
-type Tone = "muted" | "success" | "primary" | "warn";
+type Tone = "muted" | "success" | "primary" | "warn" | "danger";
 
 const toneClass: Record<Tone, string> = {
-  muted: "bg-surface-2 text-muted",
+  muted: "bg-surface-2 text-muted-strong",
   success: "bg-success/15 text-success",
   primary: "bg-primary/20 text-link",
   warn: "bg-warn/15 text-warn",
+  // --danger itself is 4.3:1 on its own tint; this is the lighter red.
+  danger: "bg-danger/15 text-danger-soft",
 };
 
 export function Badge({

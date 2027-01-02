@@ -1,10 +1,14 @@
 import { orgTitle } from "@/lib/page-title";
 import { currentUser } from "@/lib/guard";
-import { loadFleetSnapshot } from "@/lib/cinc/fleet-snapshot";
 import { nowMs } from "@/lib/cinc/client";
+import { searchNodes } from "@/lib/cinc/search-nodes";
 import { explainRead } from "@/lib/cinc/safe-get";
-import { NodesTable } from "@/components/nodes-table";
+import { parseSearch, queryOf, searchParamsOf } from "@/lib/node-query";
 import { ClientKeptNotice } from "@/components/node/client-kept-notice";
+import { NoNodes } from "@/components/node-search/no-nodes";
+import { NodeSearch } from "@/components/node-search/node-search";
+import { NodesHeader } from "@/components/node-search/nodes-header";
+import { filterChoices } from "./filter-choices";
 
 export const generateMetadata = orgTitle("Nodes");
 
@@ -16,14 +20,14 @@ export default async function NodesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { org } = await params;
-  const { deleted, client_kept } = await searchParams;
-  const notice = <ClientKeptNotice org={org} deleted={deleted} reason={client_kept} />;
+  const query = await searchParams;
+  const notice = <ClientKeptNotice org={org} deleted={query.deleted} reason={query.client_kept} />;
   const user = await currentUser();
-  const base = `/orgs/${encodeURIComponent(org)}/nodes`;
-  // The fleet snapshot (the same search that powers the dashboard) carries each
-  // node's last check-in and client version, so the list can show those columns
-  // without an N+1 fetch. It needs node *search* permission, not just *list*.
-  const res = await loadFleetSnapshot(user, org, nowMs());
+  const orgPath = `/orgs/${encodeURIComponent(org)}`;
+  const base = `${orgPath}/nodes`;
+  const now = nowMs();
+  const search = parseSearch(query);
+  const res = await searchNodes(user, org, search, now);
   if ("error" in res) {
     return (
       <>
@@ -32,16 +36,34 @@ export default async function NodesPage({
       </>
     );
   }
+  const links = { createHref: `${base}/new`, bootstrapHref: `${base}/bootstrap` };
+  if ("nodes" in res && res.total === 0 && queryOf(search) === "*:*") {
+    return (
+      <>
+        {notice}
+        <NoNodes {...links} />
+      </>
+    );
+  }
+  const shared = searchParamsOf(search);
   return (
     <>
       {notice}
-      <NodesTable
-        basePath={base}
-        createHref={`${base}/new`}
-        bootstrapHref={`${base}/bootstrap`}
-        nodes={res.data.nodes}
-        generatedAt={res.data.generatedAt}
-      />
+      <div className="space-y-4">
+        <NodesHeader
+          {...links}
+          exportHref={
+            "invalid" in res ? null : `${orgPath}/fleet/export${shared ? `?${shared}` : ""}`
+          }
+        />
+        <NodeSearch
+          search={search}
+          result={res}
+          generatedAt={now}
+          basePath={base}
+          loadChoices={filterChoices.bind(null, org)}
+        />
+      </div>
     </>
   );
 }

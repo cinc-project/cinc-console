@@ -3,7 +3,7 @@
   "revision_id": "1.0.0",
   "run_list": ["recipe[web-app::default]"],
   "named_run_lists": {},
-  "cookbook_locks": {},
+  "cookbook_locks": { "web-app": { "version": "1.0.0", "identifier": "100100100100100100100100" } },
   "default_attributes": {},
   "override_attributes": {},
   "solution_dependencies": { "Policyfile": [], "dependencies": {} }

@@ -1,5 +1,6 @@
 "use client";
 
+import type { LoadRunListChoices } from "@/components/details/run-list-picker";
 import { useId, type ReactNode } from "react";
 import { Input } from "@/components/ui/input";
 import { IconWarning } from "@/components/ui/icons";
@@ -110,8 +111,7 @@ export function NodeSettings({
   draft,
   onDraft,
   environments,
-  roles,
-  cookbooks,
+  loadRunListChoices,
   policyGroups,
   summary,
   settingsError,
@@ -130,8 +130,7 @@ export function NodeSettings({
   draft: Draft;
   onDraft: (patch: Partial<Draft>) => void;
   environments: string[] | null;
-  roles: string[] | null;
-  cookbooks: string[] | null;
+  loadRunListChoices: LoadRunListChoices;
   policyGroups: PolicyGroupOption[] | null;
   summary: string;
   /** Shown instead of the summary while the settings can't be used. */
@@ -284,8 +283,8 @@ export function NodeSettings({
             <RunListEditor
               entries={draft.runList}
               onChange={(runList) => onDraft({ runList })}
-              roles={roles}
-              cookbooks={cookbooks}
+              environment={draft.environment || "_default"}
+              loadChoices={loadRunListChoices}
               disabled={locked}
             />
           </div>

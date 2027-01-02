@@ -25,8 +25,9 @@ export function PolicyGroupsList({
       title="Policy Groups"
       description={
         <>
-          The revision of each policy that nodes in a group run. Pin or promote
-          a revision by pushing it from your workstation.
+          The revision of each policy that nodes in a group run. Promote a
+          revision from its policy&apos;s page, or push a new one from your
+          workstation.
         </>
       }
     />

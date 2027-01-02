@@ -33,6 +33,21 @@ export async function listPolicyRevisions(
   return parsePolicyRevisions(data);
 }
 
+/** One revision's whole lock (`GET /policies/NAME/revisions/REV`). */
+export async function getPolicyRevision(
+  user: string,
+  org: string,
+  name: string,
+  revision: string,
+): Promise<Record<string, unknown>> {
+  return cincRequest<Record<string, unknown>>({
+    user,
+    org,
+    method: "GET",
+    path: cincPath`/policies/${name}/revisions/${revision}`,
+  });
+}
+
 /** Delete a single policy revision (`DELETE /policies/NAME/revisions/REV`). */
 export async function deletePolicyRevision(
   user: string,

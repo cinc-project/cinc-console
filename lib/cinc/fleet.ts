@@ -4,6 +4,9 @@
 // this is the unit-tested core; `search.ts` does the actual fetching and feeds
 // these functions the parsed rows.
 
+import { contactOf, nodeActivity, type NodeActivity, type SigningActivity } from "./activity";
+import { MISSING_AFTER_MS } from "./thresholds";
+
 /** A node reduced to just the fields the dashboard reasons about. */
 export type FleetNode = {
   name: string;
@@ -21,7 +24,7 @@ export type FleetNode = {
   platformVersion: string | null;
 };
 
-export type NodeStatus = "ok" | "missing" | "unconfigured";
+export type NodeStatus = "ok" | "failing" | "missing" | "unconfigured";
 
 /**
  * Client-version standing, measured against the Cinc/Chef Infra Client release
@@ -56,7 +59,14 @@ export type NodeSummary = {
    * one tile — so tile filtering keys off these flags, not the single-valued
    * badge, to select exactly the nodes the tile counted.
    */
+  /** Silent: no check-in, and no sign of its client either. */
   missing: boolean;
+  /** Its client reaches the server, but runs likely don't finish. */
+  failing: boolean;
+  /** What `missing` and `failing` come from; "offline" and "missing" are both silent. */
+  activity: NodeActivity;
+  /** Unix ms of its client's last signed request; null if none is known. */
+  lastContact: number | null;
   unconfigured: boolean;
   /** Why it's unconfigured — either or both can be set. */
   emptyRunList: boolean;
@@ -75,9 +85,14 @@ export type FleetStats = {
   total: number;
   /** Checked in within RECENT_WITHIN_MS. */
   recent: number;
+  /** Silent nodes (see NodeSummary.missing). */
   missing: number;
   /** Never checked in (a subset of missing). */
   never: number;
+  /** Nodes whose runs likely fail; null when the server can't tell us. */
+  failing: number | null;
+  /** True once silence is known to mean "offline" for every missing node. */
+  offline: boolean;
   unconfigured: number;
   /** Unconfigured breakdown; a node with both reasons counts in each. */
   emptyRunList: number;
@@ -100,13 +115,7 @@ export type FleetSnapshot = {
   generatedAt: number;
 };
 
-/**
- * How long since a node's last check-in before we call it "missing". Chef
- * clients running as a daemon converge every ~30 min; 12h is comfortably past
- * any normal interval (including hourly/cron schedules) without flagging a node
- * that simply slept through one run.
- */
-export const MISSING_AFTER_MS = 12 * 60 * 60 * 1000;
+export { MISSING_AFTER_MS };
 
 /** "Checked in lately" for the first stat tile: within the last hour. */
 export const RECENT_WITHIN_MS = 60 * 60 * 1000;
@@ -263,9 +272,10 @@ export function clientStatus(
   return versionStatus(node.chefVersion, lifecycle, fallbackLatestMajor);
 }
 
-/** Primary badge for a node: missing wins over unconfigured wins over ok. */
-function primaryStatus(node: FleetNode, nowMs: number): NodeStatus {
-  if (isMissing(node, nowMs)) return "missing";
+/** Primary badge for a node: silent or failing wins over unconfigured wins over ok. */
+function primaryStatus(node: FleetNode, activity: NodeActivity): NodeStatus {
+  if (activity === "failing") return "failing";
+  if (activity !== "ok") return "missing";
   if (isUnconfigured(node)) return "unconfigured";
   return "ok";
 }
@@ -289,7 +299,11 @@ export function buildSnapshot(
   nodes: FleetNode[],
   nowMs: number,
   lifecycle: ClientLifecycle = EMPTY_LIFECYCLE,
+  signing: SigningActivity | null = null,
 ): FleetSnapshot {
+  const activity = new Map(nodes.map((n) => [n, nodeActivity(n, signing, nowMs)]));
+  const activityOf = (n: FleetNode) => activity.get(n) ?? "ok";
+  const silent = (n: FleetNode) => activityOf(n) === "offline" || activityOf(n) === "missing";
   const fleetNewest = newestVersion(nodes);
   const fallbackMajor = fleetNewest ? majorOf(fleetNewest) : null;
   const statusOf = (n: FleetNode) => clientStatus(n, lifecycle, fallbackMajor);
@@ -303,8 +317,10 @@ export function buildSnapshot(
   const stats: FleetStats = {
     total: nodes.length,
     recent: nodes.filter((n) => isRecent(n, nowMs)).length,
-    missing: nodes.filter((n) => isMissing(n, nowMs)).length,
-    never: nodes.filter((n) => n.ohaiTime === null).length,
+    missing: nodes.filter(silent).length,
+    never: nodes.filter((n) => n.ohaiTime === null && silent(n)).length,
+    failing: signing && nodes.filter((n) => activityOf(n) === "failing").length,
+    offline: signing !== null && !nodes.some((n) => activityOf(n) === "missing"),
     unconfigured: nodes.filter(isUnconfigured).length,
     emptyRunList: nodes.filter(hasEmptyRunList).length,
     defaultEnv: nodes.filter(isDefaultEnvironment).length,
@@ -319,8 +335,11 @@ export function buildSnapshot(
   const summaries: NodeSummary[] = nodes
     .map((n) => ({
       name: n.name,
-      status: primaryStatus(n, nowMs),
-      missing: isMissing(n, nowMs),
+      status: primaryStatus(n, activityOf(n)),
+      missing: silent(n),
+      failing: activityOf(n) === "failing",
+      activity: activityOf(n),
+      lastContact: contactOf(signing, n.name)?.lastSigned ?? null,
       unconfigured: isUnconfigured(n),
       emptyRunList: hasEmptyRunList(n),
       defaultEnv: isDefaultEnvironment(n),

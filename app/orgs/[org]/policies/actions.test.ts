@@ -11,11 +11,24 @@ const { deletePolicy, deletePolicyRevision } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/cinc/policies", () => ({ deletePolicy, deletePolicyRevision }));
 
-import { deletePolicyAction, deletePolicyRevisionAction } from "./actions";
+const { previewPromotion, promotePolicy } = vi.hoisted(() => ({
+  previewPromotion: vi.fn(),
+  promotePolicy: vi.fn(),
+}));
+vi.mock("@/lib/cinc/promote", () => ({ previewPromotion, promotePolicy }));
+
+import {
+  deletePolicyAction,
+  deletePolicyRevisionAction,
+  previewPromotionAction,
+  promotePolicyAction,
+} from "./actions";
 
 beforeEach(() => {
   deletePolicy.mockReset();
   deletePolicyRevision.mockReset();
+  previewPromotion.mockReset();
+  promotePolicy.mockReset();
   vi.mocked(revalidatePath).mockClear();
 });
 
@@ -40,4 +53,32 @@ test("maps 403 to forbidden and does not revalidate", async () => {
     error: "forbidden",
   });
   expect(revalidatePath).not.toHaveBeenCalled();
+});
+
+test("promotes and revalidates the whole org", async () => {
+  promotePolicy.mockResolvedValueOnce({ promoted: true });
+  await expect(promotePolicyAction("acme", "web-app", "production", "b", "a")).resolves.toEqual({
+    ok: true,
+  });
+  expect(promotePolicy).toHaveBeenCalledWith("alice", "acme", "web-app", "production", "b", "a");
+  expect(revalidatePath).toHaveBeenCalledWith("/orgs/acme", "layout");
+});
+
+test("reports the new pin when the group has moved", async () => {
+  promotePolicy.mockResolvedValueOnce({ promoted: false, pin: "c" });
+  await expect(promotePolicyAction("acme", "web-app", "production", "b", "a")).resolves.toEqual({
+    conflict: { pin: "c" },
+  });
+});
+
+test("refuses arguments that aren't strings", async () => {
+  const bad = { toString: () => "production" } as unknown as string;
+  await expect(promotePolicyAction("acme", "web-app", bad, "b", "a")).resolves.toEqual({
+    error: "invalid name",
+  });
+  await expect(previewPromotionAction("acme", "web-app", bad, "b")).resolves.toEqual({
+    error: "invalid name",
+  });
+  expect(promotePolicy).not.toHaveBeenCalled();
+  expect(previewPromotion).not.toHaveBeenCalled();
 });

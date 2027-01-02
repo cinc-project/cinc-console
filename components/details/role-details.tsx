@@ -9,6 +9,7 @@ import {
 } from "./primitives";
 import { AttributeTree } from "./attribute-tree";
 import { RunListEditor } from "./run-list-editor";
+import type { LoadRunListChoices } from "./run-list-picker";
 import { DescriptionEditor } from "./description-editor";
 import type { ActionResult } from "@/lib/cinc/action";
 
@@ -21,12 +22,15 @@ export function RoleDetails({
   data,
   onSaveRunList,
   onSaveOverview,
+  loadChoices,
 }: {
   data: unknown;
   /** When provided, the run list becomes editable and saves via this action. */
   onSaveRunList?: (json: string) => Promise<ActionResult>;
   /** When provided, the overview (description) becomes editable. */
   onSaveOverview?: (json: string) => Promise<ActionResult>;
+  /** Suggestions for the run list editor. */
+  loadChoices?: LoadRunListChoices;
 }) {
   const role = isRecord(data) ? data : {};
 
@@ -44,8 +48,8 @@ export function RoleDetails({
         </DetailSection>
       )}
 
-      {onSaveRunList ? (
-        <RunListEditor data={role} onSave={onSaveRunList} />
+      {onSaveRunList && loadChoices ? (
+        <RunListEditor data={role} onSave={onSaveRunList} loadChoices={loadChoices} />
       ) : (
         <DetailSection title="Run list">
           <RunList items={role.run_list} />

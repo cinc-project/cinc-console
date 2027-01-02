@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "./button";
@@ -10,8 +11,7 @@ export type MenuItem = {
   hint?: string;
   danger?: boolean;
   disabled?: boolean;
-  onSelect: () => void;
-};
+} & ({ onSelect: () => void; href?: undefined } | { href: string; onSelect?: undefined });
 
 function IconMore() {
   return (
@@ -31,7 +31,8 @@ function IconMore() {
  *
  * Choosing an item focuses the trigger first, then runs `onSelect`, so a
  * dialog the item opens remembers the trigger as its opener and restores focus
- * there (the item itself is gone once the list closes).
+ * there (the item itself is gone once the list closes). An item with an `href`
+ * is a link.
  */
 export function ActionMenu({
   label,
@@ -73,7 +74,7 @@ export function ActionMenu({
   function choose(item: MenuItem) {
     setOpen(false);
     triggerRef.current?.focus();
-    item.onSelect();
+    item.onSelect?.();
   }
 
   return (
@@ -103,9 +104,30 @@ export function ActionMenu({
           aria-label={label}
           className="absolute right-0 top-full z-40 mt-1 grid min-w-56 rounded-lg border border-border bg-surface p-1 shadow-[var(--shadow-md)]"
         >
-          {items.map((item, i) =>
-            item === "separator" ? (
-              <hr key={`sep-${i}`} className="my-1 border-border" />
+          {items.map((item, i) => {
+            if (item === "separator") return <hr key={`sep-${i}`} className="my-1 border-border" />;
+            const className = cn(
+              "rounded-md px-3 py-1.5 text-left text-sm",
+              "hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link",
+              "disabled:cursor-not-allowed disabled:opacity-50",
+              item.danger ? "text-danger" : "text-text",
+            );
+            const content = (
+              <>
+                {item.label}
+                {item.hint && <span className="block text-xs text-muted">{item.hint}</span>}
+              </>
+            );
+            return item.href !== undefined ? (
+              <Link
+                key={item.label}
+                href={item.href}
+                data-menu-item
+                onClick={() => setOpen(false)}
+                className={className}
+              >
+                {content}
+              </Link>
             ) : (
               <button
                 key={item.label}
@@ -113,18 +135,12 @@ export function ActionMenu({
                 data-menu-item
                 disabled={item.disabled}
                 onClick={() => choose(item)}
-                className={cn(
-                  "rounded-md px-3 py-1.5 text-left text-sm",
-                  "hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link",
-                  "disabled:cursor-not-allowed disabled:opacity-50",
-                  item.danger ? "text-danger" : "text-text",
-                )}
+                className={className}
               >
-                {item.label}
-                {item.hint && <span className="block text-xs text-muted">{item.hint}</span>}
+                {content}
               </button>
-            ),
-          )}
+            );
+          })}
         </div>
       )}
     </div>

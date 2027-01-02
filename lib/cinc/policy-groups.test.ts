@@ -9,6 +9,7 @@ import {
   getPolicyGroup,
   groupsByRevision,
   listPolicyGroupNodes,
+  listPolicyNodes,
   listPolicyGroups,
   parsePolicyGroup,
   parsePolicyGroups,
@@ -69,11 +70,13 @@ describe("groupsByRevision", () => {
       ...LIST,
       qa: { policies: { "web-app": { revision_id: "r2" } } },
     });
-    expect(groupsByRevision(groups, "web-app")).toEqual({
-      r1: ["production"],
-      r2: ["qa", "staging"],
-    });
-    expect(groupsByRevision(groups, "missing")).toEqual({});
+    expect(groupsByRevision(groups, "web-app")).toEqual(
+      new Map([
+        ["r1", ["production"]],
+        ["r2", ["qa", "staging"]],
+      ]),
+    );
+    expect(groupsByRevision(groups, "missing").size).toBe(0);
   });
 });
 
@@ -134,20 +137,43 @@ describe("requests", () => {
   });
 });
 
-describe("listPolicyGroupNodes", () => {
-  it("partial-searches nodes by escaped policy_group and sorts by name", async () => {
+describe("policy nodes", () => {
+  const KEYS = {
+    name: ["name"],
+    policy_name: ["policy_name"],
+    policy_group: ["policy_group"],
+    policy_revision: ["policy_revision"],
+    ohai_time: ["ohai_time"],
+  };
+
+  it("searches by escaped policy_group, with each node's revision, by name", async () => {
     req.mockResolvedValueOnce({
       total: 3,
       start: 0,
       rows: [
-        { url: "u", data: { name: "web02", policy_name: "web-app" } },
+        {
+          url: "u",
+          data: {
+            name: "web02",
+            policy_name: "web-app",
+            policy_group: "prod:eu",
+            policy_revision: "r1",
+            ohai_time: 12.5,
+          },
+        },
         { url: "u", data: { name: "db01", policy_name: null } },
         { url: "u", data: { policy_name: "orphan" } },
       ],
     });
     await expect(listPolicyGroupNodes("anna", "acme", "prod:eu")).resolves.toEqual([
-      { name: "db01", policyName: null },
-      { name: "web02", policyName: "web-app" },
+      { name: "db01", policyName: null, policyGroup: null, revision: null, ohaiTime: null },
+      {
+        name: "web02",
+        policyName: "web-app",
+        policyGroup: "prod:eu",
+        revision: "r1",
+        ohaiTime: 12.5,
+      },
     ]);
     expect(req).toHaveBeenCalledWith({
       user: "anna",
@@ -155,7 +181,13 @@ describe("listPolicyGroupNodes", () => {
       method: "POST",
       path: cincPath`/search/node`,
       query: { q: "policy_group:prod\\:eu", rows: 1000, start: 0 },
-      body: { name: ["name"], policy_name: ["policy_name"] },
+      body: KEYS,
     });
+  });
+
+  it("searches by escaped policy_name across groups", async () => {
+    req.mockResolvedValueOnce({ total: 0, start: 0, rows: [] });
+    await expect(listPolicyNodes("anna", "acme", "web*")).resolves.toEqual([]);
+    expect(req.mock.calls[0][0].query.q).toBe("policy_name:web\\*");
   });
 });

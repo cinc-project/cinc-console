@@ -9,8 +9,15 @@ const setPath = (p: string) =>
 const usePathnameMock = vi.fn();
 vi.mock("next/navigation", () => ({ usePathname: () => usePathnameMock() }));
 
-test("renders nothing on the org home", () => {
+test("calls the org home Dashboard", () => {
   setPath("/orgs/acme");
+  render(<Breadcrumbs />);
+  expect(screen.getByRole("navigation")).toHaveTextContent("acme/Dashboard");
+  expect(screen.getByText("Dashboard")).toHaveAttribute("aria-current", "page");
+});
+
+test("renders nothing outside an org", () => {
+  setPath("/orgs");
   const { container } = render(<Breadcrumbs />);
   expect(container).toBeEmptyDOMElement();
 });

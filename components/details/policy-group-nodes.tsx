@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { DetailSection, EmptyState } from "./primitives";
-import type { PolicyGroupNode } from "@/lib/cinc/policy-groups";
+import { Section } from "@/components/ui/section";
+import type { PolicyNode } from "@/lib/cinc/rollout";
 
 /** Bounds the DOM; the count above the list is always the full total. */
 const MAX_SHOWN = 50;
 
 /**
- * Nodes whose policy_group is this group, from a search. `error` is the read
- * explanation when the search failed or was forbidden; the rest of the page
- * still renders.
+ * Nodes in the group whose policy it doesn't pin, so they have nothing to run.
+ * `error` is the read explanation when the node search failed or was
+ * forbidden; the rest of the page still renders.
  */
 export function PolicyGroupNodes({
   org,
@@ -16,16 +16,17 @@ export function PolicyGroupNodes({
   error,
 }: {
   org: string;
-  nodes: PolicyGroupNode[];
+  nodes: PolicyNode[];
   error?: string;
 }) {
   const shown = nodes.slice(0, MAX_SHOWN);
   return (
-    <DetailSection title="Nodes">
+    <Section
+      title={error ? "Nodes" : "Nodes without a pinned policy"}
+      description={error ? undefined : "They are in this group, but it doesn’t pin the policy they ask for."}
+    >
       {error ? (
         <p className="text-sm text-muted">{error}</p>
-      ) : nodes.length === 0 ? (
-        <EmptyState>No nodes are in this group.</EmptyState>
       ) : (
         <div className="space-y-2">
           <p className="text-sm text-muted">
@@ -55,6 +56,6 @@ export function PolicyGroupNodes({
           </ul>
         </div>
       )}
-    </DetailSection>
+    </Section>
   );
 }
