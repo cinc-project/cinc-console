@@ -18,6 +18,7 @@
 FROM node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e AS deps
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY tools/eslint-config/package.json ./tools/eslint-config/
 # Node 25+ no longer bundles Corepack, so install it before enabling. Corepack
 # then uses the pnpm version pinned by package.json's "packageManager" field.
 # With a private registry, pre-install that pnpm version through npm instead,

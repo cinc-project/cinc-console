@@ -131,6 +131,16 @@ Note: pnpm 10 moved `overrides` (and other package-manager settings) out of
 `package.json` is silently ignored (`pnpm install` warns "no longer read")
 rather than erroring, so it's easy to edit the wrong file without noticing.
 
+## TypeScript 7, and 6 for linting
+
+The project is on TypeScript 7, which `next build` type-checks with. But
+typescript-eslint needs the TypeScript 6 API and refuses to load with 7, so
+`eslint-config-next` lives in its own workspace package, `tools/eslint-config`,
+where `typescript` is an alias for `@typescript/typescript6`. Don't alias it in
+the root `package.json`: `next build` would silently type-check with 6. Once
+typescript-eslint and `eslint-config-next` accept 7, move `eslint-config-next`
+back to the root and delete the package.
+
 ## Accessibility
 
 **We comply with [WCAG 2.2 level AA](https://www.w3.org/TR/WCAG22/) — treat it
