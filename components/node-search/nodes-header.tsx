@@ -1,3 +1,4 @@
+import { Download, Plus } from "lucide-react";
 import Link from "next/link";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { buttonClass } from "@/components/ui/button";
@@ -19,6 +20,8 @@ export function NodesHeader({
   return (
     <PageHeader
       title="Nodes"
+      kind="nodes"
+      description="Every machine Cinc manages in this organization."
       actions={
         <span className="flex flex-wrap items-center gap-2">
           {exportHref && (
@@ -26,11 +29,13 @@ export function NodesHeader({
               <CopyLinkButton />
               {/* A download from a route handler, which Link would try to render. */}
               <a href={exportHref} download className={buttonClass("secondary")}>
+                <Download aria-hidden="true" className="h-4 w-4" />
                 Export CSV
               </a>
             </>
           )}
           <Link href={bootstrapHref} className={buttonClass("primary")}>
+            <Plus aria-hidden="true" className="h-4 w-4" />
             Bootstrap a node
           </Link>
           <ActionMenu

@@ -20,7 +20,6 @@ const renderRevisions = () =>
       groups={[{ name: "production", revision: "1.0.0" }]}
       promote={{ onPreview: vi.fn(), onPromote: vi.fn() }}
       onDeleteRevision={ok}
-      onDeletePolicy={ok}
     />,
   );
 
@@ -43,7 +42,8 @@ test("shows where each revision is pinned and how many nodes ran it", () => {
 
 test("warns that deleting a pinned revision affects its groups", async () => {
   renderRevisions();
-  await userEvent.click(within(row("1.0.0")).getByRole("button", { name: "Delete revision 1.0.0" }));
+  await userEvent.click(within(row("1.0.0")).getByRole("button", { name: "More actions for revision 1.0.0" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete revision" }));
   expect(screen.getByRole("dialog")).toHaveTextContent("It is pinned in production");
 });
 

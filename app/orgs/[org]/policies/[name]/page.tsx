@@ -1,3 +1,4 @@
+import { GitCompare } from "lucide-react";
 import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { permissionsHref } from "@/lib/acl-kinds";
@@ -78,18 +79,20 @@ export default async function PolicyDetail({
         (a.rollout?.total ?? 0) - (b.rollout?.total ?? 0) || a.group.localeCompare(b.group),
     );
   const revisions = orderRevisions(parsePolicyRevisions(res.data), pinnedIn, use ?? new Map());
+  const allRevisions = revisions.length === 1 ? "its only revision" : `all ${revisions.length} revisions`;
   const promote = {
     onPreview: previewPromotionAction.bind(null, org, name),
     onPromote: promotePolicyAction.bind(null, org, name),
   };
   return (
     <ObjectEditor
+      kind="policies"
       name={name}
       initialJson={JSON.stringify(res.data, null, 2)}
-      hideBack
       actions={
         revisions.length > 1 && (
           <Link href={compareHref(org, name)} className={buttonClass("secondary")}>
+            <GitCompare aria-hidden="true" className="h-4 w-4" />
             Compare revisions
           </Link>
         )
@@ -120,13 +123,34 @@ export default async function PolicyDetail({
             groups={pins}
             promote={promote}
             onDeleteRevision={deletePolicyRevisionAction.bind(null, org, name)}
-            onDeletePolicy={deletePolicyAction.bind(null, org, name)}
           />
         </div>
       }
       backHref={`/orgs/${encodeURIComponent(org)}/policies`}
       permissionsHref={permissionsHref(org, { kind: "policies", name: name })}
       permissionsDenied={denied}
+      onDelete={deletePolicyAction.bind(null, org, name)}
+      deletion={{
+        label: "Delete policy",
+        title: `Delete policy ${name}?`,
+        confirmLabel: `Delete ${allRevisions}`,
+        body: (
+          <>
+            This permanently deletes <strong>{allRevisions}</strong> of{" "}
+            <span className="font-mono">{name}</span>. This cannot be undone.
+            {pins.some((g) => g.revision) && (
+              <>
+                {" "}
+                It is pinned in{" "}
+                <span className="font-mono">
+                  {pins.filter((g) => g.revision).map((g) => g.name).join(", ")}
+                </span>
+                , and nodes there can&apos;t fetch it until it is pushed again.
+              </>
+            )}
+          </>
+        ),
+      }}
       readOnly={true}
     />
   );

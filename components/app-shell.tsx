@@ -70,12 +70,12 @@ export function AppShell({
             MobileNav drawer opened from the header. */}
         <nav
           aria-label="Primary"
-          className="hidden w-48 shrink-0 border-r border-border bg-surface p-3 md:block"
+          className="hidden w-56 shrink-0 border-r border-border bg-surface p-3 md:block"
         >
           <PrimaryNavLinks org={org} />
         </nav>
 
-        <main id="main-content" tabIndex={-1} className="flex-1 p-4 md:p-6">
+        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 p-4 md:p-6">
           <div className="mx-auto w-full max-w-[1600px]">
             <Breadcrumbs />
             {children}

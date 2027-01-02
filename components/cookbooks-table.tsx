@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Link from "next/link";
-import { Input } from "./ui/input";
+import { SearchInput } from "./ui/search-input";
 import { Button } from "./ui/button";
 import { EmptyState } from "@/components/empty-state";
 import { CommandSnippet } from "@/components/command-snippet";
@@ -78,7 +78,7 @@ export function CookbooksTable({
   if (cookbooks.length === 0) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Cookbooks" />
+        <PageHeader kind="cookbooks" title="Cookbooks" description="The recipes your nodes run, with every version on the server." />
         <EmptyState
           illustration={<CookbooksIllustration />}
           title="No cookbooks yet"
@@ -100,9 +100,9 @@ export function CookbooksTable({
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Cookbooks" />
+      <PageHeader kind="cookbooks" title="Cookbooks" description="The recipes your nodes run, with every version on the server." />
 
-      <Input
+      <SearchInput
         aria-label="Filter cookbooks"
         placeholder="Filter cookbooks…"
         value={q}
@@ -110,7 +110,7 @@ export function CookbooksTable({
         className="max-w-xs"
       />
 
-      <div className="overflow-hidden rounded-lg border border-border">
+      <div className="overflow-hidden rounded-lg border border-border bg-surface">
         {filtered.length === 0 ? (
           <p className="p-4 text-sm text-muted">
             No cookbooks matching &ldquo;{q}&rdquo;.
@@ -146,7 +146,7 @@ export function CookbooksTable({
                   <td className="p-0">
                     <Link
                       href={`${basePath}/${encodeURIComponent(c.name)}`}
-                      className="block px-4 py-2.5 font-mono text-sm text-text transition-colors hover:text-link"
+                      className="block px-4 py-2.5 font-mono text-sm text-link transition-colors hover:underline"
                     >
                       <span className="truncate">{c.name}</span>
                     </Link>

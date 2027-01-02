@@ -1,5 +1,6 @@
 "use client";
 
+import { ListFilter } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -97,7 +98,8 @@ export function AddFilter({
           setOpen(!open);
         }}
       >
-        + Add filter
+        <ListFilter aria-hidden="true" className="h-4 w-4" />
+        Add filter
       </Button>
       {open && (
         <div

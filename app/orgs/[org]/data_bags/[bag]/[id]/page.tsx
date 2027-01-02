@@ -24,11 +24,11 @@ export default async function DataBagItemDetail({
   }
   return (
     <ObjectEditor
+      kind="data_bags"
       name={id}
       initialJson={JSON.stringify(res.data, null, 2)}
       details={<DataBagItemDetails data={res.data} bag={bag} id={id} />}
       backHref={base}
-      hideBack
       mayBeEncrypted
       onSave={saveItem.bind(null, org, bag, id)}
       onDelete={deleteItem.bind(null, org, bag, id)}

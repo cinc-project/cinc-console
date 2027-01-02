@@ -1,3 +1,4 @@
+import { GitCompare } from "lucide-react";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import { permissionsDenied } from "@/lib/cinc/acl-access";
@@ -55,6 +56,7 @@ export default async function NodeLayout({
               href={`/orgs/${encodeURIComponent(org)}/nodes/compare?${new URLSearchParams({ from: name })}`}
               className={buttonClass("secondary")}
             >
+              <GitCompare aria-hidden="true" className="h-4 w-4" />
               Compare
             </Link>
             <NodeDeleteButton

@@ -1,3 +1,6 @@
+import { GitCompare } from "lucide-react";
+import { environmentSummaries, nodesByEnvironment } from "@/lib/cinc/list-details";
+import { cellsFrom } from "@/lib/table-cells";
 import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -25,8 +28,36 @@ export default async function EnvironmentsPage({
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
   }
   const names = Object.keys(res.data);
+  const [about, nodes] = await Promise.all([
+    environmentSummaries(user, org),
+    nodesByEnvironment(user, org),
+  ]);
   return (
     <ResourceTable
+      kind="environments"
+      description="Stages your nodes run in, and the cookbook versions each one allows."
+      createLabel="New environment"
+      columns={[
+        ...(about
+          ? [
+              { label: "Description", cells: cellsFrom(names, (n) => about.get(n)?.description) },
+              {
+                label: "Cookbook pins",
+                className: "w-36 tabular-nums",
+                cells: cellsFrom(names, (n) => about.get(n)?.pins || null),
+              },
+            ]
+          : []),
+        ...(nodes
+          ? [
+              {
+                label: "Nodes",
+                className: "w-28 tabular-nums",
+                cells: cellsFrom(names, (n) => nodes.get(n) ?? 0),
+              },
+            ]
+          : []),
+      ]}
       title="Environments"
       names={names}
       basePath={base}
@@ -35,6 +66,7 @@ export default async function EnvironmentsPage({
       actions={
         names.length > 1 && (
           <Link href={`${base}/compare`} className={buttonClass("secondary")}>
+            <GitCompare aria-hidden="true" className="h-4 w-4" />
             Compare
           </Link>
         )

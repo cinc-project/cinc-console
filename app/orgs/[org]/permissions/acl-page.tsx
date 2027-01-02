@@ -1,3 +1,5 @@
+import { buttonClass } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
 import { getAcl } from "@/lib/cinc/acl";
@@ -30,18 +32,26 @@ function objectHref(org: string, target: AclTarget): string {
 export async function AclPage({ org, target }: { org: string; target: AclTarget }) {
   const user = await currentUser();
   const res = await safeGet(() => getAcl(user, org, target));
-  const title =
-    target.kind === "organization"
-      ? `Organization ${org}`
-      : `${KIND_LABELS[target.kind]} ${target.name}`;
+  const isOrg = target.kind === "organization";
+  const kindLabel = isOrg ? "organization" : KIND_LABELS[target.kind].toLowerCase();
 
   return (
-    <div className="max-w-5xl space-y-4">
+    <div className="space-y-4">
       <div className="space-y-1">
-        <Link href={objectHref(org, target)} className="text-sm text-muted hover:text-link">
-          <span aria-hidden="true">←</span> Back
-        </Link>
-        <h1 className="text-xl font-semibold tracking-tight">Permissions: {title}</h1>
+        <PageHeader
+          kind="permissions"
+          title={isOrg ? org : target.name}
+          titleClassName="break-all font-mono"
+          description={isOrg ? "Permissions for the organization" : `Permissions for this ${kindLabel}`}
+          actions={
+            !isOrg &&
+            target.kind !== "containers" && (
+              <Link href={objectHref(org, target)} className={buttonClass("secondary")}>
+                Open {kindLabel}
+              </Link>
+            )
+          }
+        />
         {target.kind === "containers" && (
           <p className="text-sm text-muted">
             A container&apos;s <span className="font-mono">create</span> decides who may

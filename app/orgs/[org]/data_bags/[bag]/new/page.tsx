@@ -15,6 +15,7 @@ export default async function NewDataBagItem({
   const initialJson = JSON.stringify({ id: "" }, null, 2);
   return (
     <NewObjectForm
+      kind="data_bags"
       title="New item"
       backHref={base}
       onCreate={createItem.bind(null, org, bag)}

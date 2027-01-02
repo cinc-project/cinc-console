@@ -65,6 +65,7 @@ lib/cinc/            server-only Cinc client (NEVER import into a client compone
   resource.ts        makeResource(kind) -> list/get/create/update/remove
   action.ts          runAction() maps CincError -> { ok } | { error } (403 -> "forbidden")
   safe-get.ts        safeGet() for reads; explainRead() for messages
+  list-details.ts    the lists' extra columns; null = unreadable
   save-edit.ts       saveEdit(): re-reads the object and merges the edit onto it
                      (lib/merge-edit.ts); every save of a whole object uses it
   bulk-nodes.ts      one operation on a batch of nodes, a result for each
@@ -102,6 +103,15 @@ permission" (it never substitutes its own check).
   `runAction`/`parseJsonObject`, list/detail/new pages, server actions bound with
   `.bind(null, org, name)` and passed to `ObjectEditor`/`NewObjectForm`.
 - **Mutations return `{ ok: true } | { error: string }`** via `runAction`.
+- **Every page inside an org opens with `PageHeader`**, with a `kind` for its
+  icon. `components/ui/object-icon.tsx` has the one icon per kind of object, also
+  used by the menu and ⌘K. Going back is the breadcrumb's job: no "← back" links.
+- **Delete is the last item of the page's `ActionMenu`**, never a button of its
+  own. Say what it does to other objects with `ObjectEditor`'s `inUse` or
+  `deletion`.
+- Health states use `<Badge status>`, which adds an icon to the color. Icons come
+  from `lucide-react` and are `aria-hidden` beside text; don't repeat one icon on
+  every row of a list. A list column that can't be read is left out, not shown as 0.
 - v1 scope: organizations = create (`/new-organization`; the server decides
   who may); nodes/roles/environments/data bags/members & groups = CRUD;
   encrypted data bag values are labeled, never decrypted; nodes

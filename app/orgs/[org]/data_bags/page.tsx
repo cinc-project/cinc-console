@@ -1,3 +1,5 @@
+import { bagSizes } from "@/lib/cinc/list-details";
+import { cellsFrom } from "@/lib/table-cells";
 import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
@@ -22,10 +24,20 @@ export default async function DataBagsPage({
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
   }
+  const bags = Object.keys(res.data);
+  const sizes = await bagSizes(user, org, bags);
   return (
     <ResourceTable
+      kind="data_bags"
+      description="Shared JSON your recipes read, including encrypted secrets."
+      createLabel="New data bag"
+      columns={
+        sizes
+          ? [{ label: "Items", className: "tabular-nums", cells: cellsFrom(bags, (b) => sizes.get(b)) }]
+          : []
+      }
       title="Data Bags"
-      names={Object.keys(res.data)}
+      names={bags}
       basePath={base}
       createHref={`${base}/new`}
       empty={

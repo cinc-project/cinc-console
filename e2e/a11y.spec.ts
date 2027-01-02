@@ -27,7 +27,8 @@ test("bootstrap page has no WCAG AA violations", async ({ page }) => {
 test("members page has no WCAG AA violations", async ({ page }) => {
   await login(page, ADMIN);
   await page.goto(`/orgs/${ORG}/members`);
-  await expect(page.getByRole("heading", { name: "Pending invitations" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Members" })).toBeVisible();
+  await page.getByRole("button", { name: /account menu/ }).click();
   await scan(page);
 });
 
@@ -50,6 +51,6 @@ test("node page has no WCAG AA violations", async ({ page }) => {
 test("not-found page has no WCAG AA violations", async ({ page }) => {
   await login(page, ADMIN);
   await page.goto("/no-such-page");
-  await expect(page.getByText("404")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await scan(page);
 });

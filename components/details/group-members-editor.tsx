@@ -58,7 +58,7 @@ function MemberList({
 
   return (
     <div className="space-y-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
+      <h3 className="text-sm font-medium text-muted-strong">
         {label}
       </h3>
       {items.length === 0 ? (
@@ -188,7 +188,7 @@ export function GroupMembersEditor({
         <div className="space-y-4">
           {CATEGORIES.map((c) => (
             <div key={c.key} className="space-y-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">
+              <h3 className="text-sm font-medium text-muted-strong">
                 {c.label}
               </h3>
               {members[c.key].length === 0 ? (

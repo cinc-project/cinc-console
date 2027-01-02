@@ -32,9 +32,9 @@ export type FilterKey = (typeof FILTER_FIELDS)[number]["key"];
 export type NodeFilter = { key: FilterKey; value: string };
 
 export const SEARCH_STATUSES = [
-  { value: "ok", label: "OK" },
+  { value: "ok", label: "Healthy" },
   { value: "behind", label: "Behind" },
-  { value: "failing", label: "Likely failing" },
+  { value: "failing", label: "Runs likely failing" },
   { value: "offline", label: "Offline" },
   { value: "missing", label: "Missing" },
 ] as const;

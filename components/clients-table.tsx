@@ -1,11 +1,12 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Badge } from "@/components/details/primitives";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Cell, DataTable } from "@/components/ui/data-table";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pager } from "@/components/ui/pager";
 import { Section } from "@/components/ui/section";
@@ -72,14 +73,17 @@ export function ClientsTable({
   return (
     <div className="space-y-4">
       <PageHeader
+        kind="clients"
         title="Clients"
+        description="API identities. Every node signs its requests as one."
         actions={
           <Link href={`${basePath}/new`} className={buttonClass()}>
+            <Plus aria-hidden="true" className="h-4 w-4" />
             New client
           </Link>
         }
       />
-      <Input
+      <SearchInput
         aria-label="Filter clients"
         placeholder="Filter clients…"
         value={q}
@@ -132,7 +136,7 @@ export function ClientsTable({
                 <Cell header mono>
                   <Link
                     href={`${basePath}/${encodeURIComponent(c.name)}`}
-                    className="break-all text-text hover:text-link"
+                    className="break-all text-link hover:underline"
                   >
                     {c.name}
                   </Link>
@@ -140,7 +144,7 @@ export function ClientsTable({
                 <Cell>{c.lastContact === null ? "Not heard from" : relativeAgo(now - c.lastContact)}</Cell>
                 <Cell>
                   {c.signsWith ? (
-                    <Badge tone={c.signsWith === "SHA-1" ? "warn" : "success"}>{c.signsWith}</Badge>
+                    <Badge status tone={c.signsWith === "SHA-1" ? "warn" : "success"}>{c.signsWith}</Badge>
                   ) : (
                     <span className="text-muted">Unknown</span>
                   )}

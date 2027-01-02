@@ -68,7 +68,8 @@ const actions = (over: Partial<Parameters<typeof CookbookActions>[0]> = {}) => (
 
 test("deletes one version and stays on the cookbook", async () => {
   render(actions());
-  await userEvent.click(screen.getByRole("button", { name: "Delete version" }));
+  await userEvent.click(screen.getByRole("button", { name: "More cookbook actions" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete version 2.0.0" }));
   const dialog = within(screen.getByRole("dialog", { name: "Delete version 2.0.0?" }));
   await userEvent.click(dialog.getByRole("button", { name: "Delete version" }));
   expect(push).toHaveBeenCalledWith("/orgs/acme/cookbooks/nginx");
@@ -84,7 +85,8 @@ test("deletes the whole cookbook from the menu and returns to the list", async (
 
 test("explains a 403", async () => {
   render(actions({ onDeleteVersion: async () => ({ error: "forbidden" }) }));
-  await userEvent.click(screen.getByRole("button", { name: "Delete version" }));
+  await userEvent.click(screen.getByRole("button", { name: "More cookbook actions" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete version 2.0.0" }));
   await userEvent.click(
     within(screen.getByRole("dialog")).getByRole("button", { name: "Delete version" }),
   );

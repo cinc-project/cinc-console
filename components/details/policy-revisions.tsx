@@ -1,9 +1,11 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
+import { ActionMenu } from "@/components/ui/action-menu";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, buttonClass } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Cell, DataTable } from "@/components/ui/data-table";
 import { Section } from "@/components/ui/section";
@@ -30,8 +32,8 @@ export type RevisionRow = {
 /**
  * A policy's revisions: where each is pinned, how many nodes last ran it, and
  * what can be done with it (compare, promote, delete). Deletes go through a
- * warning dialog since they're irreversible. Deleting the last revision, or the
- * whole policy, returns to the list, where the policy no longer exists.
+ * warning dialog since they're irreversible. Deleting the last revision
+ * returns to the list, where the policy no longer exists.
  */
 export function PolicyRevisions({
   org,
@@ -40,7 +42,6 @@ export function PolicyRevisions({
   groups,
   promote,
   onDeleteRevision,
-  onDeletePolicy,
 }: {
   org: string;
   name: string;
@@ -50,13 +51,11 @@ export function PolicyRevisions({
   groups: GroupPin[];
   promote: PromoteActions;
   onDeleteRevision: (revision: string) => Promise<ActionResult>;
-  onDeletePolicy: () => Promise<ActionResult>;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirmRevision, setConfirmRevision] = useState<string | null>(null);
-  const [confirmAll, setConfirmAll] = useState(false);
 
   const countRef = useRemovalFocus<HTMLSpanElement>(revisions.length);
 
@@ -77,20 +76,6 @@ export function PolicyRevisions({
     });
   }
 
-  function removePolicy() {
-    setConfirmAll(false);
-    setError(null);
-    startTransition(async () => {
-      const res = await onDeletePolicy();
-      if ("ok" in res) {
-        router.push(listHref);
-        router.refresh();
-      } else {
-        setError(explain(res.error));
-      }
-    });
-  }
-
   return (
     <Section
       title="Revisions"
@@ -101,15 +86,6 @@ export function PolicyRevisions({
           </span>
           . Pinned first, then any that nodes still run. The server keeps no push dates.
         </>
-      }
-      action={
-        <Button
-          variant="danger"
-          onClick={() => setConfirmAll(true)}
-          disabled={pending || revisions.length === 0}
-        >
-          Delete policy
-        </Button>
       }
     >
       {error && (
@@ -146,7 +122,7 @@ export function PolicyRevisions({
                       <Link
                         key={g}
                         href={groupHref(org, g)}
-                        className="rounded bg-success/15 px-1.5 py-0.5 text-xs font-medium text-success hover:underline"
+                        className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted-strong hover:text-text hover:underline"
                       >
                         {g}
                       </Link>
@@ -178,14 +154,10 @@ export function PolicyRevisions({
                       variant="link"
                     />
                   )}
-                  <Button
-                    variant="danger-ghost"
-                    disabled={pending}
-                    aria-label={`Delete revision ${rev}`}
-                    onClick={() => setConfirmRevision(rev)}
-                  >
-                    Delete
-                  </Button>
+                  <ActionMenu
+                    label={`More actions for revision ${rev}`}
+                    items={[{ label: "Delete revision", icon: Trash2, danger: true, disabled: pending, onSelect: () => setConfirmRevision(rev) }]}
+                  />
                 </span>
               </Cell>
             </tr>
@@ -212,21 +184,6 @@ export function PolicyRevisions({
             there can&apos;t fetch this policy until another revision is promoted or pushed.
           </>
         )}
-      </ConfirmDialog>
-
-      <ConfirmDialog
-        open={confirmAll}
-        title={`Delete policy ${name}?`}
-        confirmLabel={`Delete all ${revisions.length} revision${revisions.length === 1 ? "" : "s"}`}
-        confirmVariant="danger"
-        onConfirm={removePolicy}
-        onCancel={() => setConfirmAll(false)}
-      >
-        This permanently deletes{" "}
-        <strong>
-          all {revisions.length} revision{revisions.length === 1 ? "" : "s"}
-        </strong>{" "}
-        of <span className="font-mono">{name}</span>. This cannot be undone.
       </ConfirmDialog>
     </Section>
   );

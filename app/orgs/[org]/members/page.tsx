@@ -1,3 +1,5 @@
+import { Plus } from "lucide-react";
+import { PageHeader } from "@/components/ui/page-header";
 import { orgTitle } from "@/lib/page-title";
 import Link from "next/link";
 import { currentUser } from "@/lib/guard";
@@ -31,26 +33,35 @@ export default async function MembersPage({
   ]);
   const admins = "data" in adminsRes ? new Set(memberList(adminsRes.data, "users")) : null;
 
+  const showInvites = "error" in invitesRes || invitesRes.data.length > 0;
   return (
-    <div className="space-y-10">
+    <div className="space-y-8">
+      <PageHeader
+        kind="members"
+        title="Members"
+        description="People in this organization, and the groups that decide what they can do."
+        actions={
+          <Link href={`${base}/new-user`} className={buttonClass()}>
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            New user
+          </Link>
+        }
+      />
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <RemovalHeading
-            as="h1"
-            count={"data" in usersRes ? usersRes.data.length : 0}
-            className="text-xl font-semibold tracking-tight"
+            // The invitations section goes with its last row, so its focus comes here.
+            count={("data" in usersRes ? usersRes.data.length : 0) + (showInvites ? 1 : 0)}
+            className="text-base font-semibold"
           >
             Users
           </RemovalHeading>
-          <Link href={`${base}/new-user`} className={buttonClass("secondary")}>
-            New user
-          </Link>
+          <InviteForm onInvite={inviteUser.bind(null, org)} />
         </div>
-        <InviteForm onInvite={inviteUser.bind(null, org)} />
         {"error" in usersRes ? (
           <p className="text-sm text-danger">{explainRead(usersRes.error)}</p>
         ) : usersRes.data.length === 0 ? (
-          <div className="overflow-hidden rounded-lg border border-border">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <p className="p-4 text-sm text-muted">No users.</p>
           </div>
         ) : (
@@ -65,19 +76,16 @@ export default async function MembersPage({
         )}
       </section>
 
+      {showInvites && (
       <section className="space-y-4">
         <RemovalHeading
           count={"data" in invitesRes ? invitesRes.data.length : 0}
-          className="text-xl font-semibold tracking-tight"
+          className="text-base font-semibold"
         >
           Pending invitations
         </RemovalHeading>
         {"error" in invitesRes ? (
           <p className="text-sm text-danger">{explainRead(invitesRes.error)}</p>
-        ) : invitesRes.data.length === 0 ? (
-          <div className="overflow-hidden rounded-lg border border-border">
-            <p className="p-4 text-sm text-muted">No pending invitations.</p>
-          </div>
         ) : (
           <PendingInvites
             items={invitesRes.data.map((i) => ({
@@ -87,16 +95,17 @@ export default async function MembersPage({
           />
         )}
       </section>
+      )}
 
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold tracking-tight">Groups</h2>
+          <h2 className="text-base font-semibold">Groups</h2>
           <NewGroupButton basePath={base} onCreate={createGroup.bind(null, org)} />
         </div>
         {"error" in groupsRes ? (
           <p className="text-sm text-danger">{explainRead(groupsRes.error)}</p>
         ) : Object.keys(groupsRes.data).length === 0 ? (
-          <div className="overflow-hidden rounded-lg border border-border">
+          <div className="overflow-hidden rounded-lg border border-border bg-surface">
             <p className="p-4 text-sm text-muted">No groups.</p>
           </div>
         ) : (

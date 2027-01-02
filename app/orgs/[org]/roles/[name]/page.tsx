@@ -35,6 +35,7 @@ export default async function RoleDetail({
   }
   return (
     <ObjectEditor
+      kind="roles"
       name={name}
       initialJson={JSON.stringify(res.data, null, 2)}
       details={
@@ -47,7 +48,6 @@ export default async function RoleDetail({
         />
       }
       backHref={base}
-      hideBack
       inUse={roleInUse(org, name, usage)}
       permissionsHref={permissionsHref(org, { kind: "roles", name: name })}
       permissionsDenied={denied}

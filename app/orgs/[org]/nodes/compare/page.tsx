@@ -63,6 +63,7 @@ export default async function CompareNodesPage({
   return (
     <div className="space-y-4">
       <PageHeader
+        kind="nodes"
         title="Compare nodes"
         actions={
           both && (

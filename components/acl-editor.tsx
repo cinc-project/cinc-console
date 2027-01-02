@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, Pencil, Plus, ShieldCheck, Trash2, User, Users } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -22,12 +23,15 @@ function explain(error: string): string {
   }
 }
 
-function Names({ names, empty }: { names: string[]; empty: string }) {
+const PERM_ICONS = { create: Plus, read: Eye, update: Pencil, delete: Trash2, grant: ShieldCheck } as const;
+
+function Names({ names, empty, icon: Icon }: { names: string[]; empty: string; icon: typeof User }) {
   if (names.length === 0) return <span className="text-muted">{empty}</span>;
   return (
     <ul className="flex flex-wrap gap-1">
       {names.map((n) => (
-        <li key={n} className="rounded bg-surface-2 px-2 py-0.5 font-mono text-xs text-text">
+        <li key={n} className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs text-text">
+          <Icon aria-hidden="true" className="h-3 w-3 text-muted-strong" />
           {n}
         </li>
       ))}
@@ -153,7 +157,7 @@ export function AclEditor({
           {status.text}
         </p>
       )}
-      <div className="relative overflow-x-auto rounded-lg border border-border">
+      <div className="relative overflow-x-auto rounded-lg border border-border bg-surface">
         <table className="w-full text-sm">
           <caption className="sr-only">Permissions</caption>
           <thead>
@@ -169,11 +173,17 @@ export function AclEditor({
           <tbody ref={rowsRef}>
             {PERMS.map((perm) => {
               const isEditing = editing?.perm === perm;
+              const PermIcon = PERM_ICONS[perm];
               return (
                 <tr key={perm} data-perm={perm} className="border-b border-border align-top last:border-0">
                   <th scope="row" className="px-4 py-3 text-left font-normal">
-                    <div className="font-mono text-text">{perm}</div>
-                    <div className="text-xs text-muted">{PERM_HELP[perm]}</div>
+                    <div className="flex items-start gap-3">
+                      <PermIcon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-muted-strong" />
+                      <div>
+                        <div className="font-mono text-text">{perm}</div>
+                        <div className="text-xs text-muted">{PERM_HELP[perm]}</div>
+                      </div>
+                    </div>
                   </th>
                   <td className="px-4 py-3">
                     {isEditing ? (
@@ -184,7 +194,7 @@ export function AclEditor({
                         onChange={(actors) => setEditing({ ...editing, actors })}
                       />
                     ) : (
-                      <Names names={acl[perm].actors} empty="None" />
+                      <Names icon={User} names={acl[perm].actors} empty="None" />
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -196,7 +206,7 @@ export function AclEditor({
                         onChange={(groups) => setEditing({ ...editing, groups })}
                       />
                     ) : (
-                      <Names names={acl[perm].groups} empty="None" />
+                      <Names icon={Users} names={acl[perm].groups} empty="None" />
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -221,6 +231,7 @@ export function AclEditor({
                             setEditing({ perm, actors: [...acl[perm].actors], groups: [...acl[perm].groups] });
                           }}
                         >
+                          <Pencil aria-hidden="true" className="h-3.5 w-3.5" />
                           Edit
                         </Button>
                       )}

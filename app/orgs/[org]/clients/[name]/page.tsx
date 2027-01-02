@@ -1,5 +1,4 @@
 import { orgTitle } from "@/lib/page-title";
-import Link from "next/link";
 import { permissionsHref } from "@/lib/acl-kinds";
 import { currentUser } from "@/lib/guard";
 import { clients } from "@/lib/cinc/readonly";
@@ -37,9 +36,6 @@ export default async function ClientDetail({
 
   return (
     <div className="max-w-3xl space-y-5">
-      <Link href={backHref} className="text-sm text-muted hover:text-text">
-        ← back
-      </Link>
       <ClientHeader
         name={name}
         json={JSON.stringify(res.data, null, 2)}

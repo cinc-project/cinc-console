@@ -67,6 +67,7 @@ test("an admin sees which revision is live where, then unpins and deletes", asyn
   await page.getByRole("dialog").getByRole("button", { name: "Remove from group" }).click();
   await expect(page.getByText("No policies are pinned in this group.", { exact: false })).toBeVisible();
 
+  await page.getByRole("button", { name: /^More actions for/ }).first().click();
   await page.getByRole("button", { name: "Delete group" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete group" }).click();
   await expect(page).toHaveURL(new RegExp(`/orgs/${ORG}/policy_groups$`));

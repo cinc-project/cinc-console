@@ -13,7 +13,7 @@ import { RunListLines } from "./run-list-lines";
 type Side = { name: string; ohaiTime: number | null; activity: NodeActivity };
 
 const STATUS = {
-  ok: { tone: "success", label: "OK" },
+  ok: { tone: "success", label: "Healthy" },
   failing: { tone: "warn", label: "Runs likely failing" },
   offline: { tone: "danger", label: "Offline" },
   missing: { tone: "danger", label: "Missing" },
@@ -104,7 +104,7 @@ export function NodeComparisonView({
             <Cell header>Status</Cell>
             {sides.map((s, i) => (
               <Cell key={i}>
-                <Badge tone={STATUS[s.activity].tone}>{STATUS[s.activity].label}</Badge>
+                <Badge status tone={STATUS[s.activity].tone}>{STATUS[s.activity].label}</Badge>
               </Cell>
             ))}
           </tr>

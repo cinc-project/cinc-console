@@ -106,7 +106,7 @@ export function MobileNav({ org, displayName }: { org: string; displayName: stri
                 <PrimaryNavLinks org={org} />
               </nav>
               <div className="border-t border-border px-4 py-3">
-                <UserMenu name={displayName} />
+                <UserMenu name={displayName} inline />
               </div>
             </div>
           </div>,

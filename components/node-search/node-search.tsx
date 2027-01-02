@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { SearchInput } from "@/components/ui/search-input";
 import { IconWarning } from "@/components/ui/icons";
 import { cn } from "@/lib/utils";
 import {
@@ -181,7 +181,7 @@ export function NodeSearch({
             go(queryMode ? { ...search, query: box } : { ...search, text: box });
           }}
         >
-          <Input
+          <SearchInput
             ref={inputRef}
             type="search"
             aria-label={queryMode ? "Search query" : "Name or IP address"}
@@ -195,7 +195,7 @@ export function NodeSearch({
             spellCheck={false}
             aria-invalid={invalid ? true : undefined}
             aria-describedby={invalid ? "query-error" : queryMode ? "query-hint" : undefined}
-            className={cn("py-2.5", queryMode && "font-mono", invalid && "border-danger")}
+            inputClassName={cn("py-2.5", queryMode && "font-mono", invalid && "border-danger")}
           />
         </form>
         <div

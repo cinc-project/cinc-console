@@ -65,7 +65,7 @@ describe("NodeSearch", () => {
     expect(screen.getByText("2 of 128 nodes")).toBeInTheDocument();
     expect(table().getAllByRole("link").map((a) => a.textContent)).toEqual(["web-01", "web-02"]);
     const row = table().getByRole("link", { name: "web-02" }).closest("tr");
-    expect(row).toHaveTextContent("Behindproduction10.0.0.1Ubuntu 22.043 min ago");
+    expect(row).toHaveTextContent("Behindproduction10.0.0.1UbuntuUbuntu 22.043 min ago");
   });
 
   it("searches as you type", async () => {
@@ -79,7 +79,7 @@ describe("NodeSearch", () => {
 
   it("adds a filter from the panel", async () => {
     render(element(all, found([])));
-    await userEvent.click(screen.getByRole("button", { name: "+ Add filter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add filter" }));
     await userEvent.click(screen.getByRole("button", { name: "Environment" }));
     const value = screen.getByLabelText("Environment");
     expect(value).toHaveFocus();
@@ -87,12 +87,12 @@ describe("NodeSearch", () => {
     expect(push).toHaveBeenCalledWith("/orgs/acme/nodes?f=environment%3Aproduction", {
       scroll: false,
     });
-    expect(screen.getByRole("button", { name: "+ Add filter" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Add filter" })).toHaveFocus();
   });
 
   it("explains a filter value it can't use", async () => {
     render(element(all, found([])));
-    await userEvent.click(screen.getByRole("button", { name: "+ Add filter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add filter" }));
     await userEvent.click(screen.getByRole("button", { name: "Client version" }));
     await userEvent.type(screen.getByLabelText("Client version"), "new{Enter}");
     expect(screen.getByRole("alert")).toHaveTextContent("Use a version");
@@ -108,7 +108,7 @@ describe("NodeSearch", () => {
       ],
     };
     render(element(search, found([])));
-    await userEvent.click(screen.getByRole("button", { name: "Remove Status Likely failing" }));
+    await userEvent.click(screen.getByRole("button", { name: "Remove Status Runs likely failing" }));
     expect(push).toHaveBeenLastCalledWith("/orgs/acme/nodes?f=environment%3Aproduction", {
       scroll: false,
     });
@@ -145,7 +145,7 @@ describe("NodeSearch", () => {
 
   it("has no axe violations with the filter panel open", async () => {
     const { container } = render(element(all, found([node("web-01")])));
-    await userEvent.click(screen.getByRole("button", { name: "+ Add filter" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add filter" }));
     expect(await axe(container)).toHaveNoViolations();
     await userEvent.click(screen.getByRole("button", { name: "Policy" }));
     expect(await axe(container)).toHaveNoViolations();

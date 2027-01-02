@@ -16,6 +16,7 @@ test("a role says what uses it, and deleting it warns", async ({ page }) => {
   await page.goto(`${base}/roles/base`);
   await expect(page.getByRole("link", { name: /^\d+ nodes?$/ })).toBeVisible();
   await scan(page);
+  await page.getByRole("button", { name: "More actions for base" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText("base is still in use");

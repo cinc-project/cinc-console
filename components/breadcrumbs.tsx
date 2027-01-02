@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV } from "@/lib/nav";
@@ -16,8 +17,30 @@ const NODE_TAB_LABELS: Record<string, string> = {
   json: "Raw JSON",
 };
 
+const PERMISSION_KINDS: Record<string, string> = {
+  organization: "Organization",
+  containers: "Object types",
+  data: "Data Bags",
+  groups: "Groups",
+  users: "Users",
+};
+
 /**
- * Path-derived breadcrumb for org pages, e.g. `acme / Data Bags / secrets /
+ * The label of a path word that is part of the route, or undefined for an
+ * object's name. It goes by position: every org has a group called "users".
+ */
+function routeWord(rest: string[], i: number): string | undefined {
+  const [section, seg] = [rest[0], rest[i]];
+  if (section === "data_bags" && i === 2 && seg === "new") return "New item";
+  if (i !== 1) return undefined;
+  if (section === "members") return { groups: "Groups", users: "Users", "new-user": "New user" }[seg];
+  if (section === "permissions") return PERMISSION_KINDS[seg] ?? NAV.find((n) => n.slug === seg)?.label;
+  if (seg === "new") return "New";
+  return section === "nodes" && seg === "bootstrap" ? "Bootstrap" : undefined;
+}
+
+/**
+ * Path-derived breadcrumb for org pages, e.g. `acme > Data Bags > secrets >
  * api_key`. The org and section/object segments link to their pages; segments
  * with no page of their own ("groups" and "users" under members, the kind
  * under permissions) are shown as plain text. The last crumb is the current page. The org
@@ -49,7 +72,7 @@ export function Breadcrumbs() {
         ? "Compare"
         : rest[0] === "policies" && i === 3
           ? shortRevision(decodeURIComponent(seg))
-          : (nodeTab ?? decodeURIComponent(seg));
+          : (nodeTab ?? routeWord(rest, i) ?? decodeURIComponent(seg));
     // Path segments with no page of their own: "groups" and "users" under
     // /members, and the object kind under /permissions (…/permissions/nodes/web01).
     const structural =
@@ -66,9 +89,7 @@ export function Breadcrumbs() {
           return (
             <li key={c.href} className="flex items-center gap-1">
               {i > 0 && (
-                <span aria-hidden="true" className="text-border">
-                  /
-                </span>
+                <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-muted" />
               )}
               {last ? (
                 <span aria-current="page" className="text-text">

@@ -12,7 +12,7 @@ const STATES = {
 export function RolloutStatus({ state }: { state: RolloutState }) {
   const { label, tone } = STATES[state];
   return (
-    <Badge tone={tone}>
+    <Badge status tone={tone}>
       <span className="whitespace-nowrap">{label}</span>
     </Badge>
   );

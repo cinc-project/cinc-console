@@ -46,8 +46,8 @@ export function LoginForm() {
   return (
     <Card>
       <form onSubmit={onSubmit} className="space-y-4">
-        <div className="space-y-1">
-          <label htmlFor="username" className="text-sm text-muted">
+        <div className="space-y-1.5">
+          <label htmlFor="username" className="text-sm font-medium text-text">
             Username
           </label>
           <Input
@@ -59,8 +59,8 @@ export function LoginForm() {
             autoFocus
           />
         </div>
-        <div className="space-y-1">
-          <label htmlFor="password" className="text-sm text-muted">
+        <div className="space-y-1.5">
+          <label htmlFor="password" className="text-sm font-medium text-text">
             Password
           </label>
           <Input

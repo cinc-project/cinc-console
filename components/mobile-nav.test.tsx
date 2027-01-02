@@ -40,7 +40,8 @@ describe("MobileNav", () => {
       "href",
       "/orgs/acme/clients",
     );
-    expect(within(drawer).getByRole("link", { name: "Tim Smith" })).toBeInTheDocument();
+    expect(within(drawer).getByText("Tim Smith")).toBeInTheDocument();
+    expect(within(drawer).getByRole("link", { name: "Your profile" })).toHaveAttribute("href", "/profile");
     expect(within(drawer).getByRole("button", { name: "Sign out" })).toBeInTheDocument();
   });
 

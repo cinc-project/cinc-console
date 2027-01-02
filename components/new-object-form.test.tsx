@@ -12,7 +12,7 @@ beforeEach(() => onCreate.mockClear());
 const setup = () =>
   render(
     <NewObjectForm
-      title="New role"
+      kind="roles" title="New role"
       backHref="/orgs/acme/roles"
       onCreate={onCreate}
       initialJson="{}"

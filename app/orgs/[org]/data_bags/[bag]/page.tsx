@@ -52,42 +52,44 @@ export default async function DataBagItemsPage({
   const items = Object.keys(res.data);
   return (
     <ResourceTable
-        title={bag}
-        names={items}
-        basePath={base}
-        createHref={`${base}/new`}
-        contents={Object.fromEntries(
-          items.map((id) => [id, <ItemContents key={id} count={encryption?.get(id)} />]),
-        )}
-        actions={
-          <>
-            <PermissionsButton
-              href={permissionsHref(org, { kind: "data", name: bag })}
-              denied={denied}
-            />
-            <DeleteBagButton
-              org={org}
-              bag={bag}
-              itemCount={items.length}
-              onDelete={deleteBag.bind(null, org, bag)}
-            />
-          </>
-        }
-        empty={
-          <EmptyState
-            illustration={<DataBagsIllustration />}
-            title="This data bag is empty"
-            actions={
-              <Link href={`${base}/new`} className={buttonClass()}>
-                New item
-              </Link>
-            }
-          >
-            Each item is a JSON document with an{" "}
-            <code className="font-mono">id</code> that recipes look up by bag
-            and item name.
-          </EmptyState>
-        }
-      />
+      kind="data_bags"
+      createLabel="New item"
+      title={bag}
+      names={items}
+      basePath={base}
+      createHref={`${base}/new`}
+      contents={Object.fromEntries(
+        items.map((id) => [id, <ItemContents key={id} count={encryption?.get(id)} />]),
+      )}
+      actions={
+        <PermissionsButton
+          href={permissionsHref(org, { kind: "data", name: bag })}
+          denied={denied}
+        />
+      }
+      menu={
+        <DeleteBagButton
+          org={org}
+          bag={bag}
+          itemCount={items.length}
+          onDelete={deleteBag.bind(null, org, bag)}
+        />
+      }
+      empty={
+        <EmptyState
+          illustration={<DataBagsIllustration />}
+          title="This data bag is empty"
+          actions={
+            <Link href={`${base}/new`} className={buttonClass()}>
+              New item
+            </Link>
+          }
+        >
+          Each item is a JSON document with an{" "}
+          <code className="font-mono">id</code> that recipes look up by bag
+          and item name.
+        </EmptyState>
+      }
+    />
   );
 }

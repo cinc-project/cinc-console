@@ -37,7 +37,7 @@ export default async function CompareEnvironmentsPage({
   if (names.length < 2) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Compare environments" />
+        <PageHeader kind="environments" title="Compare environments" />
         <p className="text-sm text-muted">This organization has only one environment.</p>
       </div>
     );
@@ -63,6 +63,7 @@ export default async function CompareEnvironmentsPage({
   return (
     <div className="space-y-4">
       <PageHeader
+        kind="environments"
         title="Compare environments"
         actions={
           <>

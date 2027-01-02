@@ -71,7 +71,7 @@ describe("ObjectEditor", () => {
     expect(screen.getByTestId("title-icon")).toBeInTheDocument();
   });
 
-  it("falls back to JSON-only when no details view is provided", () => {
+  it("falls back to JSON-only when no details view is provided", async () => {
     render(
       <ObjectEditor name="x" initialJson={json} backHref="/back" onSave={vi.fn()} />,
     );
@@ -82,12 +82,12 @@ describe("ObjectEditor", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("offers Duplicate only when onDuplicate is provided", () => {
+  it("offers Duplicate only when onDuplicate is provided", async () => {
     const { rerender } = render(
       <ObjectEditor name="web" initialJson={json} backHref="/back" onSave={vi.fn()} />,
     );
     expect(
-      screen.queryByRole("button", { name: "Duplicate" }),
+      screen.queryByRole("button", { name: "More actions for web" }),
     ).not.toBeInTheDocument();
 
     rerender(
@@ -100,6 +100,7 @@ describe("ObjectEditor", () => {
         nameKind="role"
       />,
     );
+    await userEvent.click(screen.getByRole("button", { name: "More actions for web" }));
     expect(screen.getByRole("button", { name: "Duplicate" })).toBeInTheDocument();
   });
 
@@ -117,6 +118,7 @@ describe("ObjectEditor", () => {
       />,
     );
 
+    await user.click(screen.getByRole("button", { name: "More actions for web" }));
     await user.click(screen.getByRole("button", { name: "Duplicate" }));
     const dialog = within(screen.getByRole("dialog"));
     await user.type(dialog.getByLabelText(/name/i), "web-copy");
@@ -140,6 +142,7 @@ describe("ObjectEditor", () => {
       />,
     );
 
+    await user.click(screen.getByRole("button", { name: "More actions for web" }));
     await user.click(screen.getByRole("button", { name: "Duplicate" }));
     const dialog = within(screen.getByRole("dialog"));
     await user.type(dialog.getByLabelText(/name/i), "web-copy");
@@ -169,7 +172,8 @@ it("has no axe violations in the details, JSON and duplicate-dialog states", asy
   expect(await axe(baseElement)).toHaveNoViolations();
   await user.click(screen.getByRole("button", { name: "Edit JSON" }));
   expect(await axe(baseElement)).toHaveNoViolations();
-  await user.click(screen.getByRole("button", { name: "Duplicate" }));
+  await user.click(screen.getByRole("button", { name: "More actions for web" }));
+    await user.click(screen.getByRole("button", { name: "Duplicate" }));
   expect(await axe(baseElement)).toHaveNoViolations();
 });
 
@@ -236,10 +240,34 @@ describe("ObjectEditor and the object it started from", () => {
         inUse={{ title: "x is still in use", detail: "2 nodes use it.", links: [{ label: "See the 2 nodes", href: "/n" }] }}
       />,
     );
+    await userEvent.click(screen.getByRole("button", { name: "More actions for x" }));
     await userEvent.click(screen.getByRole("button", { name: "Delete" }));
     const dialog = screen.getByRole("dialog");
     expect(dialog).toHaveTextContent("x is still in use");
     expect(within(dialog).getByRole("link", { name: "See the 2 nodes" })).toHaveAttribute("href", "/n");
     expect(within(dialog).getByRole("button", { name: "Delete anyway" })).toBeInTheDocument();
+  });
+
+  it("uses a page's own wording for what deleting does", async () => {
+    const onDelete = vi.fn(ok);
+    render(
+      <ObjectEditor
+        {...props}
+        initialJson="{}"
+        onDelete={onDelete}
+        deletion={{
+          label: "Delete group",
+          title: "Delete policy group x?",
+          confirmLabel: "Delete group",
+          body: "This unpins all 2 of its policies.",
+        }}
+      />,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "More actions for x" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete group" }));
+    const dialog = screen.getByRole("dialog", { name: "Delete policy group x?" });
+    expect(dialog).toHaveTextContent("unpins all 2 of its policies");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Delete group" }));
+    expect(onDelete).toHaveBeenCalled();
   });
 });

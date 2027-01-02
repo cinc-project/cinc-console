@@ -1,8 +1,8 @@
 "use client";
 
+import { PageHeader } from "@/components/ui/page-header";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { nameError } from "@/lib/cinc/names";
@@ -48,13 +48,7 @@ export function NewBagForm({
 
   return (
     <div className="max-w-2xl space-y-4">
-      <Link
-        href={`/orgs/${encodeURIComponent(org)}/data_bags`}
-        className="text-sm text-muted hover:text-text"
-      >
-        ← back
-      </Link>
-      <h1 className="text-xl font-semibold tracking-tight">New data bag</h1>
+      <PageHeader kind="data_bags" title="New data bag" />
 
       <div className="space-y-1">
         <label htmlFor="name" className="block text-sm text-muted">

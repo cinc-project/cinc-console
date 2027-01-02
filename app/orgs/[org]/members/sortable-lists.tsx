@@ -1,5 +1,8 @@
 "use client";
 
+import { ObjectIcon } from "@/components/ui/object-icon";
+import { Badge } from "@/components/details/primitives";
+import { Avatar } from "@/components/ui/avatar";
 import Link from "next/link";
 import { RemoveUserButton } from "./remove-user-button";
 import { SortableTh } from "@/components/ui/sortable";
@@ -30,7 +33,7 @@ export function UsersList({ basePath, items }: { basePath: string; items: UserIt
   // Plain members can't read admins; show no role column rather than a guess.
   const showRole = items.some((u) => u.admin !== null);
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
       <table className="w-full text-sm">
         <caption className="sr-only">Users, sortable by username</caption>
         <thead>
@@ -57,13 +60,18 @@ export function UsersList({ basePath, items }: { basePath: string; items: UserIt
               <td className="p-0">
                 <Link
                   href={`${basePath}/users/${encodeURIComponent(u.name)}`}
-                  className="block px-4 py-2 font-mono text-text transition-colors hover:text-link"
+                  className="block px-4 py-2 font-mono text-link transition-colors hover:underline"
                 >
-                  {u.name}
+                  <span className="flex items-center gap-3">
+                    <Avatar name={u.name} />
+                    {u.name}
+                  </span>
                 </Link>
               </td>
               {showRole && (
-                <td className="px-4 py-2 text-muted">{u.admin ? "Admin" : "Member"}</td>
+                <td className="px-4 py-2">
+                  <Badge tone={u.admin ? "primary" : "muted"}>{u.admin ? "Admin" : "Member"}</Badge>
+                </td>
               )}
               <td className="px-4 py-2">
                 <div className="flex justify-end">
@@ -92,7 +100,7 @@ export function GroupsList({
   const { sort, setSort } = useSort("groups", DEFAULT_SORT, KEYS);
   const sorted = [...names].sort((a, b) => applyDir(byString(a, b), sort.dir));
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
+    <div className="overflow-hidden rounded-lg border border-border bg-surface">
       <table className="w-full text-sm">
         <caption className="sr-only">Groups, sortable by name</caption>
         <thead>
@@ -114,9 +122,12 @@ export function GroupsList({
               <td className="p-0">
                 <Link
                   href={`${basePath}/groups/${encodeURIComponent(name)}`}
-                  className="block px-4 py-2 font-mono text-sm text-text transition-colors hover:text-link"
+                  className="block px-4 py-2 font-mono text-sm text-link transition-colors hover:underline"
                 >
-                  {name}
+                  <span className="flex items-center gap-3">
+                    <span className="text-muted"><ObjectIcon kind="groups" /></span>
+                    {name}
+                  </span>
                 </Link>
               </td>
             </tr>

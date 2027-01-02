@@ -51,7 +51,7 @@ export function NodeSidebar({
   return (
     <aside
       aria-label="Node summary"
-      className="overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-sm)] lg:w-80 lg:shrink-0"
+      className="overflow-hidden rounded-lg border border-border bg-surface shadow-[var(--shadow-sm)] lg:w-[21.5rem] lg:shrink-0"
     >
       <div className="space-y-4 border-b border-border p-6">
         <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-border bg-surface-2">
@@ -68,7 +68,7 @@ export function NodeSidebar({
         </ul>
       </div>
 
-      <dl className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 px-6 py-5 text-sm">
+      <dl className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 px-6 py-5 text-sm">
         <dt className="text-muted">Environment</dt>
         <dd>
           {facts.environment ? (
@@ -85,14 +85,14 @@ export function NodeSidebar({
         <dt className="text-muted">IP address</dt>
         <dd className="break-all font-mono">{facts.ipaddress ?? <span className="text-muted">—</span>}</dd>
         <dt className="text-muted">FQDN</dt>
-        <dd className="break-all font-mono">{facts.fqdn ?? <span className="text-muted">—</span>}</dd>
+        <dd className="break-all font-mono text-[13px]">{facts.fqdn ?? <span className="text-muted">—</span>}</dd>
         <dt className="text-muted">Uptime</dt>
         <dd>
           {facts.uptimeSeconds !== null ? formatUptime(facts.uptimeSeconds) : <span className="text-muted">—</span>}
         </dd>
       </dl>
 
-      <div className="flex flex-wrap gap-2 px-6 pb-6">
+      <div className="flex flex-wrap gap-2 px-5 pb-5">
         {needsRunList && (
           <Link href={`${base}/run-list`} className={buttonClass("primary", "flex-1")}>
             Set run list

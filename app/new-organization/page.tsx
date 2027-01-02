@@ -20,7 +20,7 @@ export default async function NewOrganizationPage() {
           <Link href="/orgs" className="inline-block pb-1 text-sm text-link hover:underline">
             ← Organizations
           </Link>
-          <h1 className="text-xl font-semibold tracking-tight">New organization</h1>
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight">New organization</h1>
           <p className="text-sm text-muted">
             You don&apos;t have permission to create organizations. Ask a server administrator.
           </p>

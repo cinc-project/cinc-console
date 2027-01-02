@@ -1,8 +1,8 @@
 "use client";
 
+import { PageHeader } from "@/components/ui/page-header";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { JsonEditor } from "./json-editor";
 import { Input } from "./ui/input";
 import { Button } from "./ui/button";
@@ -22,12 +22,15 @@ function explain(error: string): string {
  */
 export function NewObjectForm({
   title,
+  kind,
   onCreate,
   backHref,
   initialJson,
   nameKind,
 }: {
   title: string;
+  /** Shows that kind's icon. */
+  kind: string;
   onCreate: (name: string, json: string) => Promise<ActionResult>;
   backHref: string;
   initialJson: string;
@@ -58,10 +61,7 @@ export function NewObjectForm({
 
   return (
     <div className="max-w-2xl space-y-4">
-      <Link href={backHref} className="text-sm text-muted hover:text-text">
-        ← back
-      </Link>
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+      <PageHeader kind={kind} title={title} />
 
       <div className="space-y-1">
         <label htmlFor="name" className="block text-sm text-muted">
