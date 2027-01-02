@@ -1,0 +1,15 @@
+{
+  "name": "staging",
+  "description": "",
+  "json_class": "Chef::Environment",
+  "chef_type": "environment",
+  "cookbook_versions": {
+    "nginx": "~> 1.0"
+  },
+  "default_attributes": {
+    "web": {
+      "log_level": "debug"
+    }
+  },
+  "override_attributes": {}
+}

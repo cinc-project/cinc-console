@@ -6,6 +6,7 @@ import { Input } from "./ui/input";
 import { Button, buttonClass } from "./ui/button";
 import { PageHeader } from "./ui/page-header";
 import { SortableTh } from "./ui/sortable";
+import { cn } from "@/lib/utils";
 import { useSort } from "./ui/use-sort";
 import { applyDir, byString, type SortState } from "@/lib/sort";
 
@@ -25,6 +26,8 @@ export function ResourceTable({
   createHref,
   empty,
   builtIn = [],
+  actions,
+  contents,
 }: {
   title: string;
   names: string[];
@@ -39,7 +42,13 @@ export function ResourceTable({
    * to them so they stay reachable.
    */
   builtIn?: string[];
+  /** More header buttons, before New. */
+  actions?: ReactNode;
+  /** What to show in a Contents column, by name. */
+  contents?: Record<string, ReactNode>;
 }) {
+  // An object's own name is set in mono, like every other detail page's.
+  const titleClass = contents && "break-all font-mono";
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
   const { sort, setSort } = useSort("sort", DEFAULT_SORT, SORT_KEYS);
@@ -66,7 +75,7 @@ export function ResourceTable({
   if (empty && names.every((n) => builtIn.includes(n))) {
     return (
       <div className="space-y-4">
-        <PageHeader title={title} />
+        <PageHeader title={title} titleClassName={titleClass} actions={actions} />
         {empty}
       </div>
     );
@@ -76,12 +85,16 @@ export function ResourceTable({
     <div className="space-y-4">
       <PageHeader
         title={title}
+        titleClassName={titleClass}
         actions={
-          createHref && (
-            <Link href={createHref} className={buttonClass()}>
-              New
-            </Link>
-          )
+          <>
+            {actions}
+            {createHref && (
+              <Link href={createHref} className={buttonClass()}>
+                New
+              </Link>
+            )}
+          </>
         }
       />
 
@@ -120,7 +133,13 @@ export function ResourceTable({
                   sortKey="name"
                   sort={sort}
                   onSort={setSort}
+                  className={contents && "w-1/2"}
                 />
+                {contents && (
+                  <th scope="col" className="px-4 py-2 font-medium">
+                    Contents
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -132,14 +151,20 @@ export function ResourceTable({
                   <td className="p-0">
                     <Link
                       href={`${basePath}/${encodeURIComponent(name)}`}
-                      className="flex items-center justify-between gap-2 px-4 py-2.5 font-mono text-sm text-text transition-colors hover:text-link"
+                      className={cn(
+                        "flex items-center justify-between gap-2 px-4 py-2.5 font-mono text-sm transition-colors",
+                        contents ? "text-link hover:underline" : "text-text hover:text-link",
+                      )}
                     >
                       <span className="truncate">{name}</span>
-                      <span aria-hidden="true" className="text-muted">
-                        →
-                      </span>
+                      {!contents && (
+                        <span aria-hidden="true" className="text-muted">
+                          →
+                        </span>
+                      )}
                     </Link>
                   </td>
+                  {contents && <td className="px-4 py-2.5">{contents[name]}</td>}
                 </tr>
               ))}
             </tbody>

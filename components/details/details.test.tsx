@@ -66,9 +66,28 @@ describe("ClientDetails", () => {
 
 describe("DataBagItemDetails", () => {
   it("shows the contents without repeating the id (already the page title)", () => {
-    render(<DataBagItemDetails data={{ id: "secret", password: "p@ss" }} />);
+    render(<DataBagItemDetails bag="secrets" id="secret" data={{ id: "secret", password: "p@ss" }} />);
     expect(screen.getByText("p@ss")).toBeInTheDocument();
     expect(screen.queryByText("secret")).not.toBeInTheDocument();
+  });
+});
+
+describe("an item with encrypted values", () => {
+  const data = {
+    id: "database",
+    host: "db.internal",
+    password: { encrypted_data: "c2VjcmV0", iv: "aXY=", version: 3, cipher: "aes-256-gcm" },
+  };
+
+  it("says which values are encrypted, and shows the ciphertext on request", async () => {
+    const { container } = render(<DataBagItemDetails bag="secrets" id="database" data={data} />);
+    expect(screen.getByText("1 of 2 values is encrypted.")).toBeInTheDocument();
+    expect(screen.getByText("AES-256-GCM, format 3")).toBeInTheDocument();
+    expect(screen.getByText("db.internal")).toBeInTheDocument();
+    expect(screen.queryByText(/c2VjcmV0/)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Show ciphertext" }));
+    expect(screen.getByText(/c2VjcmV0/)).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 });
 
@@ -98,7 +117,7 @@ describe("details views", () => {
       <ClientDetails data={{ name: "node1", validator: true, admin: false }} />
     )],
     ["DataBagItemDetails", () => (
-      <DataBagItemDetails data={{ id: "secret", password: "p@ss" }} />
+      <DataBagItemDetails bag="secrets" id="secret" data={{ id: "secret", password: "p@ss" }} />
     )],
     ["AttributeTree", () => <AttributeTree data={{ outer: { inner: { leaf: "v" } } }} />],
   ])("%s has no axe violations", async (_name, ui) => {

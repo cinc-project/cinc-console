@@ -6,6 +6,9 @@ import { makeResource } from "@/lib/cinc/resource";
 import { safeGet, explainRead } from "@/lib/cinc/safe-get";
 import { permissionsDenied } from "@/lib/cinc/acl-access";
 import { ObjectEditor } from "@/components/object-editor";
+import { RoleUsedBy } from "@/components/used-by/used-by-field";
+import { roleInUse } from "@/components/used-by/in-use";
+import { roleUsage } from "@/lib/cinc/used-by";
 import { RoleDetails } from "@/components/details/role-details";
 import { saveRole, deleteRole, createRole } from "../actions";
 
@@ -22,9 +25,10 @@ export default async function RoleDetail({
   const name = decodeURIComponent(raw);
   const user = await currentUser();
   const base = `/orgs/${encodeURIComponent(org)}/roles`;
-  const [res, denied] = await Promise.all([
+  const [res, denied, usage] = await Promise.all([
     safeGet(() => roles.get(user, org, name)),
     permissionsDenied(user, org, { kind: "roles", name }),
+    roleUsage(user, org, name),
   ]);
   if ("error" in res) {
     return <p className="text-sm text-danger">{explainRead(res.error)}</p>;
@@ -39,9 +43,12 @@ export default async function RoleDetail({
           onSaveRunList={saveRole.bind(null, org, name)}
           onSaveOverview={saveRole.bind(null, org, name)}
           loadChoices={loadRunListChoices.bind(null, org)}
+          usedBy={<RoleUsedBy org={org} role={name} usage={usage} />}
         />
       }
       backHref={base}
+      hideBack
+      inUse={roleInUse(org, name, usage)}
       permissionsHref={permissionsHref(org, { kind: "roles", name: name })}
       permissionsDenied={denied}
       onSave={saveRole.bind(null, org, name)}

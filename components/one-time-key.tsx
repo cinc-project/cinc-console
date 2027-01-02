@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { WarningBox } from "@/components/ui/warning-box";
 
 /**
  * A private key the server returned once (a new client, a generated or
@@ -14,6 +15,7 @@ export function OneTimeKey({
   label,
   hint,
   actions,
+  next,
 }: {
   filename: string;
   privateKey: string;
@@ -23,6 +25,8 @@ export function OneTimeKey({
   hint?: ReactNode;
   /** Extra buttons after Copy and Download, e.g. Done. */
   actions?: ReactNode;
+  /** The main button to go on with, at the far end; Copy is secondary then. */
+  next?: ReactNode;
 }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,13 +53,11 @@ export function OneTimeKey({
 
   return (
     <div className="space-y-4">
-      <div
-        role="alert"
-        className="rounded-md border border-warn/50 bg-warn/10 p-3 text-sm text-text"
-      >
-        <strong>Save this private key now.</strong> It is shown only once and
-        cannot be retrieved later.{hint ? <> {hint}</> : null}
-      </div>
+      <WarningBox role="alert" title="Save this private key now">
+        <p>
+          It&apos;s shown only once.{hint ? <> {hint}</> : null}
+        </p>
+      </WarningBox>
 
       <textarea
         readOnly
@@ -67,11 +69,12 @@ export function OneTimeKey({
       />
 
       <div className="flex flex-wrap gap-2">
-        <Button onClick={copyKey}>{copied ? "Copied ✓" : "Copy key"}</Button>
+        <Button variant={next ? "secondary" : "primary"} onClick={copyKey}>{copied ? "Copied ✓" : "Copy key"}</Button>
         <Button variant="secondary" onClick={downloadKey}>
           Download .pem
         </Button>
         {actions}
+        {next && <div className="ml-auto">{next}</div>}
       </div>
 
       {error && (

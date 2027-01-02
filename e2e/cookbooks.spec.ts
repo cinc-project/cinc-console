@@ -9,6 +9,9 @@ test("reads a cookbook's files, and offers its recipes in a run list", async ({ 
   await expect(page.getByText("package 'nginx'")).toBeVisible();
   await page.getByRole("link", { name: "ssl.rb" }).click();
   await expect(page.getByText("include_recipe 'nginx'")).toBeVisible();
+  // Opening a file scrolls down, which leaves a sidebar link half under the
+  // sticky header; axe would measure only the half that shows.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await scan(page);
 
   await page.goto(`/orgs/${ORG}/nodes/seed-web01/run-list`);

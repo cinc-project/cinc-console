@@ -8,6 +8,7 @@ import { ClientKeptNotice } from "@/components/node/client-kept-notice";
 import { NoNodes } from "@/components/node-search/no-nodes";
 import { NodeSearch } from "@/components/node-search/node-search";
 import { NodesHeader } from "@/components/node-search/nodes-header";
+import { bulkNodesAction, clientNamesAction } from "./bulk-actions";
 import { filterChoices } from "./filter-choices";
 
 export const generateMetadata = orgTitle("Nodes");
@@ -62,6 +63,8 @@ export default async function NodesPage({
           generatedAt={now}
           basePath={base}
           loadChoices={filterChoices.bind(null, org)}
+          loadClientNames={clientNamesAction.bind(null, org)}
+          runBatch={bulkNodesAction.bind(null, org)}
         />
       </div>
     </>

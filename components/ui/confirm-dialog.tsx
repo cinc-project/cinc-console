@@ -15,6 +15,7 @@ export function ConfirmDialog({
   open,
   title,
   confirmLabel = "Confirm",
+  cancelLabel = "Cancel",
   confirmVariant = "primary",
   onConfirm,
   onCancel,
@@ -24,6 +25,7 @@ export function ConfirmDialog({
   open: boolean;
   title: string;
   confirmLabel?: string;
+  cancelLabel?: string;
   confirmVariant?: "primary" | "danger";
   onConfirm: () => void;
   onCancel: () => void;
@@ -92,7 +94,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-label={title}
         aria-describedby={children ? descId : undefined}
-        className="relative z-10 w-full max-w-lg rounded-lg border border-border bg-surface p-5 shadow-xl"
+        className="relative z-10 w-full max-h-[calc(100vh-2rem)] max-w-lg overflow-y-auto rounded-lg border border-border bg-surface p-5 shadow-xl"
       >
         <h2 className="mb-3 text-base font-semibold">{title}</h2>
         {children && (
@@ -103,7 +105,7 @@ export function ConfirmDialog({
         {controls && <div className="mb-4 text-sm">{controls}</div>}
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onCancel}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button variant={confirmVariant} onClick={onConfirm} data-autofocus>
             {confirmLabel}

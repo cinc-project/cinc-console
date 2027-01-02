@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Card } from "@/components/ui/card";
+import { Section } from "@/components/ui/section";
 
 /** True for a plain object (not null, not an array). */
 export function isRecord(v: unknown): v is Record<string, unknown> {
@@ -19,22 +19,16 @@ export function DetailSection({
   children: ReactNode;
 }) {
   return (
-    <Card className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">
-          {title}
-        </h2>
-        {action}
-      </div>
+    <Section title={title} action={action}>
       {children}
-    </Card>
+    </Section>
   );
 }
 
 /** Two-column label/value grid for a handful of scalar fields. */
 export function FieldGrid({ children }: { children: ReactNode }) {
   return (
-    <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
+    <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-6 gap-y-3 text-sm">
       {children}
     </dl>
   );

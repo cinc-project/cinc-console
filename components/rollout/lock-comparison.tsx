@@ -1,21 +1,15 @@
 import { Badge } from "@/components/details/primitives";
+import { AttributeChanges } from "@/components/compare/attribute-changes";
+import { RunListLines } from "@/components/compare/run-list-lines";
 import { Cell, DataTable } from "@/components/ui/data-table";
 import { Section } from "@/components/ui/section";
 import { RevisionId } from "@/components/revision-id";
-import { cn } from "@/lib/utils";
 import type { CookbookChange, LockComparison, LockedCookbook } from "@/lib/cinc/policy-lock";
-import { attributeText } from "./lock-details";
 
 const COOKBOOK_CHANGES = {
   upgraded: { label: "Upgraded", tone: "success" },
   downgraded: { label: "Downgraded", tone: "warn" },
   content: { label: "Same version, different content", tone: "warn" },
-  added: { label: "Added", tone: "primary" },
-  removed: { label: "Removed", tone: "danger" },
-} as const;
-
-const ATTRIBUTE_CHANGES = {
-  changed: { label: "Changed", tone: "muted" },
   added: { label: "Added", tone: "primary" },
   removed: { label: "Removed", tone: "danger" },
 } as const;
@@ -104,25 +98,7 @@ export function LockComparisonView({
                   Named run list <span className="font-mono text-text">{r.name}</span>
                 </h3>
               )}
-              <ol className="space-y-1.5 rounded-md border border-border bg-bg px-3 py-2.5 text-sm">
-                {r.lines.map((l, i) => (
-                  <li
-                    key={i}
-                    className={cn(
-                      "flex flex-wrap items-baseline gap-x-2",
-                      l.change === "same" && "text-muted",
-                      l.change === "added" && "text-success",
-                      l.change === "removed" && "text-danger-soft",
-                    )}
-                  >
-                    <span aria-hidden="true" className="w-2 font-mono">
-                      {{ same: "", added: "+", removed: "−" }[l.change]}
-                    </span>
-                    <span className="min-w-0 break-all font-mono">{l.item}</span>
-                    {l.change !== "same" && <span>{l.change}</span>}
-                  </li>
-                ))}
-              </ol>
+              <RunListLines lines={r.lines} />
             </div>
           ))
         )}
@@ -132,43 +108,7 @@ export function LockComparisonView({
         {attributes.length === 0 ? (
           <p className="text-sm text-muted">No changes.</p>
         ) : (
-          <DataTable
-            caption="Attribute changes"
-            columns={[
-              { label: "Attribute", className: "w-[36%]" },
-              { label: from, className: "w-[22%]" },
-              { label: to === from ? `${to} (to)` : to, className: "w-[22%]" },
-              { label: "Change" },
-            ]}
-          >
-            {attributes.map((a) => (
-              <tr key={`${a.level} ${a.path}`}>
-                <Cell header mono className="break-all">
-                  {a.path}
-                  {a.level === "override" && (
-                    <span className="block font-sans text-xs text-muted">Override</span>
-                  )}
-                </Cell>
-                <Cell mono className="break-all">
-                  {a.kind === "added" ? (
-                    <span className="font-sans text-muted">Not set</span>
-                  ) : (
-                    attributeText(a.from)
-                  )}
-                </Cell>
-                <Cell mono className="break-all">
-                  {a.kind === "removed" ? (
-                    <span className="font-sans text-muted">Not set</span>
-                  ) : (
-                    attributeText(a.to)
-                  )}
-                </Cell>
-                <Cell>
-                  <Badge tone={ATTRIBUTE_CHANGES[a.kind].tone}>{ATTRIBUTE_CHANGES[a.kind].label}</Badge>
-                </Cell>
-              </tr>
-            ))}
-          </DataTable>
+          <AttributeChanges changes={attributes} from={from} to={to} />
         )}
       </Section>
     </div>

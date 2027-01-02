@@ -69,20 +69,24 @@ test("removeUser translates 403 into a forbidden result", async () => {
 });
 
 test("saveGroup rejects invalid JSON without calling the server", async () => {
-  await expect(saveGroup("acme", "admins", "{not json")).resolves.toEqual({
+  await expect(saveGroup("acme", "admins", "{not json", "{}")).resolves.toEqual({
     error: "invalid JSON",
   });
   expect(updateGroup).not.toHaveBeenCalled();
 });
 
 test("saveGroup sends members nested under actors, as erchef reads them", async () => {
+  const before = { groupname: "admins", users: [], clients: [], groups: [] };
   updateGroup.mockResolvedValueOnce({});
-  getGroup.mockResolvedValueOnce({ users: ["bob"], clients: [], groups: [] });
+  getGroup
+    .mockResolvedValueOnce(before)
+    .mockResolvedValueOnce({ users: ["bob"], clients: [], groups: [] });
   await expect(
     saveGroup(
       "acme",
       "admins",
       '{"actors":["bob"],"users":["bob"],"clients":[],"groups":[],"orgname":"acme"}',
+      JSON.stringify(before),
     ),
   ).resolves.toEqual({ ok: true });
   expect(updateGroup).toHaveBeenCalledWith("alice", "acme", "admins", {
@@ -93,10 +97,13 @@ test("saveGroup sends members nested under actors, as erchef reads them", async 
 
 test("saveGroup reports names the server silently dropped", async () => {
   // erchef drops members it can't resolve and still answers 200.
+  const before = { groupname: "users", users: [], clients: [], groups: [] };
   updateGroup.mockResolvedValueOnce({});
-  getGroup.mockResolvedValueOnce({ users: ["bob"], clients: [], groups: [] });
+  getGroup
+    .mockResolvedValueOnce(before)
+    .mockResolvedValueOnce({ users: ["bob"], clients: [], groups: [] });
   await expect(
-    saveGroup("acme", "users", '{"users":["bob"],"clients":["managment-agent"]}'),
+    saveGroup("acme", "users", '{"users":["bob"],"clients":["managment-agent"]}', JSON.stringify(before)),
   ).resolves.toEqual({
     error:
       "Saved, but the server didn't add managment-agent. Check that a user, client, or group by that name exists.",

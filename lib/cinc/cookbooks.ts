@@ -76,6 +76,34 @@ export async function listCookbooks(
   return parseCookbookList(data);
 }
 
+/** Cookbook name → the newest version in an `/environments/E/cookbooks` body. */
+export function newestByCookbook(data: unknown): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const { name, latest } of parseCookbookList(data)) {
+    if (latest) out.set(name, latest);
+  }
+  return out;
+}
+
+/**
+ * The version of each cookbook that nodes in an environment get now: the
+ * newest one its pins allow (`GET /environments/ENV/cookbooks`).
+ */
+export async function environmentCookbooks(
+  user: string,
+  org: string,
+  environment: string,
+): Promise<Map<string, string>> {
+  return newestByCookbook(
+    await cincRequest<unknown>({
+      user,
+      org,
+      method: "GET",
+      path: cincPath`/environments/${environment}/cookbooks`,
+    }),
+  );
+}
+
 /** Version strings for a cookbook (`GET /cookbooks/NAME`). */
 export async function listCookbookVersions(
   user: string,

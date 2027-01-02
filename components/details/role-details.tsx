@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   DetailSection,
   FieldGrid,
@@ -11,7 +12,7 @@ import { AttributeTree } from "./attribute-tree";
 import { RunListEditor } from "./run-list-editor";
 import type { LoadRunListChoices } from "./run-list-picker";
 import { DescriptionEditor } from "./description-editor";
-import type { ActionResult } from "@/lib/cinc/action";
+import type { SaveEdit } from "@/lib/cinc/action";
 
 /**
  * Curated read-only view of a role: description, the default run list, any
@@ -23,12 +24,15 @@ export function RoleDetails({
   onSaveRunList,
   onSaveOverview,
   loadChoices,
+  usedBy,
 }: {
   data: unknown;
+  /** A `Field` saying what uses it, last in the overview. */
+  usedBy?: ReactNode;
   /** When provided, the run list becomes editable and saves via this action. */
-  onSaveRunList?: (json: string) => Promise<ActionResult>;
+  onSaveRunList?: SaveEdit;
   /** When provided, the overview (description) becomes editable. */
-  onSaveOverview?: (json: string) => Promise<ActionResult>;
+  onSaveOverview?: SaveEdit;
   /** Suggestions for the run list editor. */
   loadChoices?: LoadRunListChoices;
 }) {
@@ -37,13 +41,16 @@ export function RoleDetails({
   return (
     <div className="space-y-4">
       {onSaveOverview ? (
-        <DescriptionEditor data={role} onSave={onSaveOverview} />
+        <DescriptionEditor data={role} onSave={onSaveOverview}>
+          {usedBy}
+        </DescriptionEditor>
       ) : (
         <DetailSection title="Overview">
           <FieldGrid>
             <Field label="Description">
               <ScalarValue value={role.description} />
             </Field>
+            {usedBy}
           </FieldGrid>
         </DetailSection>
       )}

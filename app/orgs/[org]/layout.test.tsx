@@ -7,7 +7,7 @@ vi.mock("@/lib/guard", () => ({
 }));
 
 const { listUserOrgs } = vi.hoisted(() => ({ listUserOrgs: vi.fn() }));
-vi.mock("@/lib/cinc/orgs", () => ({ listUserOrgs }));
+vi.mock("@/lib/cinc/orgs", () => ({ listUserOrgs, canCreateOrgs: async () => true }));
 
 // notFound() throws in Next; mirror that with a recognizable sentinel.
 const NOT_FOUND = new Error("NEXT_NOT_FOUND");
@@ -33,6 +33,7 @@ test("renders the shell for an org the user belongs to", async () => {
   const el = await render("acme");
   expect(el.props.org).toBe("acme");
   expect(el.props.orgs).toEqual([{ name: "acme" }, { name: "beta" }]);
+  expect(el.props.mayCreateOrg).toBe(true);
   // The signed-in footer shows the console version from package.json.
   expect(el.props.version).toBe(pkg.version);
 });

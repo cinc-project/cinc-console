@@ -235,7 +235,7 @@ describe("NodeJsonPanel", () => {
     await user.click(screen.getByRole("button", { name: "Save" }));
     await user.click(screen.getByRole("button", { name: "Apply" }));
 
-    expect(onSave).toHaveBeenCalledWith(JSON.stringify({ name: "timnas", normal: { a: 1 } }));
+    expect(onSave).toHaveBeenCalledWith(JSON.stringify({ name: "timnas", normal: { a: 1 } }), json);
     expect(await screen.findByRole("status")).toHaveTextContent("Saved.");
     expect(refresh).toHaveBeenCalled();
   });

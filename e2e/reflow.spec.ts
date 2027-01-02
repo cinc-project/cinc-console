@@ -30,6 +30,11 @@ test("rollout, search and cookbook pages reflow at 320px", async ({ page }) => {
     `/orgs/${ORG}/policies/web-app/revisions/1.0.0`,
     `/orgs/${ORG}/policies/web-app/compare`,
     `/orgs/${ORG}/policy_groups/production`,
+    `/orgs/${ORG}/roles/base`,
+    `/orgs/${ORG}/environments/compare?from=staging&to=production`,
+    `/orgs/${ORG}/nodes/compare?from=seed-web01&to=seed-policy01&all=1`,
+    `/orgs/${ORG}/data_bags/secrets`,
+    `/orgs/${ORG}/data_bags/secrets/database`,
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading").first()).toBeAttached();

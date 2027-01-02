@@ -65,6 +65,10 @@ lib/cinc/            server-only Cinc client (NEVER import into a client compone
   resource.ts        makeResource(kind) -> list/get/create/update/remove
   action.ts          runAction() maps CincError -> { ok } | { error } (403 -> "forbidden")
   safe-get.ts        safeGet() for reads; explainRead() for messages
+  save-edit.ts       saveEdit(): re-reads the object and merges the edit onto it
+                     (lib/merge-edit.ts); every save of a whole object uses it
+  bulk-nodes.ts      one operation on a batch of nodes, a result for each
+  used-by.ts         what uses a role, environment or cookbook; null = unreadable
   activity.ts        ok/failing/offline/missing, from ohai_time + signing-activity.ts
                      (GET /_cinc/signing: cinc-server-ng only, so null is normal)
   promote.ts         pins a revision in a group; refuses if the pin has moved
@@ -98,8 +102,10 @@ permission" (it never substitutes its own check).
   `runAction`/`parseJsonObject`, list/detail/new pages, server actions bound with
   `.bind(null, org, name)` and passed to `ObjectEditor`/`NewObjectForm`.
 - **Mutations return `{ ok: true } | { error: string }`** via `runAction`.
-- v1 scope: nodes/roles/environments/data bags/members & groups = CRUD; nodes
-  also bootstrap (`nodes/bootstrap`: a `cinc node bootstrap` command, or a
+- v1 scope: organizations = create (`/new-organization`; the server decides
+  who may); nodes/roles/environments/data bags/members & groups = CRUD;
+  encrypted data bag values are labeled, never decrypted; nodes
+  also compare, bulk tag/move/delete and bootstrap (`nodes/bootstrap`: a `cinc node bootstrap` command, or a
   paste-in script that is a byte-faithful port of cinc-cli's, pinned by
   `lib/bootstrap/__fixtures__`; the console creates only the client);
   permissions (object, container, org and user ACLs) = view + edit per permission;

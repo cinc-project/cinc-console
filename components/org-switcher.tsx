@@ -12,7 +12,14 @@ import type { Org } from "@/lib/cinc/orgs";
  * browsers, so navigating from it would leave the page before the user had
  * chosen (WCAG 3.2.2). Escape, a click outside or tabbing out closes the list.
  */
-export function OrgSwitcher({ orgs }: { orgs: Org[] }) {
+export function OrgSwitcher({
+  orgs,
+  mayCreate = false,
+}: {
+  orgs: Org[];
+  /** Ends the list with a link to create one. */
+  mayCreate?: boolean;
+}) {
   const params = useParams<{ org?: string }>();
   const current = params?.org ?? "";
   const [open, setOpen] = useState(false);
@@ -102,6 +109,17 @@ export function OrgSwitcher({ orgs }: { orgs: Org[] }) {
               </li>
             );
           })}
+          {mayCreate && (
+            <li className="mt-1 border-t border-border pt-1">
+              <Link
+                href="/new-organization"
+                onClick={() => setOpen(false)}
+                className="flex rounded-md py-1.5 pl-8 pr-3 text-sm text-link hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-link"
+              >
+                New organization
+              </Link>
+            </li>
+          )}
         </ul>
       )}
     </div>

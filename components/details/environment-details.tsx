@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   DetailSection,
   FieldGrid,
@@ -9,7 +10,7 @@ import {
 import { AttributeTree } from "./attribute-tree";
 import { DescriptionEditor } from "./description-editor";
 import { CookbookConstraintsEditor } from "./cookbook-constraints-editor";
-import type { ActionResult } from "@/lib/cinc/action";
+import type { SaveEdit } from "@/lib/cinc/action";
 
 /**
  * Curated read-only view of an environment: description, cookbook version
@@ -20,25 +21,31 @@ export function EnvironmentDetails({
   data,
   onSaveOverview,
   onSaveConstraints,
+  usedBy,
 }: {
   data: unknown;
+  /** A `Field` saying what uses it, last in the overview. */
+  usedBy?: ReactNode;
   /** When provided, the overview (description) becomes editable. */
-  onSaveOverview?: (json: string) => Promise<ActionResult>;
+  onSaveOverview?: SaveEdit;
   /** When provided, the cookbook version constraints become editable. */
-  onSaveConstraints?: (json: string) => Promise<ActionResult>;
+  onSaveConstraints?: SaveEdit;
 }) {
   const env = isRecord(data) ? data : {};
 
   return (
     <div className="space-y-4">
       {onSaveOverview ? (
-        <DescriptionEditor data={env} onSave={onSaveOverview} />
+        <DescriptionEditor data={env} onSave={onSaveOverview}>
+          {usedBy}
+        </DescriptionEditor>
       ) : (
         <DetailSection title="Overview">
           <FieldGrid>
             <Field label="Description">
               <ScalarValue value={env.description} />
             </Field>
+            {usedBy}
           </FieldGrid>
         </DetailSection>
       )}

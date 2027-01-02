@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { DetailSection, FieldGrid, Field, ScalarValue } from "./primitives";
 import { DescriptionField } from "./description-field";
 import { useEditFocus } from "./use-edit-focus";
-import type { ActionResult } from "@/lib/cinc/action";
+import type { SaveEdit } from "@/lib/cinc/action";
 
 function PencilIcon() {
   return (
@@ -26,9 +26,12 @@ function PencilIcon() {
 export function DescriptionEditor({
   data,
   onSave,
+  children,
 }: {
   data: Record<string, unknown>;
-  onSave: (json: string) => Promise<ActionResult>;
+  onSave: SaveEdit;
+  /** More `Field`s, shown after the description. */
+  children?: ReactNode;
 }) {
   const router = useRouter();
   const initial = typeof data.description === "string" ? data.description : "";
@@ -51,7 +54,7 @@ export function DescriptionEditor({
     setStatus(null);
     startTransition(async () => {
       const json = JSON.stringify({ ...data, description: value }, null, 2);
-      const res = await onSave(json);
+      const res = await onSave(json, JSON.stringify(data));
       if ("ok" in res) {
         setStatus({ kind: "ok", text: "Description saved." });
         setEditing(false);
@@ -92,6 +95,7 @@ export function DescriptionEditor({
           <Field label="Description">
             <ScalarValue value={data.description} />
           </Field>
+          {children}
         </FieldGrid>
         {status?.kind === "ok" && (
           <p role="status" className="text-sm text-success">

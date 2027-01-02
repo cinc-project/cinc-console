@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DetailSection, EmptyState, Chips, isRecord } from "./primitives";
 import { useEditFocus } from "./use-edit-focus";
-import type { ActionResult } from "@/lib/cinc/action";
+import type { SaveEdit } from "@/lib/cinc/action";
 
 function toTags(data: Record<string, unknown>): string[] {
   const normal = isRecord(data.normal) ? data.normal : {};
@@ -32,7 +32,7 @@ export function TagsEditor({
   onSave,
 }: {
   data: Record<string, unknown>;
-  onSave: (json: string) => Promise<ActionResult>;
+  onSave: SaveEdit;
 }) {
   const router = useRouter();
   const initial = toTags(data);
@@ -79,7 +79,7 @@ export function TagsEditor({
         null,
         2,
       );
-      const res = await onSave(json);
+      const res = await onSave(json, JSON.stringify(data));
       if ("ok" in res) {
         setStatus({ kind: "ok", text: "Tags saved." });
         setEditing(false);

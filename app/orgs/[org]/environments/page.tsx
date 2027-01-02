@@ -32,6 +32,13 @@ export default async function EnvironmentsPage({
       basePath={base}
       createHref={`${base}/new`}
       builtIn={["_default"]}
+      actions={
+        names.length > 1 && (
+          <Link href={`${base}/compare`} className={buttonClass("secondary")}>
+            Compare
+          </Link>
+        )
+      }
       empty={
         <EmptyState
           illustration={<EnvironmentsIllustration />}

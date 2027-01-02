@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Section } from "@/components/ui/section";
 import { platformName } from "@/lib/platform-name";
@@ -51,18 +52,20 @@ export function CookbookContents({
   file,
   contents,
   fileHref,
+  usedBy,
 }: {
   manifest: CookbookManifest;
   /** The open file. */
   file: ManifestFile | undefined;
   contents: FileContents | null;
   fileHref: (path: string) => string;
+  usedBy?: ReactNode;
 }) {
   const folders = [...new Set(manifest.files.map((f) => f.folder))];
   const message = contents && why(contents);
   return (
     <div className="space-y-4">
-      <div className="grid items-start gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3">
         <Section title="Recipes">
           {manifest.recipes.length === 0 ? (
             <p className="text-sm text-muted">No recipes.</p>
@@ -87,6 +90,8 @@ export function CookbookContents({
           />
         </Section>
       </div>
+
+      {usedBy}
 
       <Section title="Files">
         {manifest.files.length === 0 ? (
