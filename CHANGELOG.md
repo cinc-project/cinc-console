@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented in this file.
 
+## 0.21.0 - 2027-01-02
+
+### Merged pull requests
+
+- feat: used by, comparisons, bulk node actions and new organizations (#248)
+
 ## 0.20.0 - 2027-01-02
 
 ### Merged pull requests
