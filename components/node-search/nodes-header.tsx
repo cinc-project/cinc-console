@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ActionMenu } from "@/components/ui/action-menu";
 import { Button, buttonClass } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
@@ -19,7 +18,6 @@ export function NodesHeader({
   /** null while the query is invalid: there's nothing to share or export. */
   exportHref: string | null;
 }) {
-  const router = useRouter();
   const [copied, setCopied] = useState(false);
 
   async function copyLink() {
@@ -58,7 +56,7 @@ export function NodesHeader({
               {
                 label: "Create node only",
                 hint: "Just the node object, no client or key. For your own automation.",
-                onSelect: () => router.push(createHref), // nosemgrep: js-express-xss
+                href: createHref,
               },
             ]}
           />

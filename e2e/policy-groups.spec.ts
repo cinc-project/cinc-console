@@ -36,6 +36,8 @@ test("an admin sees which revision is live where, then unpins and deletes", asyn
   await page.goto(`/orgs/${ORG}/policies/web-app/compare?from=group:production&to=group:staging`);
   await expect(page.getByText("1 changed, 0 unchanged")).toBeVisible();
   await scan(page);
+  await page.getByLabel("To").selectOption("revision:1.0.0");
+  await expect(page).toHaveURL(/\/policies\/web-app\/compare\?from=group%3Aproduction&to=revision%3A1\.0\.0$/);
 
   // Promote staging's revision to production, and back again.
   for (const [revision, was] of [

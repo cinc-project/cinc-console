@@ -81,7 +81,7 @@ export default async function CookbookDetail({
           </span>
         }
       />
-      <VersionSelect path={path} versions={versions} current={version} />
+      <VersionSelect versions={versions} current={version} />
       {"error" in body || !manifest ? (
         <p role="alert" className="text-sm text-danger">
           {explainRead("error" in body ? body.error : "not found")}

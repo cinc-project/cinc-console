@@ -48,9 +48,9 @@ test("says why a file isn't shown", () => {
 });
 
 test("switches version", async () => {
-  render(<VersionSelect path="/c/nginx" versions={["2.0.0", "1.0.0"]} current="2.0.0" />);
+  render(<VersionSelect versions={["2.0.0", "1.0.0"]} current="2.0.0" />);
   await userEvent.selectOptions(screen.getByLabelText("Version"), "1.0.0");
-  expect(push).toHaveBeenCalledWith("/c/nginx?version=1.0.0", { scroll: false });
+  expect(push).toHaveBeenCalledWith("?version=1.0.0", { scroll: false });
 });
 
 const ok = async () => ({ ok: true as const });

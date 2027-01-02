@@ -161,16 +161,15 @@ function cookbookChange(
 
 /** An ordered diff (longest common subsequence): a moved entry is removed and added. */
 export function diffRunList(from: string[], to: string[]): RunListLine[] {
-  const common = Array.from({ length: from.length + 1 }, () =>
-    new Array<number>(to.length + 1).fill(0),
-  );
-  for (let i = from.length - 1; i >= 0; i--) {
+  // common[i][j]: how many entries from.slice(i) and to.slice(j) share, in order.
+  const common = [new Array<number>(to.length + 1).fill(0)];
+  for (const item of from.toReversed()) {
+    const [next] = common;
+    const row = [0];
     for (let j = to.length - 1; j >= 0; j--) {
-      common[i][j] =
-        from[i] === to[j]
-          ? common[i + 1][j + 1] + 1
-          : Math.max(common[i + 1][j], common[i][j + 1]);
+      row.unshift(item === to[j] ? next[j + 1] + 1 : Math.max(next[j], row[0]));
     }
+    common.unshift(row);
   }
   const out: RunListLine[] = [];
   let i = 0;

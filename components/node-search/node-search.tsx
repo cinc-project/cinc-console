@@ -98,7 +98,7 @@ export function NodeSearch({
     if (sort) params.set("sort", sort);
     const q = params.toString();
     startTransition(() => {
-      router[how](q ? `${pathname}?${q}` : pathname, { scroll: false }); // nosemgrep: js-express-xss
+      router[how](q ? `${pathname}?${q}` : pathname, { scroll: false });
     });
   }
 

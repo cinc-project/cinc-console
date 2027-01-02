@@ -155,8 +155,7 @@ describe("NodesHeader", () => {
       "/bootstrap",
     );
     await userEvent.click(screen.getByRole("button", { name: "More ways to add a node" }));
-    await userEvent.click(screen.getByRole("button", { name: /Create node only/ }));
-    expect(push).toHaveBeenCalledWith("/new");
+    expect(screen.getByRole("link", { name: /Create node only/ })).toHaveAttribute("href", "/new");
   });
 
   it("offers a call to action when the org has no nodes", async () => {

@@ -102,7 +102,7 @@ export default async function ComparePolicyPage({
           </span>
         }
       />
-      <CompareSelects path={path} from={from.value} to={to.value} pins={pins} revisions={revisions} />
+      <CompareSelects from={from.value} to={to.value} pins={pins} revisions={revisions} />
       {failed || "error" in fromLock || "error" in toLock ? (
         <p role="alert" className="text-sm text-danger">
           {explainRead(failed?.error ?? "")}

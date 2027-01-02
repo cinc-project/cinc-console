@@ -10,14 +10,11 @@ import type { GroupPin } from "./promote-dialog";
  * select keeps focus; the result is announced by the page's status line.
  */
 export function CompareSelects({
-  path,
   from,
   to,
   pins,
   revisions,
 }: {
-  /** The compare page, without its query. */
-  path: string;
   from: string;
   to: string;
   pins: GroupPin[];
@@ -29,7 +26,7 @@ export function CompareSelects({
 
   function go(next: { from: string; to: string }) {
     startTransition(() => {
-      router.push(`${path}?${new URLSearchParams(next)}`, { scroll: false }); // nosemgrep: js-express-xss
+      router.push(`?${new URLSearchParams(next)}`, { scroll: false });
     });
   }
 
